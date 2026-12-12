@@ -16,8 +16,9 @@
     "resolveJsonModule": true,
     "types": ["vite/client"],
     "paths": {
-      "@wargasipil/san-ui-kit": ["./src/index.ts"]
+      "@wargasipil/san-ui-kit": ["./src/index.ts"],
+      "@wargasipil/san-ui-kit/theme": ["./src/theme/index.ts"]
     }
   },
-  "include": ["src", "stories", ".storybook", "docs/src", "docs/vite.config.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "fixtures", "scripts", ".storybook", "docs/src", "docs/vite.config.ts", "vite.config.ts", "vitest.config.ts"]
 }

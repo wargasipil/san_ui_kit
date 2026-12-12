@@ -21,7 +21,7 @@ status, and `statusPalette` maps each to its Chakra palette.
 
 ## Sizes, variants and labels
 
-`StatusBadge` takes Chakra `Badge` props (except `colorPalette`).
+`StatusBadge` takes Chakra `Badge` props (except `colorPalette`, which the status sets).
 
 <Example name="status-badge-variants" />
 
@@ -31,5 +31,12 @@ status, and `statusPalette` maps each to its Chakra palette.
 | --- | --- | --- |
 | `status` | `Status` | |
 | `label` | `ReactNode` | the translated status name |
-| `variant` | Badge variant | `'subtle'` |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` |
+| `variant` | `'subtle' \| 'outline' \| 'surface' \| 'solid'` | `'subtle'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `translations` | `{ passed?, failed?, … }` | renames statuses (kit keys `status.<name>`) |
+
+## Styling
+
+The badge itself is Chakra's `Badge`; the `sanStatusBadge` slot recipe adds the `root` gap and the dot (slots
+`indicator`, `ping`, `dot`; variant `quiet` for the gray states). See [Theming](#/theming), which restyles this
+badge as an example.

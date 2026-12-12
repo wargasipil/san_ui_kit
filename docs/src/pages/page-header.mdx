@@ -3,15 +3,29 @@ import { Example } from '../Example';
 # PageHeader
 
 The top of a page: an optional back link, the title, a short description and the page's actions on the right. On
-narrow screens the actions move under the title.
+narrow screens the actions move under the description.
 
 <Example name="page-header-basic" />
 
-## Props
+## Parts
 
-| Prop | Type | Notes |
-| --- | --- | --- |
-| `title` | `ReactNode` | Rendered as the page's `h1`. |
-| `description` | `ReactNode` | Muted text under the title. |
-| `actions` | `ReactNode` | Buttons; they wrap when space runs out. |
-| `back` | `{ label?, href?, onClick? }` | A back link above the title; label defaults to "Back" (translated). |
+| Part | Notes |
+| --- | --- |
+| `PageHeader.Root` | A grid (a `div`; AppShell.TopBar is the page's banner). `size`: `'sm' \| 'md' \| 'lg'` (the title's size, default `'md'`), `translations`. |
+| `PageHeader.Back` | A link above the title (`href`, `onClick`); "Back" (translated) unless given children. |
+| `PageHeader.Title` | The page's `h1` (`as="h2"` for a section header). |
+| `PageHeader.Description` | Muted text under the title. |
+| `PageHeader.Actions` | Buttons; they wrap when space runs out. |
+
+Every part is optional except the title, and every part takes Chakra style props and a `ref`.
+
+## Texts
+
+| Name | Kit key |
+| --- | --- |
+| `back` | `page.back` |
+
+## Styling
+
+The looks are the `sanPageHeader` slot recipe (slots `root`, `back`, `title`, `description`, `actions`; variant
+`size`). See [Theming](#/theming).

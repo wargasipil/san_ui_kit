@@ -1,10 +1,12 @@
 import { Box, HStack, Stack, Text } from '@chakra-ui/react';
-import { chartColors, useColorMode } from '@wargasipil/san-ui-kit';
+import { useColorMode } from '@wargasipil/san-ui-kit';
+import { chartColors } from '@wargasipil/san-ui-kit/theme';
 
 const values = [42, 30, 24, 18, 14, 11, 8, 5];
 
 // Canvas chart libraries cannot read CSS variables: chartColors(mode) gives
-// the eight series colours of the current mode as plain hex strings.
+// the eight series colours of the current mode as plain hex strings. It comes
+// from the `/theme` entry, which loads neither React nor Chakra.
 export default function ChartColours() {
   const { mode } = useColorMode();
   const colours = chartColors(mode);

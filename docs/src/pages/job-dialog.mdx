@@ -1,0 +1,56 @@
+import { Example } from '../Example';
+
+# JobDialog
+
+The blocking window of a long job: an upload, a crawl, an export. The app runs the job and drives the window; it is
+open while `status` is `'running'`. See [Loading](#/loading), rule 4.
+
+<Example name="job-dialog-basic" />
+
+- A spinner and the title ("Uploading video…"), then "Do not close this page." (`note` replaces it).
+- A bar with the amount (`progress`: "48 MB / 120 MB · 40%") or the step (`step`: "Step 2 of 5 · Encoding"); without
+  either, the bar moves on its own.
+- The time left (`secondsLeft`, or an estimate from the progress since the job started: "~1 min left").
+- Cancel when `onCancel` is given; it stays busy while the promise it returns runs.
+- Escape and clicks outside do not close it, and the browser asks before the page is closed or reloaded meanwhile.
+
+When `status` turns to `'failed'`, the window closes and an error toast says what failed (`failedTitle`, the message
+and code of `error`, the time) with "Try again" when `onRetry` is given. When the job ends well (`'done'`), the window
+closes; say so with a toast of your own.
+
+```tsx
+<JobDialog
+  status={status}
+  title="Uploading video…"
+  progress={{ value: sent, total: file.size, unit: 'bytes' }}
+  onCancel={() => upload.abort()}
+  error={error}
+  failedTitle="Upload failed"
+  onRetry={start}
+/>
+```
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `status` | `'idle' \| 'running' \| 'done' \| 'failed'` | |
+| `title` | `ReactNode` | |
+| `note` | `ReactNode` | "Do not close this page." |
+| `progress` | `{ value, total, unit?: 'bytes' \| 'count' }` | |
+| `step` | `{ current, total, label? }` | |
+| `secondsLeft` | `number` | estimated |
+| `onCancel` | `() => unknown` | no Cancel |
+| `cancelLabel` | `string` | "Cancel" |
+| `error` | `unknown` | |
+| `failedTitle` | `string` | "The job failed" |
+| `onRetry` | `() => void` | no "Try again" |
+| `translations` | `{ note?, cancel?, step?, amount?, left?, seconds?, minutes?, hours?, failed? }` | kit keys `job.*` |
+
+The helpers behind it are exported too: `jobFraction`, `amountParts`, `formatBytes`, `estimateSecondsLeft`,
+`durationText`.
+
+## Styling
+
+Chakra's Dialog and Progress plus the `sanJobDialog` slot recipe (slots `body`, `header`, `spinner`, `title`, `note`,
+`progress`, `track`, `progressLine`, `footer`). See [Theming](#/theming).

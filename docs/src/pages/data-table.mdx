@@ -6,6 +6,8 @@ A table for lists people manage: click any header to sort (click again to flip),
 rows, and optional selection with **Delete selected** and **Delete all**. Both deletes ask first and call back once
 with every key, so the app sends one request.
 
+`DataTable.Root` alone renders the standard layout (search, table, pages):
+
 <Example name="data-table-basic" />
 
 ## Columns
@@ -29,32 +31,73 @@ dates by time. A new sort or search goes back to page 1.
 `search(row, query)` decides whether a row matches. `textMatch(fields)` builds one: every word of the query must
 appear in one of the fields, ignoring case.
 
-## Selection and bulk delete
+## Parts, selection and bulk delete
+
+Give `DataTable.Root` children to lay the table out yourself, for example to put your own buttons in the toolbar:
 
 <Example name="data-table-selection" />
+
+| Part | What it shows |
+| --- | --- |
+| `DataTable.Root` | Holds the state; renders the standard layout when it has no children. |
+| `DataTable.Toolbar` | The row above the table. |
+| `DataTable.Search` | The search box (nothing without a `search` function). `placeholder` replaces the default. |
+| `DataTable.Actions` | A group at the right end of the toolbar. |
+| `DataTable.SelectionInfo` | "N selected" and a Clear button while rows are selected. |
+| `DataTable.DeleteSelected` | Shown with `selectable` and `onDeleteSelected`. |
+| `DataTable.DeleteAll` | Shown with `onDeleteAll`. |
+| `DataTable.Table` | The table, with the skeleton rows while it loads and the empty and no-match states. `empty` replaces the empty state. On phones, the cards. |
+| `DataTable.SortMenu` | Sorting from a small menu (the cards use it; a toolbar may too). |
+| `DataTable.Pagination` | "1–40 of 95" and the page buttons. |
+
+`useDataTable()` gives a part of your own the table's state (rows, sort, page, selection).
 
 The header checkbox selects every row on the current page. Selected keys survive sorting, searching and paging;
 keys of rows that disappear (deleted elsewhere, a reload) are dropped. `onDeleteSelected` gets the keys and the rows;
 when it returns a promise, the dialog waits and shows any error.
 
-## Props
+## Phones
+
+Below `md` (768 px) the table becomes a list of cards, one per row. `card` on a column says how it shows there:
+
+| `card` | Where it shows |
+| --- | --- |
+| `'title'` | The card's first line, in bold. |
+| `'meta'` | A muted line of "Header value" pairs (the default). |
+| `'badge'` | At the card's end, such as a StatusBadge. |
+| `'hidden'` | Not on the card. |
+
+Without any `'title'`, the first shown column is the title. The search stays on top, sorting moves into a small menu
+("Sort: Took"; choosing the sorted column again flips it), and with `selectable` each card keeps its checkbox, with
+select-all above the cards. While rows are selected, the count and **Delete selected** sit in a bar at the bottom,
+kept above AppShell's bottom bar. Checkboxes and buttons there are 44 px touch targets.
+
+<Example name="data-table-cards" frame="phone" frameHeight={720} />
+
+`view="table"` keeps the table on phones (it scrolls sideways), and `view="cards"` shows cards at any width.
+
+## Root props
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `rows`, `columns`, `rowKey` | | Required. `rowKey` returns a string or number. |
-| `initialSort` | `{ key, desc? }` | Without `desc`, numeric columns start largest first. |
+| `sort`, `defaultSort`, `onSortChange` | `{ key, desc }` | Without `desc`, numeric columns start largest first. |
+| `page`, `defaultPage`, `onPageChange` | `number` | 1-based. |
 | `pageSize` | `number` | Default 40. |
-| `search` | `(row, query) => boolean` | Shows the search box. |
-| `searchPlaceholder` | `string` | |
+| `search` | `(row, query) => boolean` | Enables the search box. |
+| `query`, `defaultQuery`, `onQueryChange` | `string` | The search text. |
 | `selectable` | `boolean` | Checkbox per row and select-all on the page. |
-| `defaultSelected`, `onSelectionChange` | | |
-| `onDeleteSelected`, `onDeleteAll` | | Show the delete buttons; each asks first. |
-| `loading` | `boolean` | A loading row while there are no rows yet; a small spinner in the toolbar while rows are shown. |
-| `empty` | `ReactNode` | Replaces the empty state of a table with no rows. |
-| `toolbar` | `ReactNode` | Extra buttons at the right of the toolbar. |
+| `selection`, `defaultSelection`, `onSelectionChange` | `RowKey[]` | The selected keys. |
+| `onDeleteSelected`, `onDeleteAll` | | Enable the delete buttons; each asks first. |
+| `loading` | `boolean` | Skeleton rows (cards on phones) after 0.3 s, also over rows already shown; see [Loading](#/loading). |
 | `label` | `string` | Names the table for screen readers. |
 | `onRowClick` | `(row) => void` | |
-| `size` | `'sm' \| 'md'` | Default `'sm'`. |
+| `size` | `'sm' \| 'md' \| 'lg'` | Default `'sm'`. |
+| `view` | `'auto' \| 'table' \| 'cards'` | Default `'auto'`: cards below `md`, the table from `md`. |
+| `translations` | | Replaces any of the `table.*` texts (`search`, `deleteAll`, `range`, …). |
+
+Every `onXChange` gets a details object (`{ page }`, `{ selection }`, …), as Chakra's components do. Chakra style
+props pass through to the root, except those the table uses itself (`columns`, `page`).
 
 ## useSort and SortHeader
 
@@ -67,3 +110,9 @@ they read as clickable; the sorted one says its direction to screen readers (`ar
 The pure functions behind the table are exported as well (`sortRows`, `compareValues`, `nextSort`, `filterRows`,
 `paginate`, `pageCount`, `pageRange`, `toggleRow`, `togglePage`, `pageSelection`, `pruneSelection`, `clampPage`) for
 server-side lists or tests.
+
+## Styling
+
+The looks are the `sanDataTable` slot recipe (slots `root`, `toolbar`, `search`, `actions`, `selectionCount`,
+`deleteButton`, `scrollArea`, `table`, `headerRow`, `checkboxCell`, `checkbox`,
+`pagination`, `range`, `sortButton`, `sortIcon`). See [Theming](#/theming).

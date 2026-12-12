@@ -7,7 +7,7 @@ accident. With `destructive` the confirm button is red and says "Delete" unless 
 
 ## The component
 
-You own the open state:
+The open state works like Chakra's Dialog: `open` / `defaultOpen` / `onOpenChange`.
 
 <Example name="confirm-dialog-basic" />
 
@@ -20,17 +20,36 @@ click outside. It needs `ConfirmHost` mounted once; `SanProvider` does that.
 
 ## Async confirm
 
-`onConfirm` may return a promise. While it runs, the confirm button spins and the dialog cannot be closed. When it
-resolves the dialog closes; when it rejects, the dialog stays open and shows the error, so the user can try again
-or cancel.
+`onConfirm` may return a promise. While it runs, the confirm button is a [BusyButton](#/busy-button): disabled at once,
+only a spinner after 0.3 s, its width kept, and a double click confirms once; Cancel, Escape and the close button are
+locked. When it resolves the dialog closes; when it rejects, the dialog unlocks and stays open, and an error toast
+says what failed, with the code, the time and "Try again" (see [Loading](#/loading)).
 
 ## Props
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `open`, `onOpenChange` | `boolean`, `(open) => void` | Component only. |
+| `open`, `defaultOpen`, `onOpenChange` | `boolean`, `boolean`, `({ open }) => void` | Component only. |
 | `title` | `ReactNode` | Default "Are you sure?" (translated). |
-| `message` | `ReactNode` | |
+| `description` | `ReactNode` | |
 | `confirmLabel`, `cancelLabel` | `ReactNode` | Defaults: Confirm (Delete when destructive), Cancel. |
 | `destructive` | `boolean` | Red confirm button. |
+| `size` | `'sm' \| 'md' \| 'lg'` | Default `'sm'`. |
 | `onConfirm` | `() => void \| Promise<void>` | Required for the component, optional for `confirm()`. |
+| `translations` | | Replaces the kit's texts below. |
+
+## Texts
+
+| Name | Kit key |
+| --- | --- |
+| `title` | `confirm.title` |
+| `confirm` | `confirm.confirm` |
+| `cancel` | `confirm.cancel` |
+| `delete` | `confirm.delete` |
+| `failed` | `confirm.failed` (the error toast's title) |
+| `close` | `confirm.close` |
+
+## Styling
+
+The dialog is Chakra's `Dialog`; the `sanConfirmDialog` slot recipe adds the `description` and `confirm`
+slots (variant `destructive`). See [Theming](#/theming).

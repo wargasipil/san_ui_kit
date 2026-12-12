@@ -1,5 +1,6 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { type ReactNode, useEffect, useState } from 'react';
+import { storyMessages } from '../fixtures/storyMessages';
 import { type ColorModeSetting, type Lang, SanProvider } from '../src';
 
 // Every story renders inside SanProvider. The toolbar's Theme and Language
@@ -17,7 +18,7 @@ function Frame({ theme, lang, children }: { theme: ColorModeSetting; lang: Lang;
   useEffect(() => setMode(theme), [theme]);
   useEffect(() => setLanguage(lang), [lang]);
   return (
-    <SanProvider colorMode={mode} onColorModeChange={setMode} lang={language} onLangChange={setLanguage}>
+    <SanProvider messages={storyMessages} colorMode={mode} onColorModeChange={setMode} lang={language} onLangChange={setLanguage}>
       {children}
     </SanProvider>
   );
@@ -66,6 +67,15 @@ const preview: Preview = {
     controls: { expanded: true },
     // 'error' makes every accessibility violation fail the story's test.
     a11y: { test: 'error' },
+    // Viewports for the layout stories (`globals: { viewport: { value: 'phone' } }`);
+    // the story tests run at the chosen size too. Without one, tests run at 1200 x 900.
+    viewport: {
+      options: {
+        phone: { name: 'Phone (390 px)', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+        tablet: { name: 'Tablet (900 px)', styles: { width: '900px', height: '1000px' }, type: 'tablet' },
+        desktop: { name: 'Desktop (1280 px)', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
+      },
+    },
   },
 };
 

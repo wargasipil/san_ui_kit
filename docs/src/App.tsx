@@ -1,11 +1,11 @@
 import { Box, Button, Flex, HStack, Icon, Link, Spinner, Stack, Text } from '@chakra-ui/react';
-import { AppShell, EmptyState, type NavItem, useT } from '@wargasipil/san-ui-kit';
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, ExternalLinkIcon, LayersIcon, PaletteIcon } from 'lucide-react';
+import { AppShell, EmptyState, icons, LanguageSwitch, type MenuTree, ThemeSwitch, useT } from '@wargasipil/san-ui-kit';
+import { AppWindowIcon, BookOpenIcon, LayersIcon, LayoutTemplateIcon, PaletteIcon, PuzzleIcon } from 'lucide-react';
 import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import pkg from '../../package.json' with { type: 'json' };
 import type { SiteKey } from './messages';
 import { mdxComponents } from './mdx';
-import { type Group, hrefOf, pageLoader, pages, slugFromHash } from './routes';
+import { anchorFromHash, type Group, groups, hrefOf, pageLoader, pages, slugFromHash } from './routes';
 
 // The docs site: the kit's own AppShell with a page list on the left and
 // the theme and language switches in the header. Routes are hash based
@@ -19,7 +19,10 @@ export const repoUrl = 'https://github.com/wargasipil/san_ui_kit';
 const groupIcon: Record<Group, ComponentType> = {
   start: BookOpenIcon,
   foundations: PaletteIcon,
-  components: LayersIcon,
+  components: PuzzleIcon,
+  patterns: LayersIcon,
+  layouts: LayoutTemplateIcon,
+  examples: AppWindowIcon,
 };
 
 type PageComponent = ComponentType<{ components?: Record<string, unknown> }>;
@@ -41,7 +44,10 @@ function useHashSlug(): string {
   useEffect(() => {
     const onHash = () => {
       setSlug(slugFromHash(location.hash));
-      window.scrollTo(0, 0);
+      // A link to a section (#/guidelines#5-layout) scrolls to its heading.
+      const anchor = anchorFromHash(location.hash);
+      if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
+      else window.scrollTo(0, 0);
     };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
@@ -62,7 +68,7 @@ function PrevNext({ index }: { index: number }) {
       {prev ? (
         <Button asChild variant="outline" size="sm">
           <a href={hrefOf(prev.slug)}>
-            <ArrowLeftIcon />
+            <icons.previous />
             {t('site.prev')}: {t(prev.title)}
           </a>
         </Button>
@@ -73,7 +79,7 @@ function PrevNext({ index }: { index: number }) {
         <Button asChild variant="outline" size="sm">
           <a href={hrefOf(next.slug)}>
             {t('site.next')}: {t(next.title)}
-            <ArrowRightIcon />
+            <icons.next />
           </a>
         </Button>
       )}
@@ -102,74 +108,91 @@ export function App() {
     document.title = page ? `${t(page.title)} · San UI Kit` : `${t('site.notFound')} · San UI Kit`;
   }, [index, t]);
 
-  const nav = useMemo<NavItem[]>(
+  // The docs' menu: one parent per group, its pages inside (one group open
+  // at a time; the current page's group opens by itself).
+  const menu = useMemo<MenuTree>(
     () =>
-      pages.map((p, i) => {
-        const GroupIcon = groupIcon[p.group];
-        const firstOfGroup = i === 0 || pages[i - 1].group !== p.group;
+      groups.map((group) => {
+        const GroupIcon = groupIcon[group];
         return {
-          id: p.slug,
-          href: hrefOf(p.slug),
-          label: t(p.title),
-          // The first page of each group carries the group's icon, so the groups read apart.
-          icon: firstOfGroup ? <GroupIcon /> : <Box as="span" w="4" flexShrink={0} />,
+          value: `group-${group}`,
+          label: t(`group.${group}`),
+          icon: <GroupIcon />,
+          children: pages
+            .filter((p) => p.group === group)
+            .map((p) => ({ value: p.slug, label: t(p.title), href: hrefOf(p.slug) })),
         };
       }),
     [t],
   );
 
   return (
-    <AppShell
-      appName={t('site.name')}
-      icon={<Logo />}
-      homeHref="#/"
-      nav={nav}
-      activeId={slug}
-      headerRight={
-        <Button asChild variant="ghost" size="sm" display={{ base: 'none', sm: 'inline-flex' }}>
-          <a href={storybookUrl} target="_blank" rel="noreferrer" data-testid="storybook-link">
-            {t('site.storybook')}
-            <ExternalLinkIcon />
-          </a>
-        </Button>
-      }
-      sidebarFooter={
+    <AppShell.Root menu={menu} value={slug}>
+      <AppShell.TopBar
+        brand={
+          <AppShell.Brand icon={<Logo />} href="#/">
+            {t('site.name')}
+          </AppShell.Brand>
+        }
+        actions={
+          <>
+            <Button asChild variant="ghost" size="sm">
+              <a href={storybookUrl} target="_blank" rel="noreferrer" data-testid="storybook-link">
+                {t('site.storybook')}
+                <icons.openExternal />
+              </a>
+            </Button>
+            <LanguageSwitch />
+            <ThemeSwitch />
+          </>
+        }
+      >
+        {/* The docs have no account page, so phones get the switches in the top bar. */}
+        <HStack gap="0" hideFrom="md" order={5} color="brand.fg">
+          <ThemeSwitch size="md" />
+          <LanguageSwitch size="md" />
+        </HStack>
+      </AppShell.TopBar>
+      <AppShell.Sidebar>
         <Stack gap="1.5" fontSize="xs" color="ink.muted" px="3">
           <Link href={storybookUrl} target="_blank" rel="noreferrer" color="ink.muted">
             {t('site.storybook')}
-            <Icon as={ExternalLinkIcon} boxSize="3" />
+            <Icon as={icons.openExternal} boxSize="3" />
           </Link>
           <Link href={repoUrl} target="_blank" rel="noreferrer" color="ink.muted">
             {t('site.github')}
-            <Icon as={ExternalLinkIcon} boxSize="3" />
+            <Icon as={icons.openExternal} boxSize="3" />
           </Link>
           <Text>{t('site.version', { version: pkg.version })}</Text>
         </Stack>
-      }
-    >
-      <Box maxW="5xl" mx="auto" pb="10">
-        {lang !== 'en' && (
-          <Box mb="6" px="4" py="2.5" rounded="md" bg="brand.subtle" color="ink" fontSize="sm">
-            {t('site.englishOnly')}
-          </Box>
-        )}
-        {Page ? (
-          <Suspense fallback={<Loading />}>
-            <Page key={slug} components={mdxComponents} />
-            <PrevNext index={index} />
-          </Suspense>
-        ) : (
-          <EmptyState
-            title={t('site.notFound')}
-            description={t('site.notFoundHint')}
-            action={
-              <Button asChild colorPalette="brand" size="sm">
-                <a href="#/">{t('site.backHome')}</a>
-              </Button>
-            }
-          />
-        )}
-      </Box>
-    </AppShell>
+      </AppShell.Sidebar>
+      <AppShell.Main>
+        <AppShell.Page width="64rem" pb="10">
+          {lang !== 'en' && (
+            <Box mb="6" px="4" py="2.5" rounded="md" bg="brand.subtle" color="ink" fontSize="sm">
+              {t('site.englishOnly')}
+            </Box>
+          )}
+          {Page ? (
+            <Suspense fallback={<Loading />}>
+              <Page key={slug} components={mdxComponents} />
+              <PrevNext index={index} />
+            </Suspense>
+          ) : (
+            <EmptyState.Root>
+              <EmptyState.Indicator />
+              <EmptyState.Title>{t('site.notFound')}</EmptyState.Title>
+              <EmptyState.Description>{t('site.notFoundHint')}</EmptyState.Description>
+              <EmptyState.Actions>
+                <Button asChild colorPalette="brand" size="sm">
+                  <a href="#/">{t('site.backHome')}</a>
+                </Button>
+              </EmptyState.Actions>
+            </EmptyState.Root>
+          )}
+        </AppShell.Page>
+      </AppShell.Main>
+      <AppShell.BottomBar />
+    </AppShell.Root>
   );
 }

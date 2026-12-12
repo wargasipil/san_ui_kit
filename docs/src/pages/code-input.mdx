@@ -1,0 +1,41 @@
+import { Example } from '../Example';
+
+# CodeInput
+
+The box-per-digit field for a one-time code: the 6-digit code of an email, a WhatsApp or an SMS message. It is Chakra's
+PinInput set up for codes.
+
+<Example name="code-input-basic" />
+
+- One box per digit. Typing moves to the next box; Backspace on an empty box goes back; the arrow keys move between
+  boxes. Anything but a digit is dropped.
+- Pasting a code into any box fills every box; spaces and dashes in it ("482 915") are dropped.
+- Phones show the number keyboard (`inputmode="numeric"`) and offer the code from the message
+  (`autocomplete="one-time-code"`).
+- Every box has its own label ("Digit 2 of 6"); the boxes are at least 44 px wide and lock while the form around them
+  submits.
+- `onComplete` runs when the last box gets its digit. A page usually keeps the "Continue" button disabled until then
+  (`isCodeComplete(value, 6)`).
+
+Put it in a `Field.Root` for its label and error text, as in the example. See the forgot password flow on the
+[AuthLayout](#/auth-layout) page for the whole step with [ResendCode](#/resend-code).
+
+## Props
+
+All of Chakra's PinInput root props except `count`, `type`, `otp` and the array values, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `length` | `number` | `6` |
+| `value` / `defaultValue` | `string` | the code, e.g. `"482915"` |
+| `onValueChange` | `({ value }) => void` | |
+| `onComplete` | `({ value }) => void` | when every box holds a digit |
+| `size` | Chakra input sizes | `'xl'` (48 px) |
+| `translations` | `{ label?, digit? }` | "Code", "Digit {n} of {total}" (kit keys `otp.*`) |
+
+Helpers: `codeDigits(value, count)`, `digitBoxes(boxes, count)`, `codeValue(boxes)`, `isCodeComplete(value, count)`
+and `maskEmail(email)` ("san@getresolved.id" -> "s•••@getresolved.id", to say where the code went).
+
+## Styling
+
+Chakra's `pinInput` plus the `sanCodeInput` slot recipe: `root`, `control`, `input`. See [Theming](#/theming).

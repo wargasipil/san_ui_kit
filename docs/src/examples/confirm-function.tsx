@@ -1,36 +1,38 @@
 import { Button, HStack } from '@chakra-ui/react';
-import { confirm, notify } from '@wargasipil/san-ui-kit';
+import { confirm, notify, useT } from '@wargasipil/san-ui-kit';
 import { sleep } from '../data';
+import type { DemoKey } from '../demoMessages';
 
 // The promise form: confirm() resolves true or false. SanProvider mounts its host.
 export default function ConfirmFunction() {
+  const { t } = useT<DemoKey>();
   const archive = async () => {
-    if (await confirm({ title: 'Archive 12 runs?', confirmLabel: 'Archive' })) {
-      notify('Archived', 'success');
+    if (await confirm({ title: t('demo.confirm.archiveTitle', { n: 12 }), confirmLabel: t('demo.confirm.archive') })) {
+      notify(t('demo.confirm.archived'), 'success');
     } else {
-      notify('Kept as they are', 'info');
+      notify(t('demo.confirm.kept'), 'info');
     }
   };
 
   // onConfirm runs while the button spins; a rejection keeps the dialog open with the error.
   const failing = () =>
     confirm({
-      title: 'Restart the server?',
+      title: t('demo.confirm.restartTitle'),
       destructive: true,
-      confirmLabel: 'Restart',
+      confirmLabel: t('demo.confirm.restart'),
       onConfirm: async () => {
         await sleep(1000);
-        throw new Error('the server did not answer');
+        throw new Error(t('demo.error.noAnswer'));
       },
     });
 
   return (
     <HStack gap="2" wrap="wrap">
       <Button size="sm" colorPalette="brand" onClick={archive}>
-        Archive runs
+        {t('demo.confirm.archiveRuns')}
       </Button>
       <Button size="sm" variant="outline" onClick={failing}>
-        Async confirm that fails
+        {t('demo.confirm.failing')}
       </Button>
     </HStack>
   );

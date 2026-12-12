@@ -1,7 +1,9 @@
 import { HStack, Stack } from '@chakra-ui/react';
-import { StatusBadge } from '@wargasipil/san-ui-kit';
+import { StatusBadge, useT } from '@wargasipil/san-ui-kit';
+import type { DemoKey } from '../demoMessages';
 
 export default function StatusBadgeVariants() {
+  const { t } = useT<DemoKey>();
   return (
     <Stack gap="3">
       <HStack gap="2" wrap="wrap">
@@ -15,8 +17,8 @@ export default function StatusBadgeVariants() {
         <StatusBadge status="running" variant="surface" />
       </HStack>
       <HStack gap="2" wrap="wrap">
-        <StatusBadge status="failed" label="3 checks failed" />
-        <StatusBadge status="warning" label="Slow: 12 s" />
+        <StatusBadge status="failed" label={t('demo.badge.checksFailed', { n: 3 })} />
+        <StatusBadge status="warning" label={t('demo.badge.slow', { seconds: 12 })} />
       </HStack>
     </Stack>
   );

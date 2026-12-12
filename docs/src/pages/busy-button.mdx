@@ -1,0 +1,32 @@
+import { Example } from '../Example';
+
+# BusyButton
+
+A button that runs a request. While it runs, the button is disabled at once and, after 0.3 s, shows only a spinner,
+keeping its width; a second click does nothing, so a request is never sent twice. Screen readers get `aria-busy` and,
+while the spinner shows, the action's name ("Publishing"). See [Loading](#/loading), rule 3.
+
+<Example name="busy-button-basic" />
+
+- With an `onClick` that returns a promise, the button is busy until the promise settles.
+- With `busy`, the app decides (for example while its own mutation runs).
+- As `type="submit"` inside a [SanForm](#/san-form), it is busy while the form submits.
+
+A rejection of `onClick` goes to `onError`; without it the rejection is thrown again, so handle the error in `onClick`
+(for example with `notify.failed`) or pass `onError`.
+
+## Props
+
+All of Chakra's Button props (size, variant, colorPalette, …) except `loading` and `loadingText`, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `busy` | `boolean` | busy while `onClick` runs, or while its SanForm submits |
+| `busyLabel` | `string` | the button's text, else "Working" (kit key `busy.label`) |
+| `onClick` | `(event) => unknown` | |
+| `onError` | `(error) => void` | the rejection is thrown again |
+| `translations` | `{ label? }` | the default spoken name |
+
+## Styling
+
+Chakra's Button plus the `sanBusyButton` recipe (the progress cursor while busy). See [Theming](#/theming).

@@ -1,0 +1,69 @@
+import { Example } from '../Example';
+
+# GoogleSignIn
+
+"Continue with Google" for the sign-in and register pages: an "or" divider, then **Google's own button**, drawn by
+Google Identity Services (GIS) in Google's colours and logo. It goes **under** the form's main button.
+
+<Example name="google-sign-in-basic" />
+
+- The button follows the kit: its text is in the current language, it is `outline` in light mode and `filled_black`
+  in dark mode, and it is drawn again when either changes. It is a large pill as wide as the form (200-400 px, Google's
+  limits).
+- It is optional per app: **without a client ID nothing renders and Google's script is never loaded**. That script
+  (`https://accounts.google.com/gsi/client`) is the only resource the kit loads from another site, once, and only when
+  the button is on screen.
+- When the script fails or is blocked (the in-app browsers of some social apps block it or let it hang), the button and
+  its divider hide themselves after the error or a 10 s timeout, and `onUnavailable` is called. Email and password keep
+  working.
+- The app's other ways in (a WhatsApp code) go in `children`, under Google's button; they keep the divider when Google
+  is unavailable. The kit ships no other brand logos.
+
+The button keeps Google's own logo and colours: the one exception to the kit's flat icons
+(the kit's guidelines, `docs/guidelines.md`, section 4, rule 5).
+
+## Signing in with the ID token
+
+`onCredential(idToken)` gets the token Google issued. While its promise runs, a spinner stands where the button was;
+when it rejects, a [FormAlert](#/form-alert) says it did not work (or shows the app's `error`).
+
+The kit does no backend work. **The app's server must verify the ID token** before it trusts the email in it: the
+signature (Google's public keys, or a Google client library), the audience (`aud` equals the app's client ID), the
+issuer (`accounts.google.com` or `https://accounts.google.com`) and the expiry (`exp`). Then it signs the user in, or,
+for an email it does not know, answers so the app shows [GoogleNewcomer](#/google-newcomer).
+
+```tsx
+<GoogleSignIn
+  clientId={config.googleClientId}
+  onCredential={async (idToken) => {
+    const res = await api.signInWithGoogle({ idToken });
+    if (res.newcomer) showNewcomer(res.newcomer); // email and name from the verified token
+    else goHome();
+  }}
+/>
+```
+
+## Props
+
+All of a `<div>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `clientId` | `string` | none: Google is off |
+| `onCredential` | `(idToken: string) => unknown` | may return a promise |
+| `text` | `'continue_with' \| 'signin_with' \| 'signup_with'` | `'continue_with'` |
+| `oneTap` | `boolean` | `false`: also show Google's One Tap prompt |
+| `divider` | `boolean` | `true` |
+| `error` | `string` | the app's own message |
+| `onUnavailable` | `(error: Error) => void` | |
+| `scriptSrc` | `string` | Google's script (a stub in tests, a proxy) |
+| `loadTimeoutMs` | `number` | `10000` |
+| `children` | `ReactNode` | the app's other ways in |
+| `translations` | `{ or?, busy?, failed? }` | kit keys `auth.or`, `google.*` |
+
+`loadGoogleIdentity(src?, timeoutMs?)` and `googleButtonWidth(width)` are exported for apps that draw Google's button
+elsewhere. Stories and tests use a stand-in for Google's script, so they never call Google.
+
+## Styling
+
+The `sanGoogleSignIn` slot recipe: `root`, `divider`, `line`, `slot`, `button`, `busy`. See [Theming](#/theming).

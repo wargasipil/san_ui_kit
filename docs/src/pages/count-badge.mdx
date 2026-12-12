@@ -1,0 +1,28 @@
+import { Example } from '../Example';
+
+# CountBadge
+
+The red number of unread items, as on the notification bell and the "Unread" tab.
+
+<Example name="count-badge-basic" />
+
+- A red pill (status red) at least 18 px high with white numbers.
+- `"99+"` above `max` (99), and nothing at all at 0.
+- `placement="corner"` puts it on the top-right corner of its parent (give the parent `position: relative`) with a
+  2 px ring in the surface colour; set `--san-badge-ring` when the background differs.
+- The number is drawn by CSS and hidden from screen readers: name the count on the control it sits on (the bell's
+  label is "Notifications, 3 unread").
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `count` | `number` | |
+| `max` | `number` | `99` |
+| `placement` | `'inline' \| 'corner'` | `'inline'` |
+
+`countText(count, max)` gives the shown text for your own tests.
+
+## Styling
+
+The looks are the `sanCountBadge` recipe (variant `placement`). See [Theming](#/theming).

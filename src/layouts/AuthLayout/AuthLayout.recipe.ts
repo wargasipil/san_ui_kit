@@ -1,0 +1,97 @@
+import { defineSlotRecipe } from '@chakra-ui/react';
+
+// The looks of AuthLayout, registered in the kit's system as
+// `sanAuthLayout`. Phones (below md): no card frame; the content fills the
+// width with 20 px sides and the footer sits at the bottom of the screen.
+// From md: a 400 px card (surface colour, border, soft shadow, 2xl corners)
+// centred on the page background, with the footer inside it.
+export const authLayoutRecipe = defineSlotRecipe({
+  className: 'san-auth-layout',
+  slots: [
+    'root',
+    'top',
+    'switches',
+    'main',
+    'card',
+    'progress',
+    'heading',
+    'logo',
+    'icon',
+    'title',
+    'subtitle',
+    'body',
+    'footer',
+  ],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', minH: '100dvh', bg: 'page', color: 'ink' },
+    top: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '2',
+      px: { base: '3', md: '6' },
+      pt: 'max(env(safe-area-inset-top), {spacing.2})',
+      minH: '14',
+    },
+    switches: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '1',
+      '& button': { color: 'brand.fg', minW: '11', minH: '11' },
+    },
+    main: {
+      flex: '1',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: { base: 'stretch', md: 'center' },
+      justifyContent: { base: 'flex-start', md: 'center' },
+      px: { base: '5', md: '6' },
+      pb: { base: 'max(env(safe-area-inset-bottom), {spacing.5})', md: '10' },
+    },
+    card: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '6',
+      w: 'full',
+      flex: { base: '1', md: 'none' },
+      maxW: { md: '400px' },
+      bg: { md: 'surface' },
+      borderWidth: { base: '0', md: '1px' },
+      borderColor: 'border',
+      rounded: { md: '2xl' },
+      shadow: { md: 'sm' },
+      p: { base: '0', md: '8' },
+      pt: { base: '4', md: '8' },
+    },
+    progress: { mb: '-1' },
+    heading: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1.5',
+      '&[data-centered]': { alignItems: 'center', textAlign: 'center' },
+    },
+    logo: { mb: '3', display: 'inline-flex' },
+    icon: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxSize: '16',
+      rounded: 'full',
+      bg: 'brand.subtle',
+      color: 'brand.fg',
+      mb: '3',
+      '& svg': { boxSize: '7' },
+    },
+    title: { textStyle: '2xl', fontWeight: 'bold', lineHeight: 'short', m: '0' },
+    subtitle: { textStyle: 'sm', color: 'ink.muted', m: '0' },
+    body: { display: 'flex', flexDirection: 'column', gap: '4' },
+    footer: {
+      mt: { base: 'auto', md: '0' },
+      pt: { base: '6', md: '0' },
+      textAlign: 'center',
+      textStyle: 'sm',
+      color: 'ink.muted',
+      '& a': { color: 'brand.fg', fontWeight: 'semibold' },
+    },
+  },
+});

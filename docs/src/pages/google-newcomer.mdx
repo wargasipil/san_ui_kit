@@ -1,0 +1,55 @@
+import { Example } from '../Example';
+
+# GoogleNewcomer
+
+The "Complete your account" form, for a Google account the app does not know yet: the app's server verified the ID
+token and found no account for its email. It shows the email from Google in a locked row ("From Google, verified"), the
+name from Google (editable), the app's own extra fields, the terms box and one solid **Register** button. There is no
+password: the account always signs in with Google. "Cancel, use another email" goes back.
+
+<Example name="auth-google-newcomer" frame="phone" frameHeight={760} />
+
+The form is a [SanForm](#/san-form): it locks while `onSubmit` runs and shows the error toast when it rejects. A
+missing name or an unchecked terms box marks the field and moves the focus to it; `onSubmit` is called only when both
+are there, with the trimmed name and the form's data (the app's extra fields included).
+
+```tsx
+<AuthLayout onBack={cancel} title={t('google.newcomerTitle')} subtitle={t('google.newcomerSubtitle')}>
+  <GoogleNewcomer
+    email={newcomer.email}
+    name={newcomer.name}
+    termsHref="/terms"
+    privacyHref="/privacy"
+    onSubmit={({ name, data }) => api.registerWithGoogle({ idToken: newcomer.idToken, name, phone: data.get('phone') })}
+    onCancel={cancel}
+  >
+    <Field.Root required>
+      <Field.Label>Phone (WhatsApp)</Field.Label>
+      <Input name="phone" type="tel" size="lg" />
+    </Field.Root>
+  </GoogleNewcomer>
+</AuthLayout>
+```
+
+The server registers with the ID token again (not with the email the page shows), so nobody can register someone
+else's address.
+
+## Props
+
+SanForm's props except `onSubmit` and `children`, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `email` | `string` | from the verified token |
+| `name` | `string` | from the token; editable |
+| `termsHref` / `privacyHref` | `string` | see [TermsCheckbox](#/terms-checkbox) |
+| `onSubmit` | `({ name, data }) => unknown` | may return a promise |
+| `onCancel` | `() => void` | no cancel link |
+| `error` | `string` | shown in a FormAlert |
+| `children` | `ReactNode` | the app's fields, after the name |
+| `translations` | `{ account?, verified?, name?, nameHint?, required?, terms?, register?, registering?, noPassword?, cancel? }` | kit keys `google.*`, `auth.*` |
+
+## Styling
+
+The `sanGoogleNewcomer` slot recipe: `form`, `account`, `accountMark`, `accountEmail`, `accountNote`, `note`,
+`cancel`. Google's G in the account row keeps Google's colours. See [Theming](#/theming).

@@ -2,8 +2,8 @@ import { Example } from '../Example';
 
 # EmptyState
 
-Fills a list or a page that has nothing to show yet. With no props it shows an inbox icon and "Nothing here yet" in
-the current language.
+Fills a list or a page that has nothing to show yet. Without children, the indicator is an inbox icon and the title
+says "Nothing here yet" in the current language.
 
 <Example name="empty-state-basic" />
 
@@ -13,12 +13,27 @@ Give it a title, a description and an action that creates the first item:
 
 [DataTable](#/data-table) uses it for an empty table and for a search without matches.
 
-## Props
+## Parts
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `icon` | `ReactNode` | an inbox icon |
-| `title` | `ReactNode` | "Nothing here yet" (translated) |
-| `description` | `ReactNode` | |
-| `action` | `ReactNode` | |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| Part | Notes |
+| --- | --- |
+| `EmptyState.Root` | `size`: `'sm' \| 'md' \| 'lg'` (default `'md'`), `translations`. |
+| `EmptyState.Indicator` | An inbox icon unless given children. Hidden from screen readers. |
+| `EmptyState.Title` | "Nothing here yet" (translated) unless given children. |
+| `EmptyState.Description` | Muted text under the title. |
+| `EmptyState.Actions` | Buttons, centred, wrapping when space runs out. |
+
+Every part takes Chakra style props and a `ref`.
+
+## Texts
+
+| Name | Kit key |
+| --- | --- |
+| `title` | `empty.title` |
+
+`<EmptyState.Root translations={{ title: 'No orders today' }}>` replaces the default title.
+
+## Styling
+
+The looks are the `sanEmptyState` slot recipe (slots `root`, `indicator`, `title`, `description`, `actions`; variant
+`size`). See [Theming](#/theming).

@@ -60,6 +60,9 @@ export const surfaces = {
   ink: [gray[900], gray[50]],
   muted: [gray[600], gray[400]],
   border: [gray[200], gray[800]],
+  // error is the text of a validation answer next to a field (Chakra's
+  // fg.error): red 700 / red 400, AA on the page and the surface (red 500 is not).
+  error: ['#b91c1c', '#f87171'],
 } as const satisfies Record<string, Pair>;
 
 // Chart series colours. chart.1 is the brand indigo and chart.7 a teal; the

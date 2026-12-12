@@ -2,7 +2,8 @@ import { Example } from '../Example';
 
 # Toasts (notify)
 
-`notify(title, type?, description?, action?)` shows a short message in the bottom-right corner. It works from
+`notify(title, type?, description?, action?)` shows a short message in the bottom-right corner (on phones, above
+AppShell's bottom bar and the home indicator). It works from
 anywhere: event handlers, async code, even outside React, because `SanProvider` mounts the one toaster for the app.
 
 <Example name="toast-types" />
@@ -17,9 +18,38 @@ anywhere: event handlers, async code, even outside React, because `SanProvider` 
 
 Toasts pause while the page is hidden, so none disappears unseen.
 
+## Failed loads and requests
+
+`notify.loadError` and `notify.failed` show the error toast of a failed request: the title, the error's message, a
+line with its short code and the time ("HTTP 503 · 14:02") and "Try again" when `onRetry` is given. A failed load's
+toast stays until the user retries or closes it, while the content area stays empty; `notify.failed` (a save, a
+delete) stays 8 s. See [Loading](#/loading), rule 6.
+
+<Example name="loading-error-toast" />
+
+| Option | Type | |
+| --- | --- | --- |
+| `title` | `string` | what failed ("Could not load runs") |
+| `error` | `unknown` | gives the description (its message) and the code |
+| `description`, `code` | `string` | replace the error's message and code |
+| `onRetry` | `() => void` | adds "Try again" (kit key `toast.retry`); `retryLabel` renames it |
+| `persist` | `boolean` | `notify.failed` only: stay until closed (`notify.loadError` always does) |
+
+The code is the error's `code` (a Connect or Node code, `TIMEOUT` from `withTimeout`), its HTTP `status` ("HTTP 503")
+or `NETWORK_ERROR` for a fetch that never reached the server. `errorCode`, `errorMessage` and `codeLine` are exported
+for your own error views. Validation answers (an empty required field, a wrong password) are not toasts: they stay on
+the form, next to their field.
+
 ## Promises and updates
 
 `toast` is Chakra's toaster itself, for the full API: `toast.promise`, `toast.update`, `toast.dismiss`. `notify`
 returns the toast's id.
 
 <Example name="toast-promise" />
+
+## The toaster
+
+`SanProvider` renders `KitToaster`. Turn it off with `toaster={false}` and render
+`<KitToaster translations={{ close: 'Dismiss' }} />` yourself to rename the close button (kit key `toast.close`) or
+"Try again" (`retry`, kit key `toast.retry`). The
+looks are the `sanToast` slot recipe (slots `toaster`, `root`, `spinner`, `body`, `code`, `retry`) on top of Chakra's toast.

@@ -1,41 +1,26 @@
-// Public API of @wargasipil/san-ui-kit. Everything an app or the docs site
-// uses is exported from here.
+// Public API of @wargasipil/san-ui-kit. What is exported here (and from the
+// `/theme` entry, src/theme/index.ts) is public; everything else is internal.
+// etc/exports.txt lists every export: `npm run exports:check` fails when this
+// file changes the list, and `npm run exports:update` rewrites it on purpose.
+//
+// The folders are layers, each importing only from the ones before it:
+// theme, i18n, icons, loading and dates -> components -> patterns -> layouts (src/architecture.test.ts).
 
-// Theme
-export { system, config } from './theme/system';
-export {
-  brand,
-  brandSemantic,
-  brandSolidDark,
-  chart,
-  chartColors,
-  fonts,
-  gray,
-  statusPalette,
-  surfaces,
-  type ChartSlot,
-  type Mode,
-  type Pair,
-  type Status,
-} from './theme/colors';
-export { contrastRatio, luminance, parseHex } from './theme/contrast';
-export {
-  applyColorMode,
-  COLOR_MODE_KEY,
-  colorModeScript,
-  initColorMode,
-  resolveColorMode,
-  useColorMode,
-  useColorModeValue,
-  type ColorModeSetting,
-  type ColorModeState,
-} from './theme/colorMode';
+// Theme: tokens, colours, colour mode, contrast (also in the `/theme` entry)
+export * from './theme';
+export { tokensConfig } from './theme/config';
+export { ColorModeContext, useColorMode, useColorModeValue, type ColorModeState } from './theme/colorModeContext';
+export { useRecipeStyles, useSlotStyles } from './theme/recipe';
+
+// The system: tokens plus every component's recipe
+export { config, system } from './system';
+export { recipes, slotRecipes } from './recipes';
 
 // Provider
 export { SanProvider, LANG_KEY, type SanProviderProps } from './SanProvider';
 
 // i18n
-export { useT, type I18n } from './i18n/context';
+export { useT, useTexts, type I18n, type Texts, type Translations } from './i18n/context';
 export {
   defineMessages,
   isLang,
@@ -50,40 +35,50 @@ export {
   type Vars,
 } from './i18n/translate';
 
-// Components
-export { AppShell, type AppShellProps, type NavItem } from './components/AppShell';
-export { ThemeSwitch, LanguageSwitch } from './components/Switches';
-export { KitToaster, notify, toast, toaster, type NotifyAction, type NotifyType } from './components/toast';
-export { StatusBadge, statuses, type StatusBadgeProps } from './components/StatusBadge';
-export { EmptyState, type EmptyStateProps } from './components/EmptyState';
-export {
-  ConfirmDialog,
-  ConfirmHost,
-  confirm,
-  type ConfirmDialogProps,
-  type ConfirmOptions,
-} from './components/ConfirmDialog';
-export { PageHeader, type PageBack, type PageHeaderProps } from './components/PageHeader';
-export { CodeBlock, type CodeBlockProps } from './components/CodeBlock';
-export { Stat, type StatProps, type Trend } from './components/Stat';
-export { DataTable, type Column, type DataTableProps } from './components/DataTable/DataTable';
-export { SortHeader, useSort, type SortHeaderProps } from './components/DataTable/sort';
-export {
-  clampPage,
-  compareValues,
-  filterRows,
-  nextSort,
-  pageCount,
-  pageRange,
-  pageSelection,
-  paginate,
-  pruneSelection,
-  sortRows,
-  textMatch,
-  togglePage,
-  toggleRow,
-  type PageSelection,
-  type RowKey,
-  type SortState,
-  type SortValue,
-} from './components/DataTable/logic';
+// Icons: the meaning map (one Lucide icon per meaning) and SanIcon
+export * from './icons';
+
+// Loading: the loader timing, busy actions, skeletons, withTimeout
+export * from './loading';
+
+// Dates: reading typed dates and times, showing them, the standard values (used by the pickers)
+export * from './dates';
+
+// Components (use only the theme and the icons)
+export * from './components/Avatar';
+export * from './components/BackButton';
+export * from './components/BusyButton';
+export * from './components/CodeInput';
+export * from './components/CodeBlock';
+export * from './components/DatePicker';
+export * from './components/DateRangePicker';
+export * from './components/DateTimePicker';
+export * from './components/CountBadge';
+export * from './components/EmptyState';
+export * from './components/FormAlert';
+export * from './components/LanguageSwitch';
+export * from './components/PasswordInput';
+export * from './components/ResendCode';
+export * from './components/SearchInput';
+export * from './components/Stat';
+export * from './components/StatusBadge';
+export * from './components/StepBar';
+export * from './components/TermsCheckbox';
+export * from './components/ThemeSwitch';
+export * from './components/TimePicker';
+export * from './components/Toast';
+
+// Patterns (combine components)
+export * from './patterns/Account';
+export * from './patterns/ConfirmDialog';
+export * from './patterns/DataTable';
+export * from './patterns/GoogleNewcomer';
+export * from './patterns/GoogleSignIn';
+export * from './patterns/JobDialog';
+export * from './patterns/Notifications';
+export * from './patterns/PageHeader';
+export * from './patterns/SanForm';
+
+// Layouts (arrange pages)
+export * from './layouts/AppShell';
+export * from './layouts/AuthLayout';

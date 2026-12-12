@@ -22,3 +22,13 @@ direction ("Up", "Down", "No change") before the change.
 | `trend` | `'up' \| 'down' \| 'flat'` | `'flat'` |
 | `goodWhen` | `'up' \| 'down'` | `'up'` |
 | `help` | `ReactNode` | |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `loading` | `boolean` | the value and the change as skeletons, the label stays ([Loading](#/loading)) |
+| `translations` | `{ up?, down?, flat?, loading?, slow? }` | the spoken trend words (kit keys `stat.up`, `stat.down`, `stat.flat`) and the loading texts |
+
+Chakra style props pass through to the tile.
+
+## Styling
+
+The looks are the `sanStat` slot recipe (slots `root`, `label`, `valueRow`, `value`, `unit`, `footer`, `delta`,
+`help`, `skeleton`; variants `size` and `tone`: `good` green, `bad` red, `neutral` gray). See [Theming](#/theming).

@@ -1,38 +1,40 @@
 import { Button, HStack } from '@chakra-ui/react';
-import { notify, toast } from '@wargasipil/san-ui-kit';
+import { notify, toast, useT } from '@wargasipil/san-ui-kit';
 import { sleep } from '../data';
+import type { DemoKey } from '../demoMessages';
 
 export default function ToastPromise() {
+  const { t } = useT<DemoKey>();
   // toast is Chakra's toaster: promise() shows loading, then success or error.
   const save = (ok: boolean) =>
     toast.promise(
       sleep(1500).then(() => {
-        if (!ok) throw new Error('Network down');
+        if (!ok) throw new Error(t('demo.error.networkDown'));
       }),
       {
-        loading: { title: 'Saving…' },
-        success: { title: 'Saved' },
-        error: (e) => ({ title: 'Not saved', description: (e as Error).message }),
+        loading: { title: t('demo.toast.saving') },
+        success: { title: t('demo.saved') },
+        error: (e) => ({ title: t('demo.toast.notSaved'), description: (e as Error).message }),
       },
     );
 
   // notify returns the toast id; update or dismiss it later.
   const progress = async () => {
-    const id = notify('Exporting…', 'loading');
+    const id = notify(t('demo.toast.exporting'), 'loading');
     await sleep(1500);
-    toast.update(id, { title: 'Export ready', type: 'success', duration: 4000 });
+    toast.update(id, { title: t('demo.toast.exportReady'), type: 'success', duration: 4000 });
   };
 
   return (
     <HStack gap="2" wrap="wrap">
       <Button size="sm" colorPalette="brand" onClick={() => save(true)}>
-        Save (works)
+        {t('demo.toast.saveWorks')}
       </Button>
       <Button size="sm" variant="outline" onClick={() => save(false)}>
-        Save (fails)
+        {t('demo.toast.saveFails')}
       </Button>
       <Button size="sm" variant="outline" onClick={progress}>
-        Update a toast
+        {t('demo.toast.update')}
       </Button>
     </HStack>
   );

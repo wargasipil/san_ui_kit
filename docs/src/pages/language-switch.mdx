@@ -15,7 +15,12 @@ too when they come from `useT` (see [i18n](#/i18n)).
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` |
+| `value`, `onValueChange` | `'en' \| 'id'`, `({ value }) => void` | Controlled; without them the switch follows `SanProvider`. |
+| `translations` | `{ label?, en?, id? }` | Kit keys `lang.*`. |
+
+Other `IconButton` props pass through to the button. The looks are the `sanLanguageSwitch` slot recipe (slots
+`trigger`, `content`).
 
 The language is stored in `localStorage` (key `san-ui-kit-lang`, exported as `LANG_KEY`) and set as the `lang`
 attribute of `<html>`, so screen readers pronounce the page right.

@@ -1,0 +1,30 @@
+import { Example } from '../Example';
+
+# Avatar
+
+A person's round picture: the Lucide person icon in a soft brand circle, or their photo. The kit never shows a
+person as initials.
+
+<Example name="avatar-basic" />
+
+```tsx
+<Avatar size="lg" />
+<Avatar size="sm" src="/me.png" />
+```
+
+The avatar is decorative (`aria-hidden`): the button or card around it names the person (the account menu's button is
+labelled "Account menu: San").
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` (32 px; `md` 40 px, `lg` 56 px) |
+| `src` | `string` | the person icon |
+| `icon` | `ReactNode` | replaces the person icon |
+
+Other props are Chakra style props of the `span`.
+
+## Styling
+
+The looks are the `sanAvatar` recipe (variant `size`). See [Theming](#/theming).

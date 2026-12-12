@@ -1,0 +1,30 @@
+import { Example } from '../Example';
+
+# TermsCheckbox
+
+The "I agree to the Terms and Privacy" box of a sign-up form, with both words as links to the app's pages. The links
+open in a new tab, so what was typed stays. The row is at least 44 px high.
+
+<Example name="terms-checkbox-basic" />
+
+The sentence keeps each language's word order ("Saya setuju dengan Ketentuan dan Privasi"). Without `privacyHref` it
+names the terms only; `children` replaces the whole sentence for an app with other documents. `fillParts(text, values)`
+is the helper that puts the links into the translated sentence.
+
+## Props
+
+Chakra's Checkbox root props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `termsHref` | `string` | |
+| `privacyHref` | `string` | no privacy link |
+| `checked` / `defaultChecked` | `boolean` | |
+| `onCheckedChange` | `({ checked }) => void` | |
+| `children` | `ReactNode` | the kit's sentence |
+| `translations` | `{ agree?, agreeTermsOnly?, terms?, privacy? }` | kit keys `terms.*` |
+
+## Styling
+
+Chakra's checkbox plus the `sanTermsCheckbox` slot recipe: `root`, `control`, `label`, `link`. See
+[Theming](#/theming).

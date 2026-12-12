@@ -21,6 +21,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -29,6 +33,10 @@
     "test": "vitest run --project unit",
     "test:storybook": "vitest run --project storybook-light --project storybook-dark",
     "test:all": "vitest run",
+    "check:components": "node scripts/check-components.mjs",
+    "exports:check": "node scripts/exports.mjs",
+    "exports:update": "node scripts/exports.mjs --update",
+    "changeset": "changeset",
     "storybook": "storybook dev -p 6006 --host 127.0.0.1",
     "build-storybook": "storybook build -o storybook-static",
     "docs:dev": "vite --config docs/vite.config.ts",
@@ -46,6 +54,7 @@
   },
   "devDependencies": {
     "@chakra-ui/react": "^3.38.0",
+    "@changesets/cli": "^3.2.0",
     "@emotion/react": "^11.14.0",
     "@mdx-js/rollup": "^3.1.1",
     "@storybook/addon-a11y": "^11.0.5",

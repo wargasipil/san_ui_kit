@@ -1,0 +1,71 @@
+import { Example } from '../Example';
+
+# DatePicker
+
+Choose one day. The field shows the day as `Fri, 18 Dec 2026` (`Jum, 18 Des 2026` in Indonesian) and also takes
+typing; the calendar opens as a popup under the field on desktop and as a bottom sheet on phones. It is built on
+Chakra's DatePicker (Ark UI), so the grid, its labels and its keys are Chakra's; the looks, the typing and the sheet are
+the kit's. The rules are section 6 of the guidelines, "Dates and times".
+
+<Example name="date-picker-basic" />
+
+On a phone (below the `md` breakpoint) the calendar opens as a bottom sheet with large days, the field's label as its
+title, and a **Choose** button; a tap on a day only marks it.
+
+<Example name="date-picker-basic" frame="phone" frameHeight={720} />
+
+## The calendar
+
+- Weeks start on **Monday** in both languages. Sundays are red, and so are the days in `holidays` (the kit ships no
+  holiday list; pass your own as days or ISO strings, `['2026-12-25']`).
+- **Today** has an outline; the chosen day is solid brand.
+- Days before `min`, after `max` or refused by `isDateUnavailable` are faded and crossed out, and cannot be chosen by
+  click, keyboard or typing.
+- **Today** and **Clear** sit under the calendar. On desktop a click on a day, on Today or on Clear closes the popup.
+
+<Example name="date-picker-blocked" />
+
+## Typing
+
+Day first, with `/`, `-` or `.` between the numbers, or digits only: `30/6/26`, `18-12-26`, `18.12.2026`, `181226`. No
+year means this year; a two-digit year means 20xx. While typing, the line under the field says what the text becomes
+("Becomes Tue, 30 Jun 2026 · Enter to use"); **Enter** or leaving the field uses it. A day that does not exist or
+cannot be chosen is an error that says why ("June only has 30 days", "25 Dec 2026 cannot be chosen"). Empty text and
+Enter clear the value; **Escape** goes back to it. All the forms are on the [Dates and times](#/dates) page.
+
+## Keyboard and screen readers
+
+- The calendar button, a click in the field or the **Down** arrow open the calendar; from the button or the arrow the
+  focus moves to the chosen day (or today). After a click in the field the focus stays in the text, so typing goes on.
+- In the grid: arrows move by a day or a week, **Page Up / Page Down** by a month, **Home / End** to the week's ends,
+  **Enter** chooses, **Escape** closes.
+- Each day is named in full ("Friday, 25 December 2026, holiday"); the line under the field is a polite live region.
+- The field, the calendar button and the phone's days are at least 44 px.
+
+## The value
+
+`value` / `defaultValue` are Chakra's `DateValue` (a `CalendarDate`; make one with Chakra's `parseDate('2026-12-18')`
+or `parseDate(new Date())`). `onValueChange` gives `{ value, iso }`, where `iso` is `"2026-12-18"`: a day has no time
+zone, so send that string to your server as it is. With `name`, a hidden input carries the same ISO day for a plain
+form submit.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `DateValue \| null` | |
+| `onValueChange` | `({ value, iso }) => void` | |
+| `min` / `max` | `DateValue` | |
+| `isDateUnavailable` | `(date: DateValue) => boolean` | |
+| `holidays` | `(DateValue \| string)[]` | |
+| `label` | `string` | "Choose a date": the title of the sheet and the popup, and the input's name without a Field label |
+| `placeholder` | `string` | "e.g. 18/12/26" |
+| `name` | `string` | adds a hidden input with the ISO day |
+| `disabled` / `readOnly` / `invalid` | `boolean` | (also from Chakra's `Field.Root`) |
+| `defaultOpen` / `onOpenChange` | | |
+| `translations` | `PickerTranslations` | kit keys `picker.*` |
+
+## Styling
+
+The `sanDatePicker` slot recipe (`root`, `body`, `choose`), plus the shared `sanPickerField` (field, result line,
+popup, sheet, Today / Clear) and `sanCalendar` (months, days, time columns). See [Theming](#/theming).

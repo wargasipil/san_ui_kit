@@ -1,0 +1,71 @@
+import { Example } from '../Example';
+
+# Theming
+
+The kit keeps every component's looks in a **recipe**, registered in the kit's Chakra system under a key that starts
+with `san`. The component's code holds only its behaviour and structure; it reads its styles from the system by that
+key. So an app can restyle a kit component without touching its code: register a recipe under the same key in its
+own system.
+
+<Example name="theming-recipe" />
+
+## How it works
+
+| Component | Recipe key | Kind |
+| --- | --- | --- |
+| StatusBadge | `sanStatusBadge` | slot recipe |
+| EmptyState | `sanEmptyState` | slot recipe |
+| CodeBlock | `sanCodeBlock` | slot recipe |
+| Stat | `sanStat` | slot recipe |
+| ThemeSwitch | `sanThemeSwitch` | slot recipe |
+| LanguageSwitch | `sanLanguageSwitch` | slot recipe |
+| Toasts | `sanToast` | slot recipe |
+| ConfirmDialog | `sanConfirmDialog` | slot recipe |
+| DataTable, SortHeader | `sanDataTable` | slot recipe |
+| PageHeader | `sanPageHeader` | slot recipe |
+| AppShell | `sanAppShell` | slot recipe |
+
+Each component's page lists its slots. The kit exports the recipes as `slotRecipes` (and `recipes` for one-part
+recipes), and `config` is the kit's whole Chakra config with them inside.
+
+## Restyle a component
+
+Merge your change into the kit's `config` and pass the new system to `SanProvider`. `mergeConfigs` merges deeply, so
+a recipe that names only a few slots changes just those:
+
+```tsx
+import { createSystem, defaultConfig, defineConfig, mergeConfigs } from '@chakra-ui/react';
+import { config, SanProvider, slotRecipes } from '@wargasipil/san-ui-kit';
+
+const mine = defineConfig({
+  theme: {
+    slotRecipes: {
+      sanStatusBadge: {
+        slots: slotRecipes.sanStatusBadge.slots,
+        base: { root: { rounded: 'full' } },
+      },
+    },
+  },
+});
+
+const system = createSystem(defaultConfig, mergeConfigs(config, mine));
+
+<SanProvider system={system}>…</SanProvider>;
+```
+
+To replace a recipe completely, register a whole new one under the key instead of merging. An app's own system must
+start from the kit's `config`: without the `san*` recipes the kit's components have no styles.
+
+## Tokens
+
+The colours, fonts and page tokens are in `tokensConfig` (also part of `config`). Change a token the same way, for
+example a rounder corner for every Chakra component:
+
+```tsx
+const mine = defineConfig({ theme: { tokens: { radii: { l2: { value: '0.5rem' } } } } });
+```
+
+## Your own components
+
+`useSlotStyles(key, variants)` and `useRecipeStyles(key, variants)` read a recipe from the system the same way the
+kit's components do, so an app can give its own components re-themeable recipes too.

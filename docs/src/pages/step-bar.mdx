@@ -1,0 +1,24 @@
+import { Example } from '../Example';
+
+# StepBar
+
+Shows how far a short flow is (forgot password: email, code, new password): one segment per step, brand indigo up to
+the current step. Screen readers hear "Step 2 of 3" (a `progressbar` with its value). It sits above the title of a
+sign-in page through `AuthLayout`'s `progress`.
+
+<Example name="step-bar-basic" />
+
+## Props
+
+All of a `<div>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `count` | `number` | the number of steps |
+| `value` | `number` | the current step, from 1 (kept within 1 and `count`) |
+| `translations` | `{ label? }` | "Step {n} of {total}" (kit key `step.label`) |
+
+## Styling
+
+The `sanStepBar` slot recipe: `root`, `segment` (with `data-state` `complete`, `current` or `upcoming`). See
+[Theming](#/theming).

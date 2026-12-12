@@ -1,5 +1,14 @@
 import { createContext, useContext, useMemo } from 'react';
-import { type Dictionaries, type KitKey, kitDictionaries, type Lang, plural, translate, type Vars } from './translate';
+import {
+  type Dictionaries,
+  fill,
+  type KitKey,
+  kitDictionaries,
+  type Lang,
+  plural,
+  translate,
+  type Vars,
+} from './translate';
 
 export interface I18n<K extends string = never> {
   lang: Lang;
@@ -33,5 +42,39 @@ export function useT<K extends string = never>(): I18n<K> {
       n: (key, n, vars) => plural(dicts, lang, key, n, vars),
     }),
     [lang, setLang, dicts],
+  );
+}
+
+// Translations<N> is the `translations` prop of a kit component: a text per
+// name, replacing the kit's translated default. {name} placeholders work as
+// in the dictionaries.
+export type Translations<N extends string> = Partial<Record<N, string>>;
+
+export interface Texts<N extends string> {
+  lang: Lang;
+  // text is the override for name when given, else the kit's text of its key.
+  text(name: N, vars?: Vars): string;
+  // count does the same with a count: the kit's text picks key_one for 1.
+  count(name: N, n: number | bigint, vars?: Vars): string;
+}
+
+// useTexts gives a component its visible texts. keys maps each text name to
+// its kit key (the component's `<name>Texts` map); overrides is the
+// component's `translations` prop.
+export function useTexts<N extends string>(keys: Readonly<Record<N, KitKey>>, overrides?: Translations<N>): Texts<N> {
+  const { lang, dicts } = useContext(I18nContext);
+  return useMemo(
+    () => ({
+      lang,
+      text: (name, vars) => {
+        const own = overrides?.[name];
+        return own != null ? fill(own, vars) : translate(dicts, lang, keys[name], vars);
+      },
+      count: (name, n, vars) => {
+        const own = overrides?.[name];
+        return own != null ? fill(own, { ...vars, n }) : plural(dicts, lang, keys[name], n, vars);
+      },
+    }),
+    [lang, dicts, keys, overrides],
   );
 }

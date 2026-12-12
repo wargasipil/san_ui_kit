@@ -50,6 +50,7 @@ describe('surfaces', () => {
       for (const bg of [surfaces.page[mode], surfaces.surface[mode]]) {
         expect(contrastRatio(surfaces.ink[mode], bg)).toBeGreaterThanOrEqual(7);
         expect(contrastRatio(surfaces.muted[mode], bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(surfaces.error[mode], bg)).toBeGreaterThanOrEqual(4.5);
       }
     }
   });

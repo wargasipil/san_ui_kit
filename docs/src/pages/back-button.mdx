@@ -1,0 +1,25 @@
+import { Example } from '../Example';
+
+# BackButton
+
+The arrow that goes back one level, from a child page to its list. AppShell shows it in the phone's top bar on child
+pages (`AppShell.Page back`); use it yourself anywhere else a page needs one.
+
+<Example name="back-button-basic" />
+
+- With `href` it is a link; otherwise it runs `onClick`, and without `onClick` it goes back in the browser's history.
+- Brand indigo, a 44 px touch target on phones, labelled "Back" ("Kembali").
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `href` | `string` | |
+| `onClick` | `(event) => void` | `history.back()` |
+| `translations` | `{ label? }` | kit key `page.back` |
+
+Other props are Chakra `IconButton` props.
+
+## Styling
+
+The looks are the `sanBackButton` recipe. See [Theming](#/theming).

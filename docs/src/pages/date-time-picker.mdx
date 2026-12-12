@@ -1,0 +1,40 @@
+import { Example } from '../Example';
+
+# DateTimePicker
+
+Choose a day and a time in **one field and one picker**. The field shows `Fri, 18 Dec 2026 · 20:00`.
+
+<Example name="date-time-picker-basic" />
+
+On desktop the popup holds the calendar with the hour and minute columns beside it. The value changes as soon as a day
+and a time are chosen; the popup closes after the minute. On phones the sheet holds the calendar with a time row under
+it, `[20] : [00]`; each box opens its column in place of the calendar, and **Choose** uses both.
+
+<Example name="date-time-picker-basic" frame="phone" frameHeight={760} />
+
+- Typing: a day and a time with a space, `18/12 2010` or `18/12/26 20.10`. A day alone keeps the time the field already
+  has; otherwise the line asks for one.
+- The calendar follows [DatePicker](#/date-picker) (Monday first, red Sundays and holidays, blocked days); the columns
+  follow [TimePicker](#/time-picker) (`step`, and `minTime` / `maxTime` for every day).
+
+## The value
+
+A JS `Date`: the moment in the user's own time zone. `onValueChange` gives `{ value, iso }`, where `iso` carries the
+user's offset, `"2026-12-18T20:00:00+07:00"`. Send that string: a server in any zone reads the same moment, and
+`new Date(iso)` brings it back. With `name`, a hidden input carries the same string.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `Date \| null` | |
+| `onValueChange` | `({ value, iso }) => void` | |
+| `min`, `max`, `isDateUnavailable`, `holidays` | | as on [DatePicker](#/date-picker) |
+| `step` | `1 \| 5 \| 15 \| 30` | `5` |
+| `minTime` / `maxTime` | `string` ("08:00") | |
+| `label`, `placeholder`, `name`, `disabled`, `readOnly`, `invalid`, `defaultOpen`, `onOpenChange`, `translations` | | |
+
+## Styling
+
+The `sanDateTimePicker` slot recipe: `body`, `side` and `sideLabel` (the desktop columns), `timeRow`, `timeLabel`,
+`timeBox` and `colon` (the phone's time row), `choose`.

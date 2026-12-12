@@ -21,7 +21,8 @@ npm install @wargasipil/san-ui-kit @chakra-ui/react @emotion/react
 | `@emotion/react` | ^11 |
 | `react`, `react-dom` | ^19 |
 
-`lucide-react` (the icons inside the kit's components) comes along as a normal dependency.
+`lucide-react` comes along as a normal dependency: the kit's icon map (`icons`, see [Icons](#/icons)) is built
+from it, and an app may import any other Lucide icon from it.
 
 ## Wrap the app in SanProvider
 
@@ -29,14 +30,23 @@ npm install @wargasipil/san-ui-kit @chakra-ui/react @emotion/react
 for `notify()` and the host for `confirm()`:
 
 ```tsx
-import { AppShell, SanProvider } from '@wargasipil/san-ui-kit';
+import { AppShell, icons, type MenuTree, SanProvider } from '@wargasipil/san-ui-kit';
 import { createRoot } from 'react-dom/client';
+
+const menu: MenuTree = [{ value: 'home', label: 'Home', icon: <icons.home />, href: '/' }];
 
 createRoot(document.getElementById('root')!).render(
   <SanProvider>
-    <AppShell appName="My tool" icon={<img src="/icon.svg" alt="" />} nav={[{ id: 'home', label: 'Home' }]} activeId="home">
-      <p>Hello</p>
-    </AppShell>
+    <AppShell.Root menu={menu} defaultValue="home">
+      <AppShell.TopBar brand={<AppShell.Brand icon={<img src="/icon.svg" alt="" />}>My tool</AppShell.Brand>} />
+      <AppShell.Sidebar />
+      <AppShell.Main>
+        <AppShell.Page>
+          <p>Hello</p>
+        </AppShell.Page>
+      </AppShell.Main>
+      <AppShell.BottomBar />
+    </AppShell.Root>
   </SanProvider>,
 );
 ```
@@ -83,7 +93,8 @@ render instead.
 
 ## Extend the theme
 
-`config` is the kit's Chakra config. Merge your own on top and pass the new system to `SanProvider`:
+`config` is the kit's Chakra config: its tokens and every component's recipe. Merge your own on top and pass the new
+system to `SanProvider` (see [Theming](#/theming) to restyle a component):
 
 ```tsx
 import { createSystem, defaultConfig, defineConfig, mergeConfigs } from '@chakra-ui/react';

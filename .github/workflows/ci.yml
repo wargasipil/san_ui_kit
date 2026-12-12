@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # changeset status compares the pull request with its base branch.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -29,11 +32,21 @@ jobs:
       - name: Install Chromium for the browser tests
         run: npx playwright install --with-deps chromium
 
+      - name: A pull request carries a changeset
+        if: github.event_name == 'pull_request'
+        run: npx changeset status --since=origin/${{ github.base_ref }}
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Unit tests
         run: npm test
+
+      - name: Public API matches etc/exports.txt
+        run: npm run exports:check
+
+      - name: Component checklist
+        run: npm run check:components
 
       - name: Library build
         run: npm run build

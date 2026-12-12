@@ -1,17 +1,25 @@
 import { Box, Flex, Text } from '@chakra-ui/react';
-import { useT } from '@wargasipil/san-ui-kit';
-import type { ComponentType } from 'react';
+import { useColorMode, useT } from '@wargasipil/san-ui-kit';
+import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { templatePages } from './appTemplates';
 import { Code } from './Code';
 import type { SiteKey } from './messages';
+import { frameHref } from './routes';
 
 // Example renders one file of docs/src/examples twice: live, as a component,
 // and as its source. Both come from the same .tsx file, so what you read is
 // exactly what runs. Name it by file name without .tsx: <Example name="stat-grid" />.
+//
+// frame="desktop" or frame="phone" runs the example alone in an iframe of
+// 1280 or 390 px, scaled to fit, so the layout's real breakpoints apply (a
+// narrow box alone does not change them).
 
 const modules = import.meta.glob<{ default: ComponentType }>('./examples/*.tsx', { eager: true });
 const sources = import.meta.glob<string>('./examples/*.tsx', { eager: true, query: '?raw', import: 'default' });
 
 export const exampleNames = Object.keys(modules).map((p) => p.replace(/^\.\/examples\/|\.tsx$/g, ''));
+
+export type ExampleFrameKind = 'desktop' | 'phone';
 
 export interface ExampleProps {
   name: string;
@@ -21,9 +29,64 @@ export interface ExampleProps {
   padded?: boolean;
   // center places a small example in the middle of the preview.
   center?: boolean;
+  // frame runs the example in an iframe of a desktop or phone width.
+  frame?: ExampleFrameKind;
+  // frameHeight is the iframe's height in CSS pixels before scaling.
+  frameHeight?: number;
 }
 
-export function Example({ name, height, padded = true, center }: ExampleProps) {
+const frameSize: Record<ExampleFrameKind, { w: number; h: number }> = {
+  desktop: { w: 1280, h: 760 },
+  phone: { w: 390, h: 760 },
+};
+
+// ExampleFrame is the page an example's iframe loads: the example alone (a
+// small example of docs/src/examples or an app page of docs/src/templates).
+export function ExampleFrame({ name }: { name: string }) {
+  const Live = modules[`./examples/${name}.tsx`]?.default ?? templatePages[name];
+  if (!Live) return <Text p="4">Missing example: {name}</Text>;
+  return <Live />;
+}
+
+export function Framed({ name, frame, frameHeight }: { name: string; frame: ExampleFrameKind; frameHeight?: number }) {
+  const { t, lang } = useT<SiteKey>();
+  const { mode } = useColorMode();
+  const { w } = frameSize[frame];
+  const h = frameHeight ?? frameSize[frame].h;
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(frame === 'phone' ? 1 : 0.5);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / w)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  const src = `${location.pathname}${location.search}${frameHref(name, mode, lang)}`;
+  return (
+    <Flex ref={box} justify="center" p={frame === 'phone' ? { base: '2', md: '6' } : '0'} bg="bg.muted">
+      <Box
+        w={`${w * scale}px`}
+        h={`${h * scale}px`}
+        overflow="hidden"
+        rounded={frame === 'phone' ? '2xl' : '0'}
+        borderWidth={frame === 'phone' ? '1px' : '0'}
+        borderColor="border"
+        bg="page"
+        flexShrink={0}
+      >
+        <iframe
+          src={src}
+          title={`${t(frame === 'phone' ? 'example.phone' : 'example.desktop')}: ${name}`}
+          data-testid={`frame-${name}-${frame}`}
+          style={{ width: w, height: h, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
+        />
+      </Box>
+    </Flex>
+  );
+}
+
+export function Example({ name, height, padded = true, center, frame, frameHeight }: ExampleProps) {
   const { t } = useT<SiteKey>();
   const mod = modules[`./examples/${name}.tsx`];
   const source = sources[`./examples/${name}.tsx`];
@@ -44,22 +107,27 @@ export function Example({ name, height, padded = true, center }: ExampleProps) {
         borderBottomWidth="0"
         bg="surface"
         position="relative"
+        overflow={frame ? 'hidden' : undefined}
         aria-label={`${t('example.preview')}: ${name}`}
         role="region"
       >
-        <Flex
-          p={padded ? { base: '4', md: '6' } : '0'}
-          h={height}
-          overflow={height ? 'auto' : 'visible'}
-          // A transform makes the preview the containing block of fixed and sticky children.
-          transform={height ? 'translateZ(0)' : undefined}
-          direction="column"
-          align={center ? 'center' : 'stretch'}
-          justify={center ? 'center' : 'flex-start'}
-          minH={center ? '32' : undefined}
-        >
-          <Live />
-        </Flex>
+        {frame ? (
+          <Framed name={name} frame={frame} frameHeight={frameHeight} />
+        ) : (
+          <Flex
+            p={padded ? { base: '4', md: '6' } : '0'}
+            h={height}
+            overflow={height ? 'auto' : 'visible'}
+            // A transform makes the preview the containing block of fixed and sticky children.
+            transform={height ? 'translateZ(0)' : undefined}
+            direction="column"
+            align={center ? 'center' : 'stretch'}
+            justify={center ? 'center' : 'flex-start'}
+            minH={center ? '32' : undefined}
+          >
+            <Live />
+          </Flex>
+        )}
       </Box>
       <Box css={{ '& > [data-testid=code-block]': { roundedTop: '0' } }}>
         <Code code={source} lang="tsx" title={<Text as="span">{`examples/${name}.tsx`}</Text>} maxH="28rem" />

@@ -1,0 +1,112 @@
+import { Example } from '../Example';
+
+# Loading
+
+How every app built on the kit shows that something is on its way, on phones and desktop alike. These are the rules
+of section 6 of the guidelines ("Loading"); the kit's parts follow them by themselves.
+
+| What happens | What the user sees | Kit part |
+| --- | --- | --- |
+| Data loads (opening a page, refresh, a new filter or search, another page) | a skeleton in the shape of the content | `loading` on DataTable, Stat, Notifications, AccountPage; `SanSkeleton` for app pages |
+| Data changes in the background (polling, live status) | the new data, in place, without a loader | (nothing to do) |
+| A form or a confirm dialog sends a request | the button disabled with only a spinner; the form locked | `SanForm`, `BusyButton`, `ConfirmDialog` |
+| A long job runs (an upload, a crawl, an export) | a blocking window with progress | `JobDialog` |
+| A load or a request fails | an error toast with "Try again", the code and the time | `notify.loadError`, `notify.failed` |
+
+## 1. Data loads show a skeleton
+
+Grey shapes in the layout of the content that is coming: table rows on desktop, cards on phones, stat tiles, list
+rows. The app shell, the page title and the page's own controls (search, filters) show at once; only the content area
+loads.
+
+<Example name="loading-skeleton-table" />
+
+Kit parts take a `loading` prop and draw their own skeleton. An app page builds its skeleton from `SanSkeleton` (a text
+line, several `lines`, a `circle`, a `block`, a `pill`) inside a `LoadingArea`, which tells screen readers "Loading…"
+once.
+
+<Example name="loading-skeletons" />
+
+## 2. A refresh the user starts shows the skeleton again
+
+Reload, a new filter or search and another page of a table go back to the skeleton, also over data already on screen
+(press Reload above). A silent background update (polling, the live status of running jobs) replaces the data in place
+without any loader: do not set `loading` for it.
+
+## 3. A submitting button is disabled and shows only a spinner
+
+The button keeps its width; the form's fields and its Cancel button are locked until the request ends, so nothing is
+sent twice. Screen readers get `aria-busy` and the action's name ("Saving"). A failed save unlocks the form and shows
+the error toast; a validation answer (an empty required field, a wrong password) stays next to its field.
+
+<Example name="san-form-basic" />
+
+`SanForm` locks its fields with one native `<fieldset disabled>`; `BusyButton type="submit"` inside it follows the form.
+A `BusyButton` alone is busy while the promise of its `onClick` runs, and `ConfirmDialog`'s confirm button follows the
+same rule. See [SanForm](#/san-form) and [BusyButton](#/busy-button).
+
+## 4. A long job runs in a blocking window
+
+A spinner and the title ("Uploading video…"), the "do not close this page" note, a bar with the amount or the step and
+the time left, and Cancel when the job can be stopped. Escape and clicks outside do not close it, and the browser asks
+before the page is closed meanwhile. A failed job closes the window and shows the error toast.
+
+<Example name="job-dialog-basic" />
+
+See [JobDialog](#/job-dialog).
+
+## 5. Timing
+
+| When | What |
+| --- | --- |
+| under 0.3 s | no loader at all (the old content stays until the new one arrives) |
+| from 0.3 s | the loader shows, and stays at least 0.4 s so it never flashes |
+| from 10 s | the line "Still loading… slow connection?" joins it |
+| at 30 s | loading stops and counts as failed |
+
+`useLoadingState(loading)` turns a `loading` flag into `{ show, slow, timedOut }`; every kit part with `loading` uses it.
+`withTimeout((signal) => fetch(url, { signal }))` ends a load after 30 s with a `LoadTimeoutError` (code `TIMEOUT`).
+`LoadingTimingContext` changes the timing for a demo or a test.
+
+## 6. Errors
+
+A failed load or request is reported with an error toast that has "Try again" and a short code with the time. The
+toast of a failed load stays until the user retries or closes it, while the content area stays empty; other error
+toasts stay 8 s.
+
+<Example name="loading-error-toast" />
+
+```tsx
+try {
+  setRows(await withTimeout((signal) => api.listRuns({ signal })));
+} catch (error) {
+  setRows([]);
+  notify.loadError({ title: 'Could not load runs', error, onRetry: load });
+}
+```
+
+Leave the area empty after a failed load: `DataTable.Table empty={null}` shows nothing instead of "Nothing here yet".
+
+The code comes from the error: its `code` (a Connect or Node code, `TIMEOUT`), its HTTP `status` ("HTTP 503") or
+`NETWORK_ERROR` for a fetch that never reached the server. See [Toasts](#/toast).
+
+## 7. Where toasts sit
+
+At the bottom right on desktop; on phones above AppShell's bottom bar (and the iPhone's home indicator) while the bar
+shows.
+
+## API
+
+| Export | What it is |
+| --- | --- |
+| `useLoadingState(loading, timing?)` | `{ show, slow, timedOut }` with the timing above |
+| `loadingTiming`, `LoadingTimingContext` | the default timing (`delay` 300, `minShow` 400, `slow` 10000, `timeout` 30000 ms) and a provider to change it |
+| `createLoadingTimer(onChange, timing?)` | the same state machine without React |
+| `SanSkeleton` | one grey shape: `shape` `line` (default), `block`, `circle`, `pill`; `lines` for a paragraph |
+| `LoadingArea` | the box around a skeleton: the spoken "Loading…" and, with `slow`, the slow line |
+| `useBusyAction(action)` | `{ busy, run }`: runs an action once at a time |
+| `useFormBusy()` | whether the SanForm around a component is submitting |
+| `withTimeout(load, ms?)`, `LoadTimeoutError` | ends a load after 30 s |
+
+The looks are the `sanSkeleton` recipe (variant `shape`) and the `sanLoadingArea` slot recipe (slots `root`, `lines`,
+`note`). The texts are the kit keys `loading.label` and `loading.slow`.

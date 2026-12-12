@@ -1,0 +1,77 @@
+import { Example } from '../Example';
+
+# AuthLayout
+
+The frame of the sign-in pages: login, register, forgot password and "Complete your account". These pages have no app
+shell (no sidebar, bottom bar, menu or bell). On desktop and tablet the content sits in a **centred card** of about
+400 px on the page background; on phones the same content fills the width, with the footer at the bottom of the screen.
+The language and theme switches sit at the top right of the page, the back arrow (when the page has one) at the top
+left. See the kit's guidelines (`docs/guidelines.md`), section 5, rules 7 and 8.
+
+## Login
+
+Email, password (with the eye), "Remember me", "Forgot password?", one solid **Sign in** button and, under it after
+"or", Google's button. Any password but `Demo1234` shows the wrong-password state; an email starting with `offline`
+shows a failed request.
+
+<Example name="auth-login" frame="desktop" frameHeight={760} />
+
+<Example name="auth-login" frame="phone" frameHeight={760} />
+
+How the states work:
+
+- While the request runs, the form is locked and the button shows only a spinner ([SanForm](#/san-form) and
+  [BusyButton](#/busy-button), [Loading](#/loading) rule 3). Enter submits.
+- Wrong credentials are an answer: a [FormAlert](#/form-alert) above the form says so (with the tries left, a text from
+  the app), the password is marked with its message, and the focus moves to it.
+- A failed request (no network, a server error) unlocks the form and shows the error toast with "Try again"
+  ([Loading](#/loading) rule 6).
+- [GoogleSignIn](#/google-sign-in) is there only when the app has a client ID, and hides itself where Google's script
+  cannot load.
+
+## Register
+
+Name, email, a new password with the strength bar and the rule checklist ([PasswordInput](#/password-input)), the terms
+box ([TermsCheckbox](#/terms-checkbox)), one solid **Register** button and Google under it. The back arrow sits at the
+top left.
+
+<Example name="auth-register" frame="phone" frameHeight={860} />
+
+## Forgot password
+
+Three steps with a [StepBar](#/step-bar): the email and **Send code**; "Check your email" with the masked address, the
+6-digit [CodeInput](#/code-input) (the demo code is `482915`), **Continue** (disabled until the code is complete) and
+the resend countdown ([ResendCode](#/resend-code)); then the new password twice with the strength bar, **Save
+password** and a note that other devices get signed out.
+
+<Example name="auth-forgot-password" frame="phone" frameHeight={760} />
+
+## Complete your account (Google)
+
+<Example name="auth-google-newcomer" frame="desktop" frameHeight={760} />
+
+See [GoogleNewcomer](#/google-newcomer).
+
+## Props
+
+All of a `<div>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `title` | `ReactNode` | the page's one `h1` |
+| `subtitle` | `ReactNode` | |
+| `logo` | `ReactNode` | the app's own icon (the kit ships none) |
+| `icon` | `ReactNode` | centres the heading under this icon in a soft circle |
+| `progress` | `ReactNode` | above the heading (a StepBar) |
+| `backHref` / `onBack` | `string` / `() => void` | no back arrow |
+| `switches` | `ReactNode` | the LanguageSwitch and ThemeSwitch; `null` hides them |
+| `footer` | `ReactNode` | the line at the bottom ("No account yet? Register") |
+
+The texts on these pages are kit texts in English and Indonesian (`auth.*`: "Sign in" / "Masuk", "Forgot password?" /
+"Lupa kata sandi?", "Check your email" / "Cek email kamu", …), so apps get both languages; the welcome line with the
+app's name is the app's own text.
+
+## Styling
+
+The `sanAuthLayout` slot recipe: `root`, `top`, `switches`, `main`, `card`, `progress`, `heading`, `logo`, `icon`,
+`title`, `subtitle`, `body`, `footer`. See [Theming](#/theming).

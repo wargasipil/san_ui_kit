@@ -22,7 +22,12 @@ Build your own control with the same hook:
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` |
+| `value`, `onValueChange` | `'light' \| 'dark' \| 'system'`, `({ value }) => void` | Controlled; without them the switch follows `SanProvider`. |
+| `translations` | `{ label?, light?, dark?, system? }` | Kit keys `theme.*`. |
+
+Other `IconButton` props pass through to the button. The looks are the `sanThemeSwitch` slot recipe (slots
+`trigger`, `content`, `itemIcon`).
 
 ## How the mode is applied
 

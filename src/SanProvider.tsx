@@ -1,21 +1,20 @@
 import { ChakraProvider, type SystemContext } from '@chakra-ui/react';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { ConfirmHost } from './components/ConfirmDialog';
-import { KitToaster } from './components/toast';
+import { KitToaster } from './components/Toast';
 import { I18nContext, type I18nState } from './i18n/context';
 import { isLang, type Lang, type Messages, mergeMessages, kitMessages } from './i18n/translate';
+import { ConfirmHost } from './patterns/ConfirmDialog';
 import {
   applyColorMode,
   COLOR_MODE_KEY,
   type ColorModeSetting,
-  ColorModeContext,
-  type ColorModeState,
   readStoredColorMode,
   resolveColorMode,
   storeColorMode,
   systemPrefersDark,
 } from './theme/colorMode';
-import { system as kitSystem } from './theme/system';
+import { ColorModeContext, type ColorModeState } from './theme/colorModeContext';
+import { system as kitSystem } from './system';
 
 export const LANG_KEY = 'san-ui-kit-lang';
 

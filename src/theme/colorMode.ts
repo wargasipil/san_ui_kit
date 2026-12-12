@@ -1,9 +1,11 @@
-import { createContext, useContext } from 'react';
 import type { Mode } from './colors';
 
 // Colour mode: light, dark, or follow the system. The choice is kept in
 // localStorage; the resolved mode is a `light`/`dark` class plus
 // color-scheme on <html>, which is what Chakra's _dark condition reads.
+// This file has no React or Chakra import, so it belongs to the
+// `@wargasipil/san-ui-kit/theme` entry; the React hooks are in
+// colorModeContext.ts.
 
 export type ColorModeSetting = Mode | 'system';
 
@@ -64,28 +66,4 @@ export function initColorMode(key = COLOR_MODE_KEY, fallback: ColorModeSetting =
   const mode = resolveColorMode(readStoredColorMode(key) ?? fallback, systemPrefersDark());
   applyColorMode(mode);
   return mode;
-}
-
-export interface ColorModeState {
-  // setting is what the user picked; mode is what is shown.
-  setting: ColorModeSetting;
-  mode: Mode;
-  setColorMode(setting: ColorModeSetting): void;
-  toggleColorMode(): void;
-}
-
-export const ColorModeContext = createContext<ColorModeState>({
-  setting: 'light',
-  mode: 'light',
-  setColorMode: () => {},
-  toggleColorMode: () => {},
-});
-
-export function useColorMode(): ColorModeState {
-  return useContext(ColorModeContext);
-}
-
-// useColorModeValue picks the light or the dark value for the current mode.
-export function useColorModeValue<T>(light: T, dark: T): T {
-  return useColorMode().mode === 'dark' ? dark : light;
 }

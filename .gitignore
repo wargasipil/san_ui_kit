@@ -10,3 +10,4 @@ __screenshots__/
 *.log
 *.tsbuildinfo
 .DS_Store
+shots/

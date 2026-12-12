@@ -17,10 +17,26 @@ dark mode, and English and Indonesian texts.
 | --- | --- |
 | `system` | A Chakra system: the indigo `brand` palette, zinc neutrals as `gray`, page tokens (`page`, `surface`, `ink`, `border`), chart colours `chart.1` … `chart.8`, the system font. |
 | `SanProvider` | Chakra plus colour mode (light, dark, system), language (en, id), the toaster and the confirm host. |
-| Layout | [AppShell](#/app-shell), [PageHeader](#/page-header), [ThemeSwitch](#/theme-switch), [LanguageSwitch](#/language-switch). |
-| Feedback | [notify / toast](#/toast), [ConfirmDialog and confirm()](#/confirm-dialog), [EmptyState](#/empty-state), [StatusBadge](#/status-badge). |
-| Data | [DataTable](#/data-table) (sort, search, pages, selection, bulk delete), `useSort` / `SortHeader`, [Stat](#/stat), [CodeBlock](#/code-block). |
+| Components | [StatusBadge](#/status-badge), [EmptyState](#/empty-state), [CodeBlock](#/code-block), [Stat](#/stat), [ThemeSwitch](#/theme-switch), [LanguageSwitch](#/language-switch), [notify / toast](#/toast). |
+| Patterns | [PageHeader](#/page-header), [ConfirmDialog and confirm()](#/confirm-dialog), [DataTable](#/data-table) (sort, search, pages, selection, bulk delete) with `useSort` / `SortHeader`. |
+| Layouts | [AppShell](#/app-shell): header, sidebar (a drawer on phones) and main area. |
 | i18n | [useT, defineMessages](#/i18n): typed texts in English and Indonesian. |
+
+## How it is built
+
+The source is in layers, and each layer imports only from the ones before it (a unit test enforces this):
+
+| Layer | Folder | Rule |
+| --- | --- | --- |
+| Theme | `src/theme` | Tokens, colours, colour mode, contrast. Also published alone as `@wargasipil/san-ui-kit/theme`. |
+| Components | `src/components` | Use only the theme. |
+| Patterns | `src/patterns` | Combine components. |
+| Layouts | `src/layouts` | Arrange pages. |
+
+Multi-part components are built from parts (`AppShell.Root`, `AppShell.TopBar`, …), like Chakra's own; simple ones
+are one tag (`StatusBadge`, `Stat`, `CodeBlock`). Every component's looks are a recipe in the kit's system, so an app
+can restyle it ([Theming](#/theming)), and every visible text comes from the kit's English and Indonesian texts, with a
+`translations` prop to override it.
 
 Everything else is plain Chakra UI: `Button`, `Input`, `Dialog` and the rest pick up the theme by themselves, and
 `colorPalette="brand"` works on every component.

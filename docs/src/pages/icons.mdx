@@ -1,0 +1,103 @@
+import { Example } from '../Example';
+import { IconGrid } from '../icons';
+
+# Icons
+
+Every icon in an app built on the kit comes from [Lucide](https://lucide.dev) (`lucide-react`, a dependency of the
+kit). The kit adds two things on top: a **meaning map**, so the same action shows the same icon in every app, and
+`SanIcon`, which sizes and colours an icon through Chakra's `Icon`.
+
+## The style: flat
+
+Icons are **flat**: Lucide's outline style at one stroke width, Lucide's default of 2, everywhere.
+
+- No filled, duotone, 3D or gradient icons.
+- No other icon set (Heroicons, Font Awesome, Material, ...), and no emoji used as an icon.
+- Never set `strokeWidth` or `absoluteStrokeWidth`, and never fill an icon's shape.
+- The one exception is a third-party sign-in button (Google): it keeps the provider's own logo and colours, as the
+  provider's brand rules require.
+
+A unit test keeps the kit to this: every icon in the map renders a Lucide outline at stroke width 2, no file imports
+another icon library, and the kit's own components take their icons from the map.
+
+## The meaning map
+
+`icons` maps a meaning to its Lucide icon. Use the map for every meaning it covers; reach for `lucide-react`
+directly only for a meaning it does not have. The map is typed, so a misspelt name (`icons.dellete`) fails the type
+check. Search by the meaning or by the Lucide name ("trash" finds `delete`).
+
+<IconGrid />
+
+A few meanings share a look on purpose: `account` and `user` are both the person icon (the kit never shows a person
+as initials). The statuses use the names of the kit's statuses (`passed`, `failed`, `running`, `warning`, `pending`,
+`skipped`, `info`), so `icons[status]` gives the icon of a `StatusBadge`'s status.
+
+## Using an icon
+
+Put a map icon straight into a Chakra part: buttons, icon buttons and menu items size the icon for you. Use
+`SanIcon` when the icon stands on its own, next to text, or carries meaning without a text beside it.
+
+<Example name="icons-basic" />
+
+```tsx
+import { icons, SanIcon } from '@wargasipil/san-ui-kit';
+
+<Button><icons.run /> Run</Button>
+<SanIcon name="workflow" size="sm" />
+<SanIcon name="failed" color="fg.error" label="Failed" />
+```
+
+### SanIcon props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `name` | a name of the map (`IconName`) | one of `name` or `icon` |
+| `icon` | any Lucide icon (`LucideIcon`) | one of `name` or `icon` |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'inherit'` | `'md'` |
+| `label` | `string` | none: the icon is hidden from screen readers |
+
+The sizes follow the text sizes: `sm` is 16 px (next to `sm` text), `md` 20 px (next to `md` text), `lg` 24 px (next
+to `lg` text), and `inherit` is 1em of the text around it. Other props are Chakra style props of the `svg`.
+
+### Colour
+
+An icon takes the colour of the text around it (`currentColor`). Give it a token when it shows a status
+(`color="fg.error"`, `colorPalette` on the part around it) or the brand (`color="brand.fg"`, as in the app's top bar).
+Never give an icon a raw colour value.
+
+### Screen readers
+
+An icon next to a text is decorative: `SanIcon` hides it (`aria-hidden`), and a map icon inside a button is hidden by
+the button's own text. An icon that is alone in a button names the button with `aria-label` on the button. Give
+`SanIcon` a `label` only when the icon itself is the information (a status icon with no text beside it).
+
+## An icon that is not in the map
+
+Any Lucide icon may be used for a meaning the map does not have. Import it from `lucide-react` and keep Lucide's
+own stroke width: no `strokeWidth`, no fill. `SanIcon` takes it as `icon`.
+
+<Example name="icons-outside-map" />
+
+```tsx
+import { KeyRoundIcon } from 'lucide-react';
+
+<Button><KeyRoundIcon /> Change password</Button>
+<SanIcon icon={KeyRoundIcon} size="sm" />
+```
+
+If two apps need the same meaning, it belongs in the map.
+
+## Proposing a new map entry
+
+1. Check the grid above: the meaning may already be there under another name (`retry`, not `again`).
+2. Pick the Lucide icon on [lucide.dev](https://lucide.dev/icons): an outline icon that reads clearly at 16 px and is
+   not already used for another meaning.
+3. Open a pull request that adds the name to `iconGroups` and `icons` in `src/icons/icons.ts` (the type check keeps
+   the two in step), with a changeset. Name the meaning, not the picture: `delete`, not `trash`.
+4. Say in the pull request which screens use it. A meaning used by one app only stays a direct Lucide import there.
+
+Changing the icon of an existing meaning changes every app at once: treat it as a visible change in the changeset.
+
+## Styling
+
+The looks are the `sanIcon` recipe (variant `size`). See [Theming](#/theming).

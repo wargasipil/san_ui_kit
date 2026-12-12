@@ -1,0 +1,30 @@
+import { Example } from '../Example';
+
+# ResendCode
+
+The line under a code field: "Did not get it? Resend in 0:42", counting down, then "Resend code". While the app sends
+a new code the button is busy (a spinner after 0.3 s, [Loading](#/loading) rule 3); when it resolves, the countdown
+starts again and screen readers hear "A new code is on its way".
+
+<Example name="resend-code-basic" />
+
+A rejected `onResend` keeps the button so the user can try again; show the error with `notify.failed` inside
+`onResend`, or pass `onError`. The countdown is not read out every second.
+
+## Props
+
+All of a `<div>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `onResend` | `() => unknown` | may return a promise |
+| `seconds` | `number` | `60`: the wait after each send |
+| `initialSeconds` | `number` | `seconds` (the code was just sent); `0` shows the button at once |
+| `onError` | `(error) => void` | the rejection is thrown again |
+| `translations` | `{ prompt?, wait?, action?, sending?, sent? }` | kit keys `resend.*` |
+
+`formatCountdown(seconds)` ("0:42") and `secondsLeft(until, now)` are exported.
+
+## Styling
+
+The `sanResendCode` slot recipe: `root`, `wait`, `action`. See [Theming](#/theming).

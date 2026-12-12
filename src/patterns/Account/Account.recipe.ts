@@ -1,0 +1,120 @@
+import { defineSlotRecipe } from '@chakra-ui/react';
+
+// The looks of the account parts, registered in the kit's system as
+// `sanAccount`: the desktop menu (trigger, profile header, values on the
+// right) and the Account page (profile card, small-caps section labels, rows
+// in cards with brand icons, sign out in red).
+export const accountRecipe = defineSlotRecipe({
+  className: 'san-account',
+  slots: [
+    'trigger',
+    'menuHeader',
+    'name',
+    'subtitle',
+    'menuValue',
+    'menuIcon',
+    'signOutItem',
+    'page',
+    'pageTitle',
+    'profile',
+    'profileName',
+    'profileText',
+    'rowEnd',
+    'section',
+    'sectionLabel',
+    'card',
+    'row',
+    'rowIcon',
+    'rowLabel',
+    'rowValue',
+    'chevron',
+    'segment',
+    'choice',
+    'signOut',
+  ],
+  base: {
+    // Desktop: the person icon in its soft circle opens the menu.
+    trigger: { display: 'inline-flex', rounded: 'full', focusRing: 'outside', cursor: 'pointer', p: '0.5' },
+    menuHeader: { display: 'flex', alignItems: 'center', gap: '3', px: '2', pt: '2', pb: '2.5' },
+    name: { fontWeight: 'semibold', textStyle: 'sm', lineHeight: 'short', color: 'ink' },
+    subtitle: { textStyle: 'xs', color: 'ink.muted' },
+    menuValue: { ms: 'auto', ps: '4', textStyle: 'xs', color: 'ink.muted' },
+    menuIcon: { color: 'brand.fg', display: 'inline-flex', '& svg': { boxSize: '4' } },
+    signOutItem: { color: 'red.fg', '& svg': { color: 'red.fg', boxSize: '4' } },
+
+    // Account page.
+    page: { display: 'flex', flexDirection: 'column', gap: '2' },
+    pageTitle: { textStyle: '2xl', fontWeight: 'semibold', color: 'ink', m: '0', mb: '2' },
+    profile: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4',
+      p: '4',
+      bg: 'surface',
+      borderWidth: '1px',
+      borderColor: 'border',
+      rounded: 'xl',
+    },
+    profileName: { fontWeight: 'semibold', textStyle: 'lg', lineHeight: 'short', color: 'ink' },
+    profileText: { flex: '1', minW: '0' },
+    rowEnd: { ms: 'auto' },
+    section: { display: 'flex', flexDirection: 'column', gap: '2', mt: '3' },
+    sectionLabel: {
+      textStyle: 'xs',
+      fontWeight: 'semibold',
+      color: 'ink.muted',
+      textTransform: 'uppercase',
+      letterSpacing: 'wide',
+      px: '1',
+      m: '0',
+    },
+    card: {
+      display: 'flex',
+      flexDirection: 'column',
+      bg: 'surface',
+      borderWidth: '1px',
+      borderColor: 'border',
+      rounded: 'xl',
+      overflow: 'hidden',
+      '& > * + *': { borderTopWidth: '1px', borderColor: 'border' },
+    },
+    row: {
+      display: 'flex',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '3',
+      w: 'full',
+      minH: { base: '12', md: '11' },
+      px: '4',
+      py: '2',
+      textAlign: 'start',
+      textStyle: 'sm',
+      color: 'ink',
+      bg: 'transparent',
+      textDecoration: 'none',
+      focusRing: 'inside',
+      '&:is(a, button)': { cursor: 'pointer', _hover: { bg: 'bg.muted' } },
+    },
+    rowIcon: { display: 'inline-flex', color: 'brand.fg', flexShrink: 0, '& svg': { boxSize: '4.5' } },
+    rowLabel: { flex: '1', minW: '0', fontWeight: 'medium' },
+    rowValue: { color: 'ink.muted', textStyle: 'sm', fontVariantNumeric: 'tabular-nums' },
+    chevron: { display: 'inline-flex', color: 'ink.muted', '& svg': { boxSize: '4' } },
+    // The theme's segmented control takes the row's whole width; the chosen
+    // segment is brand indigo.
+    segment: {
+      w: 'full',
+      '& [data-part=item]': { flex: '1', justifyContent: 'center' },
+      '& [data-part=item-text]': { display: 'inline-flex', alignItems: 'center', gap: '1.5' },
+      '& [data-part=item-text] svg': { boxSize: '3.5' },
+    },
+    // The chosen segment of both controls (theme, language) in brand indigo.
+    choice: {
+      '& [data-part=indicator]': { bg: 'brand.solid', boxShadow: 'none' },
+      '& [data-part=item][data-state=checked]': { color: 'brand.contrast' },
+    },
+    signOut: {
+      color: 'red.fg',
+      '& [data-icon]': { color: 'red.fg' },
+    },
+  },
+});

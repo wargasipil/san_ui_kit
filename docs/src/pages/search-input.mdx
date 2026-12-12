@@ -1,0 +1,31 @@
+import { Example } from '../Example';
+
+# SearchInput
+
+A search field with the search icon at its start. The top bar's search (`AppShell.Search`) and the phone's menu
+drawer use it; use it for search boxes on your own pages too.
+
+<Example name="search-input-basic" />
+
+```tsx
+<SearchInput value={query} onValueChange={({ value }) => setQuery(value)} />
+```
+
+Its accessible name is "Search" ("Cari"); give it a more precise one with `translations={{ label: 'Search menu' }}`.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `string` | `''` |
+| `onValueChange` | `({ value }) => void` | |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `placeholder` | `string` | "Search…" |
+| `translations` | `{ label?, placeholder? }` | kit keys `search.label`, `search.placeholder` |
+
+Other props are Chakra `Input` props (`onKeyDown`, `ref`, ...).
+
+## Styling
+
+The looks are the `sanSearchInput` slot recipe (slots `root`, `icon`, `input`; variant `size`). See
+[Theming](#/theming).

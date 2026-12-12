@@ -3,32 +3,60 @@
 One theme and brand for a family of tool web frontends, built on [Chakra UI v3](https://chakra-ui.com) and React 19.
 Package name: `@wargasipil/san-ui-kit`.
 
-> **Beta, work in progress.** The API can still change, and the package is not published to npm yet. Apps use it
-> from this folder until it is called stable.
+> **Beta, work in progress.** The API can still change (the version stays 0.x until it is called stable), and the
+> package is not published to npm yet. Apps use it from this folder until then.
 
 ## What is in it
 
-- **Theme** (`system`): a Chakra system with the indigo `brand` palette (`colorPalette="brand"` works on every
-  Chakra component), zinc neutrals as `gray`, page tokens (`page`, `surface`, `ink`, `ink.muted`, `border`), chart
-  colours `chart.1` … `chart.8`, light and dark values for all of them, and the system font.
+- **Theme** (`system`, `config`): a Chakra system with the indigo `brand` palette (`colorPalette="brand"` works on
+  every Chakra component), zinc neutrals as `gray`, page tokens (`page`, `surface`, `ink`, `ink.muted`, `border`),
+  chart colours `chart.1` … `chart.8`, light and dark values for all of them, the system font, and the recipe of every
+  kit component.
+- **`@wargasipil/san-ui-kit/theme`**: the colours, contrast helpers and colour mode functions without React or Chakra,
+  for canvas charts, servers and build scripts.
 - **SanProvider**: Chakra plus colour mode (light, dark, system; kept in `localStorage`), language (English and
   Indonesian), the toaster for `notify()` and the host for `confirm()`.
-- **Components**: `AppShell`, `ThemeSwitch`, `LanguageSwitch`, `notify` / `toast`, `StatusBadge`, `EmptyState`,
-  `ConfirmDialog` + `confirm()`, `PageHeader`, `CodeBlock`, `Stat`, `DataTable` (+ `useSort` / `SortHeader` for
-  custom tables).
+- **Icons**: `icons`, the meaning map (one flat Lucide icon per meaning: `icons.run`, `icons.delete`, …), and
+  `SanIcon` to size and colour one through Chakra's `Icon`.
+- **Loading**: the loading rules built in: skeletons (`loading` on the parts that show data, `SanSkeleton` and
+  `LoadingArea` for app pages), `useLoadingState` (no loader under 0.3 s, at least 0.4 s once shown, a slow line
+  after 10 s, failed after 30 s), `withTimeout`, `useBusyAction` and `useFormBusy`.
+- **Components** (use only the theme and the icons): `StatusBadge`, `EmptyState`, `CodeBlock`, `Stat`, `ThemeSwitch`,
+  `LanguageSwitch`, `Avatar`, `BackButton`, `SearchInput`, `CountBadge`, `BusyButton`, `notify` / `toast`
+  (`notify.loadError` / `notify.failed`: error toasts with "Try again", the code and the time), and the sign-in
+  parts `FormAlert`, `PasswordInput` (show/hide, strength bar, rule checklist), `CodeInput` (one box per digit),
+  `ResendCode`, `StepBar` and `TermsCheckbox`, and the date and time pickers `DatePicker`, `TimePicker`,
+  `DateTimePicker` and `DateRangePicker` (a popup on desktop, a bottom sheet on phones, typing day first).
+- **Dates**: the helpers behind the pickers: `formatDate` ("Fri, 18 Dec 2026"), `formatRange`, `parseDateText`
+  (day-first typing) and the standard values an app sends to its server (`isoDate`, `isoDateTime`).
+- **Patterns** (combine components): `PageHeader`, `ConfirmDialog` + `confirm()`, `DataTable` (cards on phones;
+  `useSort` / `SortHeader` for custom tables), notifications (`NotificationBell`, `NotificationPanel`,
+  `NotificationsPage`), the account (`AccountMenu`, `AccountPage`), `SanForm` (locks itself while it submits) and
+  `JobDialog` (the blocking window of a long job), `GoogleSignIn` (Google's own button, optional per app) and
+  `GoogleNewcomer` ("Complete your account" for a new Google account).
+- **Layouts** (arrange pages): `AppShell`, the standard desktop and phone layout: a sidebar that collapses to icons
+  and a thin top bar on desktop; a three-item bottom bar (current page, menu, account) and a menu drawer with search
+  on phones; one menu tree for both. `AuthLayout`, the frame of the sign-in pages (login, register, forgot
+  password): a centred card on desktop, full width on phones, no app shell.
 - **i18n**: `useT`, `defineMessages` (typed English and Indonesian texts).
+
+Multi-part components are built from parts, like Chakra's own (`AppShell.Root`, `AppShell.TopBar`, …); every
+component's looks are a recipe an app can replace through its own system; every text has a `translations` override.
 
 ## Docs
 
 Online: **[docs](https://wargasipil.github.io/san_ui_kit/)** and **[Storybook](https://wargasipil.github.io/san_ui_kit/storybook/)**, published from `main` by `.github/workflows/pages.yml`.
 
-- **Docs site** (`docs/`): getting started, colours and tokens, typography, i18n, and one page per component with
-  live examples next to their source. Run it with `npm run docs:dev` and open http://127.0.0.1:6100.
-- **Storybook** (`stories/`): every state of every component, with controls, a light/dark and en/id toolbar and an
-  accessibility check. Run it with `npm run storybook` and open http://127.0.0.1:6006.
+- **Docs site** (`docs/`): getting started, colours and tokens, typography, i18n, theming, and one page per component
+  with live examples next to their source. Run it with `npm run docs:dev` and open http://127.0.0.1:6100.
+- **Guidelines and rules**: [docs/guidelines.md](docs/guidelines.md), what every app built on the kit follows (also the
+  Guidelines page of the docs site, rendered from the same file).
+- **Examples**: whole app pages built only from the kit's public API (a list, a detail page, a settings form, a
+  dashboard, an empty first run, a sign-in page), live at desktop and phone width with all their files, as templates
+  to start an app page from. They are the Examples menu of the docs site; the files are in `docs/src/templates/`.
+- **Storybook** (stories next to each component): every state of every component, with controls, a light/dark and
+  en/id toolbar and an accessibility check. Run it with `npm run storybook` and open http://127.0.0.1:6006.
 - **Design decisions**: [docs/design.md](docs/design.md).
-
-Neither site is hosted yet.
 
 ## Install
 
@@ -50,22 +78,35 @@ Peer dependencies: `@chakra-ui/react` ^3, `@emotion/react` ^11, `react` ^19, `re
 ## Quick start
 
 ```tsx
-import { Button } from '@chakra-ui/react';
-import { AppShell, notify, PageHeader, SanProvider } from '@wargasipil/san-ui-kit';
+import { AppShell, icons, type MenuTree, notify, PageHeader, SanProvider } from '@wargasipil/san-ui-kit';
+import { SaveIcon } from 'lucide-react';
 import { createRoot } from 'react-dom/client';
+
+// One menu tree for the desktop sidebar and the phone's menu drawer.
+const menu: MenuTree = [
+  { value: 'home', label: 'Home', icon: <icons.home />, href: '/' },
+  { value: 'settings', label: 'Settings', icon: <icons.settings />, href: '/settings' },
+];
 
 createRoot(document.getElementById('root')!).render(
   <SanProvider>
-    <AppShell appName="My tool" icon={<img src="/icon.svg" alt="" />} nav={[{ id: 'home', label: 'Home' }]} activeId="home">
-      <PageHeader
-        title="Home"
-        actions={
-          <Button colorPalette="brand" onClick={() => notify('Saved', 'success')}>
-            Save
-          </Button>
-        }
-      />
-    </AppShell>
+    <AppShell.Root menu={menu} defaultValue="home">
+      <AppShell.TopBar brand={<AppShell.Brand icon={<img src="/icon.svg" alt="" />}>My tool</AppShell.Brand>} />
+      <AppShell.Sidebar />
+      <AppShell.Main>
+        <AppShell.Page>
+          <PageHeader.Root>
+            <PageHeader.Title>Home</PageHeader.Title>
+            <PageHeader.Actions>
+              <AppShell.PageActions
+                main={{ value: 'save', label: 'Save', icon: <SaveIcon />, onSelect: () => notify('Saved', 'success') }}
+              />
+            </PageHeader.Actions>
+          </PageHeader.Root>
+        </AppShell.Page>
+      </AppShell.Main>
+      <AppShell.BottomBar />
+    </AppShell.Root>
   </SanProvider>,
 );
 ```
@@ -81,9 +122,12 @@ Needs Node 24. Every server listens on 127.0.0.1 only.
 npm install
 npx playwright install chromium   # once, for the browser tests
 
-npm run typecheck          # tsc --noEmit (library, stories, docs)
-npm test                   # unit tests: sorting, paging, selection, colour contrast, i18n keys, docs pages
-npm run build              # library build into dist/ (.js + .d.ts)
+npm run typecheck          # tsc --noEmit (library, stories, scripts, docs)
+npm test                   # unit tests: table logic, colour contrast, i18n keys, layers, recipes, /theme entry, docs pages
+npm run build              # library build into dist/ (.js + .d.ts), entries index and theme/index
+npm run check:components   # the per-component checklist (fails on a gap)
+npm run exports:check      # the public API matches etc/exports.txt (exports:update rewrites it)
+npm run changeset          # describe a change for the changelog
 
 npm run storybook          # Storybook on http://127.0.0.1:6006
 npm run test:storybook     # every story as a browser test with its accessibility check, light and dark
@@ -97,20 +141,35 @@ npm run docs:preview       # serves docs/dist on http://127.0.0.1:6107
 The Storybook link in the docs site points at http://127.0.0.1:6006; set `VITE_STORYBOOK_URL` when building the docs
 to point it at a hosted Storybook.
 
-CI (`.github/workflows/ci.yml`) runs the typecheck, the unit tests, the library build, the Storybook tests, the
-Storybook build and the docs build on every push and pull request. Pages (`.github/workflows/pages.yml`) publishes
-the docs with Storybook under `storybook/` to GitHub Pages on every push to `main`.
+CI (`.github/workflows/ci.yml`) runs the typecheck, the unit tests, the export check, the component checklist, the
+library build, the Storybook tests, the Storybook build and the docs build on every push and pull request, and on
+pull requests also `changeset status`, which fails a change without a changeset. Pages
+(`.github/workflows/pages.yml`) publishes the docs with Storybook under `storybook/` to GitHub Pages on every push to
+`main`. No workflow publishes to npm.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a component, and [CHANGELOG.md](CHANGELOG.md) for what changed.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the layers, the API rules and adding a component, and
+[CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `src/` | The library: `theme/`, `i18n/`, `components/`, `SanProvider.tsx`, `index.ts` (the public API). |
-| `stories/` | Storybook stories (also run as browser tests). |
+| `src/theme/` | Tokens, colours, colour mode, contrast, recipe hooks; `index.ts` is the `/theme` entry. |
+| `src/i18n/` | The English and Indonesian texts and the translate hooks. |
+| `src/icons/` | The icon map (`icons.ts`) and `SanIcon`. |
+| `src/loading/` | The loader timing, busy actions, `SanSkeleton`, `LoadingArea`, `withTimeout`. |
+| `src/components/<Name>/` | Components: `<Name>.tsx`, `<Name>.recipe.ts`, `<Name>.stories.tsx`, `index.ts`. |
+| `src/patterns/<Name>/` | Patterns, laid out the same way. |
+| `src/layouts/<Name>/` | Layouts, laid out the same way. |
+| `src/recipes.ts`, `src/system.ts` | Every recipe under its `san*` key, and the Chakra system built from them. |
+| `src/index.ts` | The public API of the root entry. |
+| `etc/exports.txt` | Every public export, checked in CI. |
+| `scripts/` | The component checklist, the export guard and the import parser the layer test uses. |
+| `fixtures/` | Sample data shared by the stories (and a stand-in for Google's sign-in script). |
+| `tests/screenshots/` | Screenshot scripts (sign-in pages, pickers, the app page examples) and a stand-in for Google's script. |
 | `.storybook/` | Storybook config: the SanProvider decorator and the theme and language toolbar. |
-| `docs/` | The docs site (`src/pages/*.mdx`, `src/examples/*.tsx`) and [design.md](docs/design.md). |
+| `.changeset/` | Pending changesets and their config. |
+| `docs/` | The docs site (`src/pages/*.mdx`, `src/examples/*.tsx`, the app page examples in `src/templates/`), [guidelines.md](docs/guidelines.md) and [design.md](docs/design.md). |
 
 ## License
 

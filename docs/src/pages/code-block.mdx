@@ -27,3 +27,12 @@ source block on this site is a `CodeBlock` with Shiki's tokens inside (see `docs
 | `children` | `ReactNode` | Replaces the plain body (highlighted markup). |
 | `maxH` | `string` | Long code scrolls inside the block. |
 | `wrap` | `boolean` | Break long lines instead of scrolling sideways. |
+| `size` | `'sm' \| 'md' \| 'lg'` | The code's text size (default `'md'`). |
+| `translations` | `{ copy?, copied? }` | Replaces the copy button's texts (kit keys `code.copy`, `code.copied`). |
+
+Chakra style props pass through to the outer box.
+
+## Styling
+
+The looks are the `sanCodeBlock` slot recipe (slots `root`, `header`, `title`, `language`, `copy`, `body`; variants
+`size` and `wrap`). See [Theming](#/theming).

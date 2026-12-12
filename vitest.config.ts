@@ -10,6 +10,15 @@ import { defineConfig } from 'vitest/config';
 // Run vitest from the package folder: configDir is relative to it.
 const configDir = '.storybook';
 
+// Stories, fixtures and the docs' tests import the kit by its package name, as
+// an app would: point both entries at the source, so nothing needs a library
+// build first (as in CI).
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+const alias = [
+  { find: /^@wargasipil\/san-ui-kit\/theme$/, replacement: here('./src/theme/index.ts') },
+  { find: /^@wargasipil\/san-ui-kit$/, replacement: here('./src/index.ts') },
+];
+
 // The storybook plugin names both projects "storybook", so the browser
 // instance carries the unique name used with --project.
 const browser = (name: string) => ({
@@ -20,16 +29,15 @@ const browser = (name: string) => ({
 });
 
 export default defineConfig({
+  resolve: { alias },
   test: {
     projects: [
       {
-        // The docs' tests import the kit by its package name: point it at the
-        // source, so they run without a library build first (as in CI).
-        resolve: { alias: { '@wargasipil/san-ui-kit': fileURLToPath(new URL('./src/index.ts', import.meta.url)) } },
+        extends: true,
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/**/*.test.ts', 'docs/src/**/*.test.ts'],
+          include: ['src/**/*.test.ts', 'docs/src/**/*.test.ts', 'scripts/**/*.test.ts'],
         },
       },
       {

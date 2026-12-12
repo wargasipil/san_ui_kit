@@ -1,0 +1,42 @@
+import { Example } from '../Example';
+
+# SanForm
+
+A form that locks itself while it submits. Its `onSubmit` may return a promise; while it runs, every field and button
+inside is disabled (one native `<fieldset disabled>`, so Chakra's inputs, selects, switches and buttons all follow),
+its `BusyButton type="submit"` shows the spinner, and a second submit is ignored. See [Loading](#/loading), rules 3
+and 6.
+
+<Example name="san-form-basic" />
+
+When the promise rejects, the form unlocks (the values stay) and an error toast says what failed, with the error's
+message, its short code, the time and "Try again", which submits the form again. Pass `onError` to handle the error
+yourself instead.
+
+## Validation stays on the form
+
+A validation answer (an empty required field, a wrong password, a taken name) is not a failed request: show it next to
+its field (`Field.Root invalid` and `Field.ErrorText`) and resolve the promise. Reject only when the request itself
+failed. The browser's own checks (`required`, `type="email"`) work as usual; add `noValidate` when the app checks the
+fields itself, as above.
+
+## Fields outside the kit
+
+A custom field reads `useFormBusy()` to lock itself like the others. A link styled as a button (`<a>`) is not disabled
+by the fieldset; use a button for Cancel.
+
+## Props
+
+All of a `<form>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `onSubmit` | `({ data, form }) => unknown` | `data` is the form's `FormData`, read before the fields lock |
+| `onError` | `(error) => void` | an error toast |
+| `failedTitle` | `string` | "Could not save" (kit key `form.failed`) |
+| `translations` | `{ failed? }` | |
+
+## Styling
+
+The `sanForm` slot recipe (slots `form`, `fieldset`; the fieldset stacks the fields with a gap of 4 and draws no border).
+See [Theming](#/theming).

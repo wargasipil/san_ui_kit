@@ -1,0 +1,40 @@
+import { Example } from '../Example';
+
+# TimePicker
+
+Choose a time of day in two columns, **hours** and **minutes**, in 24-hour format in every language. Minutes step by 5
+by default; an app may set `step` to 1, 15 or 30, and an earliest and latest time with `min` and `max`.
+
+<Example name="time-picker-basic" />
+
+On desktop the columns open under the field: a click on an hour sets it (the minute stays when it can), a click on a
+minute sets it and closes. On phones they open in a bottom sheet with 44 px rows and a **Choose** button.
+
+<Example name="time-picker-basic" frame="phone" frameHeight={700} />
+
+- The chosen hour and minute are solid brand and scrolled into the middle of their column when it opens.
+- Keyboard: **Down** in the field opens the columns; in a column **Up / Down** move, **Page Up / Page Down** move five
+  rows, **Home / End** go to the ends, **Left / Right** switch between the columns, **Enter** or **Space** picks.
+- Each column is a listbox ("Hour", "Minute"); each row is named "Hour 20", "Minute 05".
+- Typing: `2010`, `20.10`, `20:10`, `20` (20:00) or `905` (09:05). "There is no hour 25" and "Choose 08:00 or later"
+  say why a time cannot be used.
+
+## The value
+
+A string `"20:10"` (24-hour, two digits each), or `null`. `onValueChange` gives `{ value }`. A time alone has no day and
+no time zone; to send a moment, use [DateTimePicker](#/date-time-picker).
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `string \| null` | |
+| `onValueChange` | `({ value }) => void` | |
+| `step` | `1 \| 5 \| 15 \| 30` | `5` |
+| `min` / `max` | `string` ("08:00") | |
+| `label`, `placeholder`, `name`, `disabled`, `readOnly`, `invalid`, `defaultOpen`, `onOpenChange`, `translations` | | as on [DatePicker](#/date-picker) |
+
+## Styling
+
+The `sanTimePicker` slot recipe (`root`, `body`, `choose`); the columns are the `column*` and `option` slots of
+`sanCalendar`.

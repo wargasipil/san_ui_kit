@@ -1,0 +1,91 @@
+import { Example } from '../Example';
+
+# Notifications
+
+The bell, the desktop panel and the Notifications page. The app owns the notifications and feeds every part the same
+way; the kit fetches nothing:
+
+- `items`: newest first; `unreadCount` when the app has more unread than it lists.
+- `onMarkRead({ ids })`: one id when an item is opened.
+- `onMarkAllRead()`: "Mark all as read" (without it, `onMarkRead` gets every unread id).
+- `onOpen({ item, event })`: an item was tapped (after `onMarkRead`); call `event.preventDefault()` to route on the
+  client instead of following `item.href`.
+
+## The bell
+
+<Example name="notifications-bell" />
+
+<Example name="notifications-bell" frame="phone" frameHeight={420} />
+
+- The unread count is a red number badge on the bell's top-right corner ([CountBadge](#/count-badge)): hidden at 0,
+  `"99+"` above 99. The bell's label carries the count ("Notifications, 3 unread").
+- **Desktop** (from `md`): the bell opens a panel of about 320 px with the newest few items (`limit`, default 5),
+  "Mark all as read" and "See all notifications".
+- **Phones**: the bell opens the Notifications page itself (`seeAllHref` or `onSeeAll`). `mode="panel"` or
+  `mode="page"` forces one behaviour.
+- In an app, pass the bell to `AppShell.TopBar notifications`: it sits next to the app icon on phones and before the
+  switches on desktop.
+
+## The Notifications page
+
+<Example name="notifications-page" />
+
+<Example name="notifications-page" frame="phone" frameHeight={760} />
+
+- Title with "Mark as read"; tabs **All** and **Unread (n)** (`filter` / `defaultFilter` / `onFilterChange`).
+- Items grouped by day from their `date`: Today, Yesterday, then the date ("Thursday 10 December"). Items without a
+  date come first, without a heading. `now` sets "today" (tests, stories).
+- Each item: its status icon in a tinted circle (failed red `circle-x`, running blue `loader-circle`, warning amber
+  `triangle-alert`, passed green `circle-check`, info blue `info`; `icon` swaps the glyph, for example `unplug`), the
+  title, and one line of detail · source · time. `time` is shown as given; without it the clock time of `date`.
+- Unread items are tinted in the soft brand colour with a brand dot; a tap marks the item read and opens it.
+- Nothing to show: "All caught up" with `bell-off`.
+
+Put it in a child page so phones show the back arrow:
+
+```tsx
+<AppShell.Page width="detail" back>
+  <NotificationsPage items={items} onMarkRead={markRead} onMarkAllRead={markAllRead} onOpen={open} />
+</AppShell.Page>
+```
+
+## Parts
+
+| Part | What it is |
+| --- | --- |
+| `NotificationBell` (`Notifications.Bell`) | The bell with its badge; the panel on desktop, the page on phones. |
+| `NotificationPanel` (`Notifications.Panel`) | The desktop list; also usable on its own. |
+| `NotificationsPage` (`Notifications.Page`) | The page's content. |
+| `NotificationRow` (`Notifications.Row`) | One item (`layout` `row` or `card`). |
+
+`groupByDay`, `timeText`, `metaText`, `dateHeading` and `unreadIds` are the pure logic behind them, exported for your
+own tests.
+
+`NotificationPanel`, `NotificationsPage` and `NotificationBell` take `loading`: skeleton rows where the items go
+(after 0.3 s), while the title and the tabs show at once. See [Loading](#/loading).
+
+## Item
+
+| Field | Type | |
+| --- | --- | --- |
+| `id`, `title` | `string` | |
+| `detail` | `string` | one more line ("Timeout after 60 s") |
+| `source` | `string` | the page it comes from ("Runs") |
+| `date` | `Date \| string \| number` | groups the item by day |
+| `time` | `string` | shown as given ("2 min") |
+| `status` | `Status` | the icon and its tint (default `info`) |
+| `icon` | `ReactNode` | replaces the status glyph |
+| `unread` | `boolean` | |
+| `href` | `string` | makes the item a link |
+
+## Texts
+
+`translations` on every part overrides the kit keys `notifications.*`: `label`, `labelUnread`, `title`, `markAll`,
+`markRead`, `seeAll`, `all`, `unread`, `filter`, `today`, `yesterday`, `empty`, `emptyHint`, and `loading`, `slow`
+(kit keys `loading.label`, `loading.slow`). In Indonesian:
+Notifikasi, Tandai semua dibaca, Belum dibaca, Hari ini, Kemarin, Lihat semua notifikasi, Semua sudah dibaca.
+
+## Styling
+
+The looks are the `sanNotifications` slot recipe (slots such as `bell`, `panel`, `item`, `icon`, `dot`, `chip`,
+`groupLabel`). See [Theming](#/theming).

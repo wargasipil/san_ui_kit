@@ -1,0 +1,61 @@
+import { Example } from '../Example';
+
+# DateRangePicker
+
+Choose a period: the first and the last day. The field shows `14 Nov – 13 Dec 2026` (the year once when both ends
+share it).
+
+<Example name="date-range-picker-basic" />
+
+On desktop the popup has the **quick choices** on the left, **two months** side by side, the summary line
+`14 Nov – 13 Dec 2026 · 30 days`, and **Cancel** / **Apply**. On phones the quick choices are chips above **one month**,
+with the summary and **Apply** at the bottom of the sheet.
+
+<Example name="date-range-picker-basic" frame="phone" frameHeight={760} />
+
+- Tap the first day, then the last; the summary says what to tap next. A last day before the first swaps them. The two
+  ends are solid, the days between tinted.
+- The value changes only on **Apply**; Cancel, Escape or a click outside leave it as it was.
+- Quick choices (default): Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year, Custom. The
+  one the chosen days match is marked (`aria-pressed`).
+- Typing: `1/12-13/12`, `1/12/26 - 13/12/26`, `1-12-13-12`, or with words, `1/12 to 13/12`, `1/12 s.d. 13/12`. A start
+  without a year takes the end's year.
+
+## Your own quick choices
+
+`presets` replaces the list; `[]` hides it. Each choice has an `id`, a `label` (a kit text name such as
+`'presetLast7'`, or your own words) and a `range(today)` that returns the two days; `range: null` is "Custom".
+
+```tsx
+import { addDays, DateRangePicker, defaultRangePresets, type RangePreset, weekday } from '@wargasipil/san-ui-kit';
+
+// Monday to Sunday of the week before this one.
+const lastWeek: RangePreset = {
+  id: 'lastWeek',
+  label: 'Last week',
+  range: (t) => [addDays(t, -6 - weekday(t)), addDays(t, -weekday(t))],
+};
+
+<DateRangePicker presets={[lastWeek, ...defaultRangePresets]} />;
+```
+
+## The value
+
+`[start, end]` as Chakra `DateValue`s, or `[]`. `onValueChange` gives `{ value, iso, days }`, with
+`iso = ["2026-11-14", "2026-12-13"]` and `days = 30` (both ends count). Send the two ISO days; with `name`, a hidden
+input carries `2026-11-14/2026-12-13` (an ISO 8601 interval).
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `DateValue[] \| null` | |
+| `onValueChange` | `({ value, iso, days }) => void` | |
+| `presets` | `RangePreset[]` | `defaultRangePresets` |
+| `min`, `max`, `isDateUnavailable`, `holidays` | | as on [DatePicker](#/date-picker) |
+| `label`, `placeholder`, `name`, `disabled`, `readOnly`, `invalid`, `defaultOpen`, `onOpenChange`, `translations` | | |
+
+## Styling
+
+The `sanDateRangePicker` slot recipe: `presets` and `preset` (the desktop list), `chips` and `chip` (phones), `footer`,
+`actions`, `summary`, `summaryRange`, `summaryDays`, `apply`.

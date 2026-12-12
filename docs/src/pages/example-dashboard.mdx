@@ -1,0 +1,19 @@
+import { AppExample } from '../AppExample';
+
+# Dashboard
+
+The home page of an app: the key numbers as `Stat` tiles (with their change, and which direction is good), a
+chart of runs per day and the recent activity.
+
+- The chart is plain Chakra boxes coloured with the kit's chart tokens (`chart.1` to `chart.8`), so it follows light
+  and dark mode. A canvas chart library takes the same colours from `chartColors(mode)` of the `/theme` entry.
+- The activity rows use the status icons of the `icons` map in their status colour (`statusPalette`).
+- Kit parts: `AppShell`, `PageHeader`, `Stat`, `SanIcon`, `statusPalette`, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="dashboard" />

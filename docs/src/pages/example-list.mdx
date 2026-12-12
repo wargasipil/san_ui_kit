@@ -1,0 +1,22 @@
+import { AppExample } from '../AppExample';
+
+# List page
+
+A list of workflow runs: the page header with its main action (**Run now**) and a "..." menu, then a `DataTable`
+with a search box, sort on every column, pages of 40 rows, row selection with select-all on the page, and
+**Delete selected (N)** / **Delete all**. Both deletes ask first and call back once with every key, so the app sends
+one request.
+
+- While the runs load, the table shows skeleton rows (`loading`); on phones the table becomes a list of cards.
+- A search that matches nothing shows the table's own "Nothing matches" state; with no runs at all (try **Delete
+  all**), the page's `EmptyState` offers the action that fills it.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable`, `StatusBadge`, `EmptyState`, `notify`, the `icons` map and the
+  date helpers (`fromLocalDate`, `formatShortDate`, `formatHm`).
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="runs-list" />

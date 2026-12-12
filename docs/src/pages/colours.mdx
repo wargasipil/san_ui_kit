@@ -62,6 +62,18 @@ For canvas chart libraries, `chartColors(mode)` returns the eight colours of a m
 
 <Example name="chart-colours" />
 
+## Outside React: the `/theme` entry
+
+`@wargasipil/san-ui-kit/theme` holds the colours, the contrast helpers and the colour mode functions as plain data,
+with no React or Chakra import. Canvas chart libraries, server code, build scripts and tests can use it without
+loading a UI framework; the chart example above does.
+
+```ts
+import { brand, chartColors, colorModeScript, contrastRatio } from '@wargasipil/san-ui-kit/theme';
+```
+
+Everything in it is also exported from `@wargasipil/san-ui-kit`.
+
 ## Contrast helpers
 
 `contrastRatio(a, b)` gives the WCAG contrast ratio of two hex colours, and `luminance` / `parseHex` the steps

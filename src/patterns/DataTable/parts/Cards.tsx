@@ -1,0 +1,51 @@
+import { chakra } from '@chakra-ui/react';
+import { useMemo } from 'react';
+import { isSortable, useDataTable } from '../context';
+import { type CardRole, cardRoles } from '../logic';
+import type { DataTableTableProps } from '../types';
+import { BulkBar } from './BulkBar';
+import { Card } from './Card';
+import { SelectPage } from './SelectPage';
+import { SkeletonCards } from './SkeletonCards';
+import { SortMenu } from './SortMenu';
+import { TableState } from './TableState';
+
+// Cards is the table on phones: one card per row, a row above them with
+// select-all and the sort menu, and the bulk bar while rows are selected.
+export function Cards({ empty, css, ...rest }: DataTableTableProps) {
+  const t = useDataTable();
+  const { columns, pageRows, pageKeys, styles } = t;
+  const roles = useMemo(() => cardRoles(columns), [columns]);
+  const layout = useMemo(() => {
+    const byRole = (role: CardRole) => columns.filter((c) => roles.get(c.key) === role);
+    return { titles: byRole('title'), metas: byRole('meta'), badges: byRole('badge') };
+  }, [columns, roles]);
+  const noRows = t.sortedCount === 0;
+  // blank: still loading with nothing to show yet, or loading gave up.
+  const blank = t.loading && (t.load.timedOut || t.rows.length === 0);
+  const hasBar = !noRows && !blank && (t.selectable || columns.some(isSortable));
+  return (
+    <chakra.div css={[styles.cards, css]} data-testid="data-cards" {...rest}>
+      {hasBar && (
+        <chakra.div css={styles.cardsBar}>
+          {t.selectable && <SelectPage size="md" showLabel />}
+          <SortMenu />
+        </chakra.div>
+      )}
+      {t.load.show ? (
+        <SkeletonCards />
+      ) : blank ? null : noRows ? (
+        <chakra.div css={styles.cardsState}>
+          <TableState empty={empty} />
+        </chakra.div>
+      ) : (
+        <chakra.ul css={styles.cardList} aria-label={t.label} aria-busy={t.load.show || undefined}>
+          {pageRows.map((row, i) => (
+            <Card key={pageKeys[i]} row={row} rowKey={pageKeys[i]} {...layout} />
+          ))}
+        </chakra.ul>
+      )}
+      <BulkBar />
+    </chakra.div>
+  );
+}

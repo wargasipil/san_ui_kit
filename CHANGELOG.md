@@ -1,11 +1,12 @@
-# Changelog
+# @wargasipil/san-ui-kit
 
-All notable changes to this package are listed here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
+All notable changes to this package. Versions follow [Semantic Versioning](https://semver.org); while the version is
+0.x, a breaking change is a minor bump. New entries are written from the changesets in `.changeset/` when a version
+is made (`npx changeset version`); pending changes are there until then.
 
-## [Unreleased]
+## 0.1.0
 
-First version, not published to npm yet (beta).
+First version, not published to npm (beta).
 
 ### Added
 

@@ -23,9 +23,10 @@ export default defineConfig({
   base: './',
   plugins: [{ enforce: 'pre', ...mdx({ remarkPlugins: [remarkGfm] }) }, react({ include: /\.(mdx|tsx?)$/ })],
   resolve: {
-    alias: {
-      '@wargasipil/san-ui-kit': here('../src/index.ts'),
-    },
+    alias: [
+      { find: /^@wargasipil\/san-ui-kit\/theme$/, replacement: here('../src/theme/index.ts') },
+      { find: /^@wargasipil\/san-ui-kit$/, replacement: here('../src/index.ts') },
+    ],
   },
   server: { host: '127.0.0.1', port: 6100, strictPort: true },
   preview: { host: '127.0.0.1', port: 6107, strictPort: true },
@@ -33,6 +34,8 @@ export default defineConfig({
     outDir: here('dist'),
     emptyOutDir: true,
     target: 'es2022',
-    chunkSizeWarningLimit: 1200,
+    // The main chunk holds the kit, Chakra and every live example (they render on
+    // the pages and in the example frames); the pages themselves load on demand.
+    chunkSizeWarningLimit: 1500,
   },
 });

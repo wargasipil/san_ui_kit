@@ -1,0 +1,60 @@
+import { Example } from '../Example';
+
+# Dates and times
+
+How every app built on the kit lets people pick and type dates, and shows them. These are the rules of section 6 of the
+guidelines ("Dates and times"); the four pickers follow them by themselves:
+[DatePicker](#/date-picker), [TimePicker](#/time-picker), [DateTimePicker](#/date-time-picker) and
+[DateRangePicker](#/date-range-picker).
+
+## Showing dates
+
+| What | English | Indonesian |
+| --- | --- | --- |
+| A day | `Fri, 18 Dec 2026` | `Jum, 18 Des 2026` |
+| A day and a time | `Fri, 18 Dec 2026 · 20:00` | `Jum, 18 Des 2026 · 20:00` |
+| A period | `14 Nov – 13 Dec 2026`, `7 – 13 Dec 2026`, `20 Dec 2026 – 5 Jan 2027` | `14 Nov – 13 Des 2026` |
+| A calendar month | `December 2026` | `Desember 2026` |
+
+Times are 24-hour in both languages. The day and month names are the kit's own (not the browser's), so every browser
+shows the same words.
+
+## Typing
+
+Day first, always. The same forms work in every picker field:
+
+| Typed | Becomes |
+| --- | --- |
+| `30/6/26`, `30-6-26`, `30.6.2026`, `300626`, `30062026` | Tue, 30 Jun 2026 |
+| `18/12`, `1812` | 18 December of this year (the line says "(this year)") |
+| `18/12 2010`, `18/12/26 20.10` | a day and a time |
+| `1/12-13/12`, `1/12/26 - 13/12/26`, `1-12-13-12` | a period |
+| `2010`, `20.10`, `20:10`, `20`, `905` | 20:10, 20:10, 20:10, 20:00, 09:05 |
+
+A two-digit year is 20xx. The line under the field shows the result while typing; Enter uses it. A date that does not
+exist ("June only has 30 days" / "Juni hanya sampai tanggal 30"), a blocked day or a day out of range is an error that
+says why.
+
+## The values your server gets
+
+| Picker | Value | Send |
+| --- | --- | --- |
+| DatePicker | `DateValue` (CalendarDate) | `iso`: `"2026-12-18"` |
+| DateRangePicker | `[DateValue, DateValue]` | `iso`: `["2026-11-14", "2026-12-13"]` |
+| TimePicker | `"20:10"` | the value as it is |
+| DateTimePicker | `Date` in the user's time zone | `iso`: `"2026-12-18T20:00:00+07:00"` |
+
+A day has no time zone: send the ISO day as it is and store it as a date (`DATE` in SQL). A date with a time is a
+moment: the ISO string carries the user's offset, so a server in another zone stores the same instant (`timestamptz`),
+and `new Date(iso)` brings it back. To show a stored day again, pass Chakra's `parseDate("2026-12-18")` as `value`; for
+a moment, pass `new Date(iso)`.
+
+## Helpers
+
+The kit exports what the pickers use, for an app's own tables and lists: `formatDate`, `formatDateTime`,
+`formatRange`, `formatMonth`, `formatShortDate`, `parseDateText`, `parseTimeText`, `parseDateTimeText`,
+`parseRangeText`, `isoDate`, `fromIsoDate`, `isoDateTime`, `toDateValue`, `todayOf`, `daysBetween`, `addDays`,
+`addMonths`, `weekday` and `defaultRangePresets`. Days are plain `{ year, month, day }` objects; Chakra's `DateValue`
+fits them.
+
+<Example name="dates-helpers" />

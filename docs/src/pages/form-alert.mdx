@@ -1,0 +1,47 @@
+import { Example } from '../Example';
+
+# FormAlert
+
+A message at the top of a form: wrong email or password, a locked account, a note about what saving does. It uses the
+status palettes (error red, warning orange, success green, info blue) and the status icon of the [icon map](#/icons).
+The text comes from the app.
+
+<Example name="form-alert-basic" />
+
+## Where it goes
+
+- **On the form, for answers.** A wrong password, an expired code or a locked account is an answer from the server,
+  not a failed request: show it in a FormAlert above the fields, mark the field (`Field.Root invalid` with
+  `Field.ErrorText`) and resolve the submit.
+- **Not for failures.** When the request itself fails (no network, a server error), reject the submit: the
+  [SanForm](#/san-form) shows the error toast with "Try again" ([Loading](#/loading), rule 6).
+- **Not for success.** Feedback after an action is a toast (`notify`).
+
+## Focus
+
+An error alert is announced (`role="alert"`) and moves the focus when it shows or its text changes, after the form
+unlocks: to the first field marked invalid, else to the alert itself. Other statuses are polite (`role="status"`) and
+leave the focus alone. `focusOnShow` changes this.
+
+For field errors without an alert, put `<FormErrorFocus errorKey={...} />` inside the form: it moves the focus to the
+first invalid field each time `errorKey` changes to a non-empty value, and again after each submit that ends with the
+errors still there. `focusFirstError(element)` and `useErrorFocus(ref, key, fallback)` are the same logic for custom
+parts.
+
+## Props
+
+All of a `<div>`'s props and Chakra's style props, plus:
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `status` | `'error' \| 'warning' \| 'success' \| 'info'` | `'error'` |
+| `title` | `ReactNode` | a bold first line |
+| `focusOnShow` | `boolean` | `true` for errors |
+| `icon` | `ReactNode` | the status icon |
+
+FormAlert has no texts of its own.
+
+## Styling
+
+The `sanFormAlert` slot recipe: `root`, `indicator`, `content`, `title`, `description`, with a `status` variant. See
+[Theming](#/theming).

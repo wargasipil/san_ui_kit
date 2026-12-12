@@ -4,7 +4,11 @@ import type { SiteKey } from './messages';
 // The page list: order, group, nav label and the MDX file of each page.
 // The URL of a page is #/<slug>; the introduction is #/.
 
-export type Group = 'start' | 'foundations' | 'components';
+// The groups follow the kit's layers: components use only the theme, patterns
+// combine components, layouts arrange pages. Examples are whole app pages
+// built from all of them (docs/src/templates).
+export type Group = 'start' | 'foundations' | 'components' | 'patterns' | 'layouts' | 'examples';
+export const groups: readonly Group[] = ['start', 'foundations', 'components', 'patterns', 'layouts', 'examples'];
 
 export interface PageInfo {
   slug: string;
@@ -14,21 +18,54 @@ export interface PageInfo {
 
 export const pages: readonly PageInfo[] = [
   { slug: 'introduction', group: 'start', title: 'page.introduction' },
+  { slug: 'guidelines', group: 'start', title: 'page.guidelines' },
   { slug: 'getting-started', group: 'start', title: 'page.getting-started' },
   { slug: 'colours', group: 'foundations', title: 'page.colours' },
   { slug: 'typography', group: 'foundations', title: 'page.typography' },
+  { slug: 'icons', group: 'foundations', title: 'page.icons' },
+  { slug: 'loading', group: 'foundations', title: 'page.loading' },
+  { slug: 'dates', group: 'foundations', title: 'page.dates' },
   { slug: 'i18n', group: 'foundations', title: 'page.i18n' },
-  { slug: 'app-shell', group: 'components', title: 'page.app-shell' },
+  { slug: 'theming', group: 'foundations', title: 'page.theming' },
+  { slug: 'status-badge', group: 'components', title: 'page.status-badge' },
+  { slug: 'empty-state', group: 'components', title: 'page.empty-state' },
+  { slug: 'code-block', group: 'components', title: 'page.code-block' },
+  { slug: 'stat', group: 'components', title: 'page.stat' },
   { slug: 'theme-switch', group: 'components', title: 'page.theme-switch' },
   { slug: 'language-switch', group: 'components', title: 'page.language-switch' },
   { slug: 'toast', group: 'components', title: 'page.toast' },
-  { slug: 'status-badge', group: 'components', title: 'page.status-badge' },
-  { slug: 'empty-state', group: 'components', title: 'page.empty-state' },
-  { slug: 'confirm-dialog', group: 'components', title: 'page.confirm-dialog' },
-  { slug: 'page-header', group: 'components', title: 'page.page-header' },
-  { slug: 'code-block', group: 'components', title: 'page.code-block' },
-  { slug: 'stat', group: 'components', title: 'page.stat' },
-  { slug: 'data-table', group: 'components', title: 'page.data-table' },
+  { slug: 'avatar', group: 'components', title: 'page.avatar' },
+  { slug: 'back-button', group: 'components', title: 'page.back-button' },
+  { slug: 'search-input', group: 'components', title: 'page.search-input' },
+  { slug: 'count-badge', group: 'components', title: 'page.count-badge' },
+  { slug: 'busy-button', group: 'components', title: 'page.busy-button' },
+  { slug: 'form-alert', group: 'components', title: 'page.form-alert' },
+  { slug: 'password-input', group: 'components', title: 'page.password-input' },
+  { slug: 'code-input', group: 'components', title: 'page.code-input' },
+  { slug: 'resend-code', group: 'components', title: 'page.resend-code' },
+  { slug: 'step-bar', group: 'components', title: 'page.step-bar' },
+  { slug: 'terms-checkbox', group: 'components', title: 'page.terms-checkbox' },
+  { slug: 'date-picker', group: 'components', title: 'page.date-picker' },
+  { slug: 'time-picker', group: 'components', title: 'page.time-picker' },
+  { slug: 'date-time-picker', group: 'components', title: 'page.date-time-picker' },
+  { slug: 'date-range-picker', group: 'components', title: 'page.date-range-picker' },
+  { slug: 'page-header', group: 'patterns', title: 'page.page-header' },
+  { slug: 'confirm-dialog', group: 'patterns', title: 'page.confirm-dialog' },
+  { slug: 'data-table', group: 'patterns', title: 'page.data-table' },
+  { slug: 'notifications', group: 'patterns', title: 'page.notifications' },
+  { slug: 'account', group: 'patterns', title: 'page.account' },
+  { slug: 'san-form', group: 'patterns', title: 'page.san-form' },
+  { slug: 'job-dialog', group: 'patterns', title: 'page.job-dialog' },
+  { slug: 'google-sign-in', group: 'patterns', title: 'page.google-sign-in' },
+  { slug: 'google-newcomer', group: 'patterns', title: 'page.google-newcomer' },
+  { slug: 'app-shell', group: 'layouts', title: 'page.app-shell' },
+  { slug: 'auth-layout', group: 'layouts', title: 'page.auth-layout' },
+  { slug: 'example-list', group: 'examples', title: 'page.example-list' },
+  { slug: 'example-detail', group: 'examples', title: 'page.example-detail' },
+  { slug: 'example-settings', group: 'examples', title: 'page.example-settings' },
+  { slug: 'example-dashboard', group: 'examples', title: 'page.example-dashboard' },
+  { slug: 'example-first-run', group: 'examples', title: 'page.example-first-run' },
+  { slug: 'example-sign-in', group: 'examples', title: 'page.example-sign-in' },
 ];
 
 export const homeSlug = 'introduction';
@@ -48,6 +85,32 @@ export function slugFromHash(hash: string): string {
   return path === '' ? homeSlug : path;
 }
 
+// anchorFromHash gives the section of a page link: "#/guidelines#5-layout"
+// -> "5-layout" (the id of that heading); null without one.
+export function anchorFromHash(hash: string): string | null {
+  const m = /^#\/[^#]*#([\w-]+)$/.exec(hash);
+  return m ? m[1] : null;
+}
+
 export function hrefOf(slug: string): string {
   return slug === homeSlug ? '#/' : `#/${slug}`;
+}
+
+// A live example can run alone in an iframe (Example's `frame`), so the
+// layout's real breakpoints apply: #/frame/<example>?mode=dark&lang=id.
+export interface FrameRoute {
+  name: string;
+  mode: 'light' | 'dark';
+  lang: 'en' | 'id';
+}
+
+export function frameFromHash(hash: string): FrameRoute | null {
+  const m = /^#\/frame\/([\w-]+)(?:\?(.*))?$/.exec(hash);
+  if (!m) return null;
+  const q = new URLSearchParams(m[2] ?? '');
+  return { name: m[1], mode: q.get('mode') === 'dark' ? 'dark' : 'light', lang: q.get('lang') === 'id' ? 'id' : 'en' };
+}
+
+export function frameHref(name: string, mode: string, lang: string): string {
+  return `#/frame/${name}?mode=${mode}&lang=${lang}`;
 }

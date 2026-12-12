@@ -2,43 +2,168 @@ import { Example } from '../Example';
 
 # AppShell
 
-The frame of an app: a header with the app's icon and name, the language and theme switches on the right, a sidebar
-navigation that turns into a drawer on narrow screens, and the content area. The sidebar and header use `surface`,
-the content area `page`.
+The standard frame of an app, on desktop and on phones, driven by one menu tree:
 
-<Example name="app-shell-basic" height="28rem" padded={false} />
+- **Desktop** (from `md`, 768 px): a sidebar on the left that collapses to icons (the choice is remembered), and a
+  thin top bar with the app's icon and name, a search field, the notification bell, the theme and language switches
+  and the account menu.
+- **Phones** (below `md`): a bottom bar with exactly three items. The left one is the current page; the middle one
+  (soft indigo) opens the menu drawer with every page and a search box; the right one, the person icon and
+  "Account", opens the Account page. The top bar holds the app icon (a back arrow on child pages) and the bell on the
+  left, and the search and the page's own actions on the right.
 
-## Navigation
+AppShell is a layout: it arranges the page and puts nothing in it by itself. Click around in both frames below: they
+run the same file at 1280 px and at 390 px.
 
-`nav` is a list of `NavItem`s. An item with `href` renders as a link, one without as a button. `activeId` marks the
-current page (`aria-current="page"`). `onNavigate` is called on every click; call `event.preventDefault()` there to
-route on the client instead of following the link, as the example does. These docs use plain hash links
-(`href: '#/data-table'`) and no `onNavigate` at all.
+<Example name="app-shell-basic" frame="desktop" />
+
+<Example name="app-shell-basic" frame="phone" frameHeight={760} />
+
+## Parts
 
 ```tsx
-const nav: NavItem[] = [
-  { id: 'runs', label: 'Runs', icon: <ActivityIcon />, href: '/runs', badge: <Badge>95</Badge> },
-  { id: 'settings', label: 'Settings', icon: <SettingsIcon />, href: '/settings' },
+<AppShell.Root menu={menu} value={page} onValueChange={({ value }) => setPage(value)} account={user}>
+  <AppShell.TopBar
+    brand={<AppShell.Brand icon={<Logo />} href="/">My tool</AppShell.Brand>}
+    search={<AppShell.Search onSubmit={({ value }) => search(value)} />}
+    notifications={<NotificationBell items={items} seeAllHref="#/notifications" onMarkRead={markRead} onOpen={open} />}
+  />
+  <AppShell.Sidebar>v1.2.0</AppShell.Sidebar>
+  <AppShell.Main>
+    <AppShell.Page width="full">
+      <PageHeader.Root>
+        <PageHeader.Title>Runs</PageHeader.Title>
+        <PageHeader.Actions>
+          <AppShell.PageActions main={{ value: 'run', label: 'Run now', icon: <PlayIcon /> }} more={[...]} />
+        </PageHeader.Actions>
+      </PageHeader.Root>
+      …
+    </AppShell.Page>
+  </AppShell.Main>
+  <AppShell.BottomBar />
+</AppShell.Root>
+```
+
+| Part | What it is |
+| --- | --- |
+| `AppShell.Root` | Holds the menu, the current page, the account and the sidebar's collapsed state. |
+| `AppShell.TopBar` | The top bar. Slots `brand`, `search`, `notifications` (a [NotificationBell](#/notifications)) and `actions` (default: the theme and language switches, shown from `md`; `null` for none). The account menu ([AccountMenu](#/account)) and, on phones, the back arrow and the page's actions are added by the shell. Its icons are brand indigo. |
+| `AppShell.Brand` | The app's `icon` (the kit ships none) and name; `href` makes it a link. Phones show the icon only. |
+| `AppShell.Search` | A search field ([SearchInput](#/search-input)) from `md`; on phones an icon that opens the field over the top bar. `value` / `defaultValue` / `onValueChange`, `onSubmit({ value })`, `placeholder`. |
+| `AppShell.Sidebar` | The desktop menu (from `md`). Its children sit at its foot (a version, links); a button collapses it to icons. |
+| `AppShell.Main` | The content area (`<main>`); a bit tighter spacing on phones. |
+| `AppShell.Page` | One page: `width`, `back` (a child page), `bottomBar`, `account` (the Account page). |
+| `AppShell.PageActions` | The page's `main` action and its `more` actions ("..." menu): in place from `md`, in the top bar on phones. |
+| `AppShell.BottomBar` | The phone's bottom bar with its menu drawer (below `md`). |
+
+Each part is its own file under `src/layouts/AppShell/parts/`; the state lives in `useShellState.ts` and the menu
+logic in `menu.ts`.
+
+## The menu tree
+
+One tree per app, defined once, drives both the sidebar and the menu drawer. It has two levels: a parent holds pages;
+groups put a heading above some items.
+
+```tsx
+const menu: MenuTree = [
+  { value: 'home', label: t('home'), icon: <HomeIcon />, href: '#/' },
+  {
+    label: t('automation'), // a group heading
+    items: [
+      {
+        value: 'runs', label: t('runs'), icon: <ActivityIcon />, // a parent
+        children: [
+          { value: 'runs-all', label: t('allRuns'), href: '#/runs' }, // its pages
+          { value: 'runs-failed', label: t('failed'), href: '#/runs/failed' },
+        ],
+      },
+    ],
+  },
 ];
 ```
 
-## Props
+- **One parent open at a time** in the sidebar and in the drawer. Opening another parent closes the open one; tapping a
+  parent only opens or closes it.
+- **The current page's parent opens by itself**, and stays marked while closed.
+- **The search** in the drawer filters page names in the labels you pass, so it works in the chosen language. A match
+  shows its parent above it, and while searching, matches from every parent show at once. A parent whose own name
+  matches brings all its pages.
+- **Collapsed sidebar**: items show their icon with a tooltip; a parent opens its pages in a menu beside it.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `appName` | `ReactNode` | | Shown next to the icon. |
-| `icon` | `ReactNode` | | The app's own icon or logo (the kit ships none), shown in a 28 px box. |
-| `homeHref` | `string` | | Makes the icon and name a link. |
-| `nav` | `NavItem[]` | `[]` | No items: no sidebar and no menu button. |
-| `activeId` | `string` | | The `id` of the current item. |
-| `onNavigate` | `(item, event) => void` | | Called on every item click (also in the drawer, which then closes). |
-| `headerRight` | `ReactNode` | | Extra header content, left of the switches. |
-| `showThemeSwitch` | `boolean` | `true` | |
-| `showLanguageSwitch` | `boolean` | `true` | Turn off in an app with one language. |
-| `sidebarFooter` | `ReactNode` | | Pinned to the bottom of the sidebar (a version, a user menu). |
-| `sidebarWidth` | `string` | `'15rem'` | Any CSS length. |
+`value` / `defaultValue` / `onValueChange` on the root hold the current page's value. `onValueChange` gets
+`{ value, item, event }` on every click of a page; call `event.preventDefault()` to route on the client instead of
+following `href`. The pure functions behind the menu are exported for your own tests: `normalizeMenu`,
+`findMenuItem`, `parentOf`, `toggleParent`, `openAfterNavigate`, `searchMenu`, `highlightParts`.
 
-## Narrow screens
+## Breakpoints and widths
 
-Under Chakra's `md` breakpoint the sidebar hides and a menu button in the header opens the same list in a drawer.
-Make the window narrow to see it.
+| Width | Layout |
+| --- | --- |
+| below `md` (768 px) | Phone: top bar, bottom bar, menu drawer. |
+| `md` to `lg` (768–1024 px) | Sidebar collapsed to icons, until the user expands it. |
+| `lg` and up | Full sidebar, until the user collapses it. |
+
+The user's choice is kept in `localStorage` (`sidebarStorageKey`, default `san-ui-kit-sidebar`; `null` keeps
+nothing). `sidebarCollapsed` / `defaultSidebarCollapsed` / `onSidebarCollapsedChange` control it.
+
+`AppShell.Page width` sets the content width: `full` for lists and tables (default), `detail` (960 px) for detail
+pages, `form` (720 px) for settings and forms, or any CSS length. Detail and form pages are centred.
+
+## Phones
+
+- **Bottom bar.** Left: the current page's icon and label (Home on the home page); a tap scrolls to the top, or on a
+  child page goes back to its list. Middle: the menu, a soft indigo button (the page's main action is the screen's one
+  solid button). Right: the person icon and "Account", opening the Account page. Touch targets are at least 44 px, and
+  the bar keeps clear of the iPhone's home indicator (`env(safe-area-inset-bottom)`; add `viewport-fit=cover` to your
+  viewport meta tag).
+- **The bar hides** on pages with `bottomBar={false}` (forms that show their own Save/Cancel bar) and while the
+  on-screen keyboard is open. `--san-bottom-bar-height` on the root is the bar's height (0 when hidden or from `md`),
+  for anything you fix to the bottom yourself.
+- **Top bar.** On the left the app icon, then the bell with its red number badge; on the right the search, the page's
+  main action and its "..." menu, all in brand indigo. A child page (`back`) shows a back arrow in place of the icon;
+  its title is the first heading of the page, as there is no page title in the top bar (the bottom bar names the
+  page). `back` takes an href, `{ href }`, `{ onClick }` or `true` (the browser's history). Hide a `PageHeader.Back`
+  link on phones with `hideBelow="md"`.
+- **The bell** opens the Notifications page on phones and a panel on desktop ([Notifications](#/notifications)).
+
+## Account
+
+```tsx
+const account: AppShellAccount = {
+  name: 'San',
+  subtitle: 'Santoso Heri · admin', // a second line
+  avatar: '/me.png',                // else the person icon (never initials)
+  href: '#/account',                // or onOpen: the Account page
+  notificationsHref: '#/notifications',
+  onSignOut: () => signOut(),       // asks first
+};
+```
+
+The desktop shows it as the [AccountMenu](#/account) at the end of the top bar; on phones the bottom bar's right item
+opens `href` (or runs `onOpen`). Render the Account page yourself with `AccountPage` inside
+`<AppShell.Page width="detail" account>`, so the bottom bar shows its account item as current. Without `account`
+there is no account menu and the bottom bar's right item stays empty.
+
+## Texts
+
+| Name | Kit key | Used for |
+| --- | --- | --- |
+| `navLabel` | `nav.label` | The navigation's label for screen readers. |
+| `menu` | `nav.menu` | The menu button and the drawer's title. |
+| `searchMenu` | `nav.search` | The drawer's search box. |
+| `noResults` | `nav.noResults` | No page matches the search (`{q}`). |
+| `collapse`, `expand` | `nav.collapse`, `nav.expand` | The sidebar's collapse button. |
+| `more` | `nav.more` | The page's "..." button. |
+| `top` | `nav.top` | The bottom bar's current page (scrolls to the top). |
+| `back` | `page.back` | The back arrow. |
+| `search`, `searchPlaceholder`, `searchClose` | `search.*` | The top bar's search. |
+| `account` | `account.label` | The bottom bar's account item. |
+
+Override them with `translations` on `AppShell.Root`. The account menu, the bell and the pages have their own texts
+(see [Account](#/account) and [Notifications](#/notifications)).
+
+## Styling
+
+The looks are the `sanAppShell` slot recipe (slots such as `topBar`, `brand`, `sidebar`, `navItem`, `subList`,
+`main`, `page`, `bottomBar`, `bottomItem`, `menuButton`, `drawerContent`), written by area in
+`src/layouts/AppShell/styles/`. See [Theming](#/theming) to change them for a whole app.

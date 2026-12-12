@@ -1,0 +1,58 @@
+import { defineMessages } from '@wargasipil/san-ui-kit';
+
+// The runs page's own texts, in English and Indonesian. defineMessages makes
+// tsc fail when one language misses a key.
+export const messages = defineMessages(
+  {
+    'runs.title': 'Runs',
+    'runs.description': 'Every run of your workflows, newest first.',
+    'runs.runNow': 'Run now',
+    'runs.started': 'Run started',
+    'runs.exportCsv': 'Export CSV',
+    'runs.exported': 'CSV exported',
+    'runs.label': 'Workflow runs',
+    'runs.colRun': 'Run',
+    'runs.colWorkflow': 'Workflow',
+    'runs.colStatus': 'Status',
+    'runs.colStarted': 'Started',
+    'runs.colDuration': 'Duration',
+    'runs.deleted': 'Deleted {n} runs',
+    'runs.deleted_one': 'Deleted 1 run',
+    'runs.deletedAll': 'Deleted all runs',
+    'runs.noRuns': 'No runs yet',
+    'runs.noRunsHint': 'A run appears here each time a workflow starts. Start one now to see it.',
+    'runs.wf.postThreads': 'Post to Threads',
+    'runs.wf.postX': 'Post to X',
+    'runs.wf.crawlVidara': 'Crawl Vidara',
+    'runs.wf.uploadVideo': 'Upload video',
+    'runs.wf.syncProducts': 'Sync Shopee products',
+    'runs.wf.checkRemotes': 'Check browser remotes',
+  },
+  {
+    'runs.title': 'Proses',
+    'runs.description': 'Setiap proses dari alur kerja Anda, terbaru di atas.',
+    'runs.runNow': 'Jalankan sekarang',
+    'runs.started': 'Proses dimulai',
+    'runs.exportCsv': 'Ekspor CSV',
+    'runs.exported': 'CSV diekspor',
+    'runs.label': 'Proses alur kerja',
+    'runs.colRun': 'Proses',
+    'runs.colWorkflow': 'Alur kerja',
+    'runs.colStatus': 'Status',
+    'runs.colStarted': 'Mulai',
+    'runs.colDuration': 'Durasi',
+    'runs.deleted': '{n} proses dihapus',
+    'runs.deleted_one': '1 proses dihapus',
+    'runs.deletedAll': 'Semua proses dihapus',
+    'runs.noRuns': 'Belum ada proses',
+    'runs.noRunsHint': 'Proses muncul di sini setiap kali alur kerja dimulai. Mulai satu sekarang untuk melihatnya.',
+    'runs.wf.postThreads': 'Posting ke Threads',
+    'runs.wf.postX': 'Posting ke X',
+    'runs.wf.crawlVidara': 'Ambil data Vidara',
+    'runs.wf.uploadVideo': 'Unggah video',
+    'runs.wf.syncProducts': 'Sinkronkan produk Shopee',
+    'runs.wf.checkRemotes': 'Periksa browser remote',
+  },
+);
+
+export type RunsKey = keyof typeof messages.en;

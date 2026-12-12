@@ -1,23 +1,25 @@
 import { Button } from '@chakra-ui/react';
-import { ConfirmDialog, notify } from '@wargasipil/san-ui-kit';
+import { ConfirmDialog, notify, useT } from '@wargasipil/san-ui-kit';
 import { useState } from 'react';
+import type { DemoKey } from '../demoMessages';
 
 // The component form: you own the open state.
 export default function ConfirmDialogBasic() {
+  const { t } = useT<DemoKey>();
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button size="sm" colorPalette="red" variant="outline" onClick={() => setOpen(true)}>
-        Delete workflow
+        {t('demo.confirm.deleteWorkflow')}
       </Button>
       <ConfirmDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(d) => setOpen(d.open)}
         destructive
-        title="Delete this workflow?"
-        message="Its runs stay in the history. This cannot be undone."
+        title={t('demo.confirm.deleteTitle')}
+        description={t('demo.confirm.deleteText')}
         onConfirm={() => {
-          notify('Workflow deleted', 'success');
+          notify(t('demo.confirm.deleted'), 'success');
         }}
       />
     </>
