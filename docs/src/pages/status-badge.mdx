@@ -1,0 +1,35 @@
+import { Example } from '../Example';
+
+# StatusBadge
+
+The state of a run, a check or a job, in the same colours everywhere.
+
+<Example name="status-badge-all" />
+
+| Status | Palette | Notes |
+| --- | --- | --- |
+| `passed` | green | |
+| `failed` | red | |
+| `running` | blue | The dot pulses (not when the user asks for reduced motion). |
+| `warning` | orange | |
+| `pending` | gray | Mid-gray dot. |
+| `skipped` | gray | Mid-gray dot. |
+| `info` | blue | |
+
+The text is translated (`status.<name>` in the kit's dictionaries); `label` replaces it. `statuses` lists every
+status, and `statusPalette` maps each to its Chakra palette.
+
+## Sizes, variants and labels
+
+`StatusBadge` takes Chakra `Badge` props (except `colorPalette`).
+
+<Example name="status-badge-variants" />
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `status` | `Status` | |
+| `label` | `ReactNode` | the translated status name |
+| `variant` | Badge variant | `'subtle'` |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` |

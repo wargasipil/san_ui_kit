@@ -1,0 +1,69 @@
+import { Example } from '../Example';
+
+# DataTable
+
+A table for lists people manage: click any header to sort (click again to flip), a search box, pages of about 40
+rows, and optional selection with **Delete selected** and **Delete all**. Both deletes ask first and call back once
+with every key, so the app sends one request.
+
+<Example name="data-table-basic" />
+
+## Columns
+
+Each column has a `key`, a `header`, and usually a `value`: what the column sorts by and, without a `cell`, what it
+shows. `cell` renders the content (a badge, a formatted number). `numeric` aligns the column right and makes its
+first click sort largest first, which suits money, sizes and durations.
+
+```tsx
+const columns: Column<Run, 'name' | 'cost'>[] = [
+  { key: 'name', header: 'Name', value: (r) => r.name },
+  { key: 'cost', header: 'Cost', numeric: true, value: (r) => r.cost, cell: (r) => money.format(r.cost) },
+];
+```
+
+Sorting is stable, puts empty values last, compares text with numbers in mind ("run 9" before "run 10") and sorts
+dates by time. A new sort or search goes back to page 1.
+
+## Search
+
+`search(row, query)` decides whether a row matches. `textMatch(fields)` builds one: every word of the query must
+appear in one of the fields, ignoring case.
+
+## Selection and bulk delete
+
+<Example name="data-table-selection" />
+
+The header checkbox selects every row on the current page. Selected keys survive sorting, searching and paging;
+keys of rows that disappear (deleted elsewhere, a reload) are dropped. `onDeleteSelected` gets the keys and the rows;
+when it returns a promise, the dialog waits and shows any error.
+
+## Props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `rows`, `columns`, `rowKey` | | Required. `rowKey` returns a string or number. |
+| `initialSort` | `{ key, desc? }` | Without `desc`, numeric columns start largest first. |
+| `pageSize` | `number` | Default 40. |
+| `search` | `(row, query) => boolean` | Shows the search box. |
+| `searchPlaceholder` | `string` | |
+| `selectable` | `boolean` | Checkbox per row and select-all on the page. |
+| `defaultSelected`, `onSelectionChange` | | |
+| `onDeleteSelected`, `onDeleteAll` | | Show the delete buttons; each asks first. |
+| `loading` | `boolean` | A loading row while there are no rows yet; a small spinner in the toolbar while rows are shown. |
+| `empty` | `ReactNode` | Replaces the empty state of a table with no rows. |
+| `toolbar` | `ReactNode` | Extra buttons at the right of the toolbar. |
+| `label` | `string` | Names the table for screen readers. |
+| `onRowClick` | `(row) => void` | |
+| `size` | `'sm' \| 'md'` | Default `'sm'`. |
+
+## useSort and SortHeader
+
+The sorting of `DataTable`, for your own tables. `useSort(rows, initial, value, descFirst?)` returns the sorted rows
+and `header(key, label, options?)`, which renders a `SortHeader` cell. Unsorted headers show a faint up/down mark so
+they read as clickable; the sorted one says its direction to screen readers (`aria-sort`).
+
+<Example name="sort-custom-table" />
+
+The pure functions behind the table are exported as well (`sortRows`, `compareValues`, `nextSort`, `filterRows`,
+`paginate`, `pageCount`, `pageRange`, `toggleRow`, `togglePage`, `pageSelection`, `pruneSelection`, `clampPage`) for
+server-side lists or tests.

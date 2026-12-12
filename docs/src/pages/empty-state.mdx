@@ -1,0 +1,24 @@
+import { Example } from '../Example';
+
+# EmptyState
+
+Fills a list or a page that has nothing to show yet. With no props it shows an inbox icon and "Nothing here yet" in
+the current language.
+
+<Example name="empty-state-basic" />
+
+Give it a title, a description and an action that creates the first item:
+
+<Example name="empty-state-action" />
+
+[DataTable](#/data-table) uses it for an empty table and for a search without matches.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `icon` | `ReactNode` | an inbox icon |
+| `title` | `ReactNode` | "Nothing here yet" (translated) |
+| `description` | `ReactNode` | |
+| `action` | `ReactNode` | |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |

@@ -1,0 +1,36 @@
+import { Example } from '../Example';
+
+# San UI Kit
+
+A [Chakra UI v3](https://chakra-ui.com) theme and a small set of app components, so a family of tool
+frontends looks and behaves the same: one brand colour, one set of neutrals, the same status colours, light and
+dark mode, and English and Indonesian texts.
+
+> **Beta, work in progress.** The API can still change. Until the first npm release, apps install the kit from its
+> folder (see [Getting started](#/getting-started)).
+
+<Example name="app-shell-basic" height="26rem" padded={false} />
+
+## What is in it
+
+| Part | What it gives you |
+| --- | --- |
+| `system` | A Chakra system: the indigo `brand` palette, zinc neutrals as `gray`, page tokens (`page`, `surface`, `ink`, `border`), chart colours `chart.1` … `chart.8`, the system font. |
+| `SanProvider` | Chakra plus colour mode (light, dark, system), language (en, id), the toaster and the confirm host. |
+| Layout | [AppShell](#/app-shell), [PageHeader](#/page-header), [ThemeSwitch](#/theme-switch), [LanguageSwitch](#/language-switch). |
+| Feedback | [notify / toast](#/toast), [ConfirmDialog and confirm()](#/confirm-dialog), [EmptyState](#/empty-state), [StatusBadge](#/status-badge). |
+| Data | [DataTable](#/data-table) (sort, search, pages, selection, bulk delete), `useSort` / `SortHeader`, [Stat](#/stat), [CodeBlock](#/code-block). |
+| i18n | [useT, defineMessages](#/i18n): typed texts in English and Indonesian. |
+
+Everything else is plain Chakra UI: `Button`, `Input`, `Dialog` and the rest pick up the theme by themselves, and
+`colorPalette="brand"` works on every component.
+
+## How these docs work
+
+Every example on these pages is a real `.tsx` file. The site renders it live and shows its source underneath, so
+the code you copy is the code that ran. The header switches the colour mode and the language of the whole site,
+examples included.
+
+[Storybook](http://127.0.0.1:6006) lists every state of every component, with controls and an accessibility check in
+both colour modes. It is not hosted yet: run `npm run storybook` in the kit and open it on
+`http://127.0.0.1:6006`.

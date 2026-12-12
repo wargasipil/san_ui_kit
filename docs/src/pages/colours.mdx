@@ -1,0 +1,74 @@
+import { Example } from '../Example';
+import { BrandTokens, ChartTokens, PageTokens, Palette, StatusTokens } from '../tokens';
+
+# Colours and tokens
+
+The kit's colours are Chakra tokens. Use them by name (`bg="surface"`, `color="ink.muted"`,
+`colorPalette="brand"`); each semantic token has a light and a dark value, so a component written once works in
+both modes. The raw values are also exported as plain data (`brand`, `gray`, `surfaces`, `chart`, `brandSemantic`)
+for code that cannot read CSS variables.
+
+## Palettes
+
+`brand` is indigo, the one accent colour. `gray` is replaced by cool zinc, so every Chakra neutral (backgrounds,
+borders, gray buttons) follows. The status palettes are Chakra's own `green`, `red`, `orange` and `blue`.
+
+<Palette name="brand" />
+<Palette name="gray" />
+<Palette name="green" />
+<Palette name="red" />
+<Palette name="orange" />
+<Palette name="blue" />
+
+## Brand semantic tokens
+
+`colorPalette="brand"` fills Chakra's palette slots with these values, so every component (buttons, badges,
+checkboxes, focus rings) can wear the brand.
+
+<BrandTokens />
+
+In dark mode the solid fill is `#5f60ef`, a little darker than indigo 500 (`#6366f1`): white text on indigo 500 is
+only 4.47:1, under the 4.5:1 that WCAG AA asks for normal text; `#5f60ef` gives 4.77:1. A unit test keeps both modes
+at or above 4.5:1.
+
+## Page tokens
+
+| Token | Use |
+| --- | --- |
+| `page` | Background of the page (behind cards and the content area). |
+| `surface` | Cards, the header, the sidebar, dialogs. |
+| `ink` | Main text. |
+| `ink.muted` | Secondary text: descriptions, hints, table meta. |
+| `border` | Borders and dividers. |
+
+<PageTokens />
+
+## Status colours
+
+[StatusBadge](#/status-badge) maps every status to a Chakra palette. Indigo was picked as the brand because it is
+none of them: a brand-coloured button never reads as "passed" or "running".
+
+<StatusTokens />
+
+## Chart colours
+
+Eight series colours, `chart.1` to `chart.8`, each with a light and a dark value. The set is checked so that every
+pair stays apart. `chart.1` is the brand indigo; `chart.7` is a teal (an earlier indigo there would have looked like
+`chart.1`).
+
+<ChartTokens />
+
+For canvas chart libraries, `chartColors(mode)` returns the eight colours of a mode as hex strings:
+
+<Example name="chart-colours" />
+
+## Contrast helpers
+
+`contrastRatio(a, b)` gives the WCAG contrast ratio of two hex colours, and `luminance` / `parseHex` the steps
+underneath. The kit's own tests use them; they are exported for an app's tests too.
+
+```ts
+import { brandSemantic, contrastRatio } from '@wargasipil/san-ui-kit';
+
+contrastRatio('#ffffff', brandSemantic.solid[1]); // 4.77
+```

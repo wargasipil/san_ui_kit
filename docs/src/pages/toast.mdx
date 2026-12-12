@@ -1,0 +1,25 @@
+import { Example } from '../Example';
+
+# Toasts (notify)
+
+`notify(title, type?, description?, action?)` shows a short message in the bottom-right corner. It works from
+anywhere: event handlers, async code, even outside React, because `SanProvider` mounts the one toaster for the app.
+
+<Example name="toast-types" />
+
+| Type | Use | Stays |
+| --- | --- | --- |
+| `'success'` | Something finished. | 4 s |
+| `'error'` | Something failed; say why in the description. | 8 s |
+| `'warning'` | Worth a look, nothing broke. | 4 s |
+| `'info'` | Neutral news (the default). | 4 s |
+| `'loading'` | Work in progress; update it when done. | until updated |
+
+Toasts pause while the page is hidden, so none disappears unseen.
+
+## Promises and updates
+
+`toast` is Chakra's toaster itself, for the full API: `toast.promise`, `toast.update`, `toast.dismiss`. `notify`
+returns the toast's id.
+
+<Example name="toast-promise" />

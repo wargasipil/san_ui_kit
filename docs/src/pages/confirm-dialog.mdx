@@ -1,0 +1,36 @@
+import { Example } from '../Example';
+
+# ConfirmDialog and confirm()
+
+Asks before an action. Focus starts on **Cancel**, so pressing Enter right after the dialog opens never confirms by
+accident. With `destructive` the confirm button is red and says "Delete" unless you name it.
+
+## The component
+
+You own the open state:
+
+<Example name="confirm-dialog-basic" />
+
+## The promise: confirm()
+
+`await confirm(options)` resolves `true` when the user confirms and `false` on Cancel, Escape, the close button or a
+click outside. It needs `ConfirmHost` mounted once; `SanProvider` does that.
+
+<Example name="confirm-function" />
+
+## Async confirm
+
+`onConfirm` may return a promise. While it runs, the confirm button spins and the dialog cannot be closed. When it
+resolves the dialog closes; when it rejects, the dialog stays open and shows the error, so the user can try again
+or cancel.
+
+## Props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `open`, `onOpenChange` | `boolean`, `(open) => void` | Component only. |
+| `title` | `ReactNode` | Default "Are you sure?" (translated). |
+| `message` | `ReactNode` | |
+| `confirmLabel`, `cancelLabel` | `ReactNode` | Defaults: Confirm (Delete when destructive), Cancel. |
+| `destructive` | `boolean` | Red confirm button. |
+| `onConfirm` | `() => void \| Promise<void>` | Required for the component, optional for `confirm()`. |

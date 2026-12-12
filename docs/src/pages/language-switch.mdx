@@ -1,0 +1,21 @@
+import { Example } from '../Example';
+
+# LanguageSwitch
+
+A header menu that picks the language: English or Bahasa Indonesia. It shows the current language code, so users
+see the language at a glance. [AppShell](#/app-shell) shows it by default; hide it with
+`showLanguageSwitch={false}` in an app with one language.
+
+<Example name="language-switch-basic" />
+
+The kit's own texts (the status names above, dialog buttons, table labels) change with it. Your app's texts change
+too when they come from `useT` (see [i18n](#/i18n)).
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` |
+
+The language is stored in `localStorage` (key `san-ui-kit-lang`, exported as `LANG_KEY`) and set as the `lang`
+attribute of `<html>`, so screen readers pronounce the page right.

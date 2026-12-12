@@ -1,0 +1,59 @@
+name: Pages
+
+# Publishes the docs site and Storybook to GitHub Pages on every push to main:
+#   https://wargasipil.github.io/san_ui_kit/            the docs
+#   https://wargasipil.github.io/san_ui_kit/storybook/  Storybook
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the docs site
+        run: npm run docs:build
+        env:
+          # The docs header links to the Storybook published next to it.
+          VITE_STORYBOOK_URL: ./storybook/
+
+      - name: Build Storybook into the site
+        run: npx storybook build -o docs/dist/storybook
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

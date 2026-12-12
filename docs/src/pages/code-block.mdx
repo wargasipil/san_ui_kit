@@ -1,0 +1,29 @@
+import { Example } from '../Example';
+
+# CodeBlock
+
+Code or command output in the monospace font, with a copy button. The copy button tells screen readers when the
+text was copied.
+
+<Example name="code-block-basic" />
+
+## Long output and wrapping
+
+<Example name="code-block-options" />
+
+## Highlighting
+
+`CodeBlock` has no highlighter of its own, so it adds nothing to an app's bundle. To highlight, pass the coloured
+markup as `children`; the copy button still copies `code`. These docs do that with [Shiki](https://shiki.style): every
+source block on this site is a `CodeBlock` with Shiki's tokens inside (see `docs/src/Code.tsx` in the repository).
+
+## Props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `code` | `string` | The text shown and copied. |
+| `language` | `string` | A label in the top bar. |
+| `title` | `ReactNode` | A label in the top bar (a file name). |
+| `children` | `ReactNode` | Replaces the plain body (highlighted markup). |
+| `maxH` | `string` | Long code scrolls inside the block. |
+| `wrap` | `boolean` | Break long lines instead of scrolling sideways. |

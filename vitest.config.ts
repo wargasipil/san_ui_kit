@@ -1,0 +1,45 @@
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+// Three projects:
+//   unit            pure logic in Node (npm test)
+//   storybook-light every story as a browser test with its a11y check, light mode
+//   storybook-dark  the same in dark mode (npm run test:storybook runs both)
+// Run vitest from the package folder: configDir is relative to it.
+const configDir = '.storybook';
+
+// The storybook plugin names both projects "storybook", so the browser
+// instance carries the unique name used with --project.
+const browser = (name: string) => ({
+  enabled: true,
+  headless: true,
+  provider: playwright({}),
+  instances: [{ browser: 'chromium' as const, name }],
+});
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/*.test.ts', 'docs/src/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir })],
+        define: { __SB_THEME__: JSON.stringify('light') },
+        test: { name: 'storybook-light', browser: browser('storybook-light') },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir })],
+        define: { __SB_THEME__: JSON.stringify('dark') },
+        test: { name: 'storybook-dark', browser: browser('storybook-dark') },
+      },
+    ],
+  },
+});

@@ -1,0 +1,8 @@
+/* Shiki tokens carry the light colour in `color` and the dark one in
+   --shiki-dark; the kit puts the .dark class on <html> in dark mode.
+   Scoped to .tok so the variable never leaks into other elements. */
+html.dark .tok {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}

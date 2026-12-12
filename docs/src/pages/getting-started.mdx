@@ -1,0 +1,101 @@
+# Getting started
+
+## Install
+
+The kit is not on npm yet. Until it is, add it from its folder, next to its peer dependencies:
+
+```bash
+npm install ../path/to/san_ui_kit @chakra-ui/react @emotion/react react react-dom
+```
+
+npm links the folder, so build the kit once (`npm run build` inside it, which writes `dist/`) and again after you pull
+changes. After the first npm release this becomes:
+
+```bash
+npm install @wargasipil/san-ui-kit @chakra-ui/react @emotion/react
+```
+
+| Peer dependency | Version |
+| --- | --- |
+| `@chakra-ui/react` | ^3 |
+| `@emotion/react` | ^11 |
+| `react`, `react-dom` | ^19 |
+
+`lucide-react` (the icons inside the kit's components) comes along as a normal dependency.
+
+## Wrap the app in SanProvider
+
+`SanProvider` replaces Chakra's own provider. It brings the kit's system, the colour mode, the language, the toaster
+for `notify()` and the host for `confirm()`:
+
+```tsx
+import { AppShell, SanProvider } from '@wargasipil/san-ui-kit';
+import { createRoot } from 'react-dom/client';
+
+createRoot(document.getElementById('root')!).render(
+  <SanProvider>
+    <AppShell appName="My tool" icon={<img src="/icon.svg" alt="" />} nav={[{ id: 'home', label: 'Home' }]} activeId="home">
+      <p>Hello</p>
+    </AppShell>
+  </SanProvider>,
+);
+```
+
+The colour mode and the language are kept in `localStorage`. Both can also be controlled from props:
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `defaultColorMode` | `'system'` | First mode when nothing is stored: `'light'`, `'dark'` or `'system'`. |
+| `colorMode`, `onColorModeChange` | | Controlled colour mode (Storybook, tests, an app setting). |
+| `defaultLang` | `'en'` | First language when nothing is stored. |
+| `lang`, `onLangChange` | | Controlled language. |
+| `messages` | | The app's own texts, from `defineMessages` (see [i18n](#/i18n)). |
+| `system` | the kit's | Your own Chakra system, for an app that extends the kit's `config`. |
+| `toaster`, `confirmHost` | `true` | Turn off when the app mounts its own. |
+
+## No flash of the wrong colour mode
+
+The bundle loads after the first paint, so a dark page would flash white for a moment. `colorModeScript()` returns a
+tiny script that applies the stored mode first. Put it in the `<head>` of `index.html`:
+
+```html
+<script>
+  /* paste the output of colorModeScript() here, or inject it from your server */
+</script>
+```
+
+With Vite you can inject it at build time:
+
+```ts
+// vite.config.ts
+import { colorModeScript } from '@wargasipil/san-ui-kit';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    { name: 'color-mode', transformIndexHtml: () => [{ tag: 'script', children: colorModeScript(), injectTo: 'head-prepend' }] },
+  ],
+});
+```
+
+When you cannot touch the HTML (a browser extension popup, for example), call `initColorMode()` before the first
+render instead.
+
+## Extend the theme
+
+`config` is the kit's Chakra config. Merge your own on top and pass the new system to `SanProvider`:
+
+```tsx
+import { createSystem, defaultConfig, defineConfig, mergeConfigs } from '@chakra-ui/react';
+import { config, SanProvider } from '@wargasipil/san-ui-kit';
+
+const mine = defineConfig({ theme: { tokens: { radii: { l2: { value: '0.5rem' } } } } });
+const system = createSystem(defaultConfig, mergeConfigs(config, mine));
+
+<SanProvider system={system}>…</SanProvider>;
+```
+
+## Icons
+
+The kit does not ship app icons or logos: each app keeps its own and passes it to `AppShell` as `icon`. Inside the
+components the kit uses [lucide](https://lucide.dev) icons; apps are free to use any icon set.

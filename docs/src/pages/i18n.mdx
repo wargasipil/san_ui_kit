@@ -1,0 +1,47 @@
+import { Example } from '../Example';
+
+# Languages (i18n)
+
+The kit speaks English (`en`, the default) and Indonesian (`id`). Its components translate their own texts; your
+app adds its texts with `defineMessages` and reads them with `useT`. Switch the language in the header to see the
+example below change.
+
+<Example name="i18n-define-messages" />
+
+## defineMessages
+
+`defineMessages(en, id)` pairs the English and the Indonesian texts of your app. TypeScript fails the build when the
+Indonesian side misses a key of the English side, or has one too many, so a forgotten translation never ships.
+
+```ts
+export const messages = defineMessages(
+  { 'runs.title': 'Runs', 'runs.count': '{n} runs', 'runs.count_one': '1 run' },
+  { 'runs.title': 'Proses', 'runs.count': '{n} proses', 'runs.count_one': '1 proses' },
+);
+```
+
+Pass them to the provider once, at the root: `<SanProvider messages={messages}>`. A key that the kit also uses
+(for example `confirm.cancel`) rewords the kit's text in your app.
+
+## useT
+
+`useT<Key>()` gives the current language and three functions:
+
+| Name | What it does |
+| --- | --- |
+| `t(key, vars?)` | The text of `key`, with `{name}` placeholders filled from `vars`. |
+| `n(key, count, vars?)` | Like `t`, and picks `key_one` when the count is 1; fills `{n}`. |
+| `lang`, `setLang(lang)` | The current language and the setter ([LanguageSwitch](#/language-switch) uses them). |
+
+Pass your key type (`useT<keyof typeof messages.en>()`) and TypeScript checks every key you use, the kit's keys
+included. A missing text falls back to English, then to the key itself, so a gap is visible but never breaks the page.
+
+## Without React
+
+`translate(dicts, lang, key, vars)` and `mergeMessages(...)` work outside components (a worker, a server, a test).
+`kitMessages` holds the kit's own texts; `langs` lists the supported languages and `isLang(value)` checks one.
+
+## Adding a language
+
+The language list is part of the kit (`Lang = 'en' | 'id'`). A new language means a new dictionary in `src/i18n`
+with every kit key; the unit tests check that every dictionary has exactly the same keys.

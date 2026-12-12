@@ -1,0 +1,31 @@
+import { Example } from '../Example';
+
+# ThemeSwitch
+
+A small menu for the header that picks the colour mode: light, dark, or follow the system. [AppShell](#/app-shell)
+shows it by default. The choice is stored in `localStorage` by `SanProvider`.
+
+<Example name="theme-switch-basic" />
+
+## Hooks
+
+| Name | Returns |
+| --- | --- |
+| `useColorMode()` | `setting` (what was picked: `'light'`, `'dark'`, `'system'`), `mode` (what is shown: `'light'` or `'dark'`), `setColorMode(setting)`, `toggleColorMode()`. |
+| `useColorModeValue(light, dark)` | The value for the current mode. Prefer semantic tokens for colours; use this for anything else (an image, a chart theme). |
+
+Build your own control with the same hook:
+
+<Example name="theme-switch-custom" />
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'sm'` |
+
+## How the mode is applied
+
+The resolved mode is a `light` or `dark` class and `color-scheme` on `<html>`, which is what Chakra's `_dark`
+condition reads. `colorModeScript()` applies the stored mode before the first paint
+(see [Getting started](#/getting-started)).

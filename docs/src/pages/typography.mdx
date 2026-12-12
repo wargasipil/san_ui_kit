@@ -1,0 +1,28 @@
+import { Example } from '../Example';
+
+# Typography
+
+The kit uses the operating system's own fonts. There are no font files to download: text shows at once, works
+offline and inside browser extensions, and looks native on every platform.
+
+| Token | Stack |
+| --- | --- |
+| `body`, `heading` | `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` |
+| `mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` |
+
+Both are exported as `fonts.body` and `fonts.mono` for code outside Chakra (a canvas chart, a PDF export).
+
+<Example name="typography-scale" />
+
+## Numbers
+
+Columns of numbers should line up. The kit's `DataTable` and `Stat` turn on tabular figures
+(`font-variant-numeric: tabular-nums`); do the same in your own tables and counters:
+
+```tsx
+<Table.Root css={{ fontVariantNumeric: 'tabular-nums' }}>…</Table.Root>
+```
+
+## Sizes
+
+The type scale is Chakra's own (`xs` … `7xl` for text, `sm` … `7xl` for `Heading`). The kit does not change it.

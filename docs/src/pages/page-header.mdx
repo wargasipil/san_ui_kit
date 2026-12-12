@@ -1,0 +1,17 @@
+import { Example } from '../Example';
+
+# PageHeader
+
+The top of a page: an optional back link, the title, a short description and the page's actions on the right. On
+narrow screens the actions move under the title.
+
+<Example name="page-header-basic" />
+
+## Props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `title` | `ReactNode` | Rendered as the page's `h1`. |
+| `description` | `ReactNode` | Muted text under the title. |
+| `actions` | `ReactNode` | Buttons; they wrap when space runs out. |
+| `back` | `{ label?, href?, onClick? }` | A back link above the title; label defaults to "Back" (translated). |

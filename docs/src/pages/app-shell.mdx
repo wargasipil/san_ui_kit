@@ -1,0 +1,44 @@
+import { Example } from '../Example';
+
+# AppShell
+
+The frame of an app: a header with the app's icon and name, the language and theme switches on the right, a sidebar
+navigation that turns into a drawer on narrow screens, and the content area. The sidebar and header use `surface`,
+the content area `page`.
+
+<Example name="app-shell-basic" height="28rem" padded={false} />
+
+## Navigation
+
+`nav` is a list of `NavItem`s. An item with `href` renders as a link, one without as a button. `activeId` marks the
+current page (`aria-current="page"`). `onNavigate` is called on every click; call `event.preventDefault()` there to
+route on the client instead of following the link, as the example does. These docs use plain hash links
+(`href: '#/data-table'`) and no `onNavigate` at all.
+
+```tsx
+const nav: NavItem[] = [
+  { id: 'runs', label: 'Runs', icon: <ActivityIcon />, href: '/runs', badge: <Badge>95</Badge> },
+  { id: 'settings', label: 'Settings', icon: <SettingsIcon />, href: '/settings' },
+];
+```
+
+## Props
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `appName` | `ReactNode` | | Shown next to the icon. |
+| `icon` | `ReactNode` | | The app's own icon or logo (the kit ships none), shown in a 28 px box. |
+| `homeHref` | `string` | | Makes the icon and name a link. |
+| `nav` | `NavItem[]` | `[]` | No items: no sidebar and no menu button. |
+| `activeId` | `string` | | The `id` of the current item. |
+| `onNavigate` | `(item, event) => void` | | Called on every item click (also in the drawer, which then closes). |
+| `headerRight` | `ReactNode` | | Extra header content, left of the switches. |
+| `showThemeSwitch` | `boolean` | `true` | |
+| `showLanguageSwitch` | `boolean` | `true` | Turn off in an app with one language. |
+| `sidebarFooter` | `ReactNode` | | Pinned to the bottom of the sidebar (a version, a user menu). |
+| `sidebarWidth` | `string` | `'15rem'` | Any CSS length. |
+
+## Narrow screens
+
+Under Chakra's `md` breakpoint the sidebar hides and a menu button in the header opens the same list in a drawer.
+Make the window narrow to see it.

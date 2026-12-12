@@ -1,0 +1,24 @@
+import { Example } from '../Example';
+
+# Stat
+
+A number tile: a label, a big value in tabular digits, an optional unit, and a change against before with its
+trend.
+
+<Example name="stat-grid" />
+
+The change is green when it goes the good way and red when it goes the bad way. Most numbers are better when they go
+up; set `goodWhen="down"` for failures, costs or durations. A `flat` trend is gray. Screen readers hear the
+direction ("Up", "Down", "No change") before the change.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` | `ReactNode` | |
+| `value` | `ReactNode` | |
+| `unit` | `ReactNode` | |
+| `delta` | `ReactNode` | |
+| `trend` | `'up' \| 'down' \| 'flat'` | `'flat'` |
+| `goodWhen` | `'up' \| 'down'` | `'up'` |
+| `help` | `ReactNode` | |
