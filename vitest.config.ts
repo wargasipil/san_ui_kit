@@ -1,5 +1,6 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Three projects:
@@ -22,6 +23,9 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // The docs' tests import the kit by its package name: point it at the
+        // source, so they run without a library build first (as in CI).
+        resolve: { alias: { '@wargasipil/san-ui-kit': fileURLToPath(new URL('./src/index.ts', import.meta.url)) } },
         test: {
           name: 'unit',
           environment: 'node',
