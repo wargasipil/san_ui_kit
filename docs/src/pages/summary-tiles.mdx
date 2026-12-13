@@ -1,0 +1,30 @@
+import { Example } from '../Example';
+
+# SummaryTiles
+
+The 2 to 4 tiles at the top of a detail page's summary tab. Each answers one question people open the page for: a big
+number and one line of context ([Guidelines, section 5](#/guidelines), "Detail pages", rule 5).
+
+<Example name="summary-tiles-basic" />
+
+- Two tiles a row on phones; from `md` on the tiles share one row.
+- `tone` colours a tile that needs attention: `warning` (amber) or `danger` (red); `good` (green) when it reads well.
+- `chart` takes a small chart at the bottom of the tile: `SummaryTiles.Sparkline` draws a series as a line in the
+  brand colour; give it a `label` for screen readers.
+- `loading` shows skeleton shapes in place of the value and its context (after 300 ms, see [Loading](#/loading)).
+
+For a grid of plain numbers with a trend (dashboards), use [Stat](#/stat).
+
+## Parts
+
+| Part | Props |
+| --- | --- |
+| `SummaryTiles.Root` | The grid; Chakra style props. |
+| `SummaryTiles.Tile` | `label`, `value`, `unit`, `context`, `tone` (`'neutral' \| 'good' \| 'warning' \| 'danger'`), `chart`, `loading`. |
+| `SummaryTiles.Sparkline` | `values` (oldest first), `label`. |
+
+`sparklinePoints(values, width, height, pad)` gives the line's points for your own tests or charts.
+
+## Styling
+
+The looks are the `sanSummaryTiles` slot recipe. See [Theming](#/theming).

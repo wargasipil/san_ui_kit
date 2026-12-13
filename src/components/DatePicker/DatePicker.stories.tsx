@@ -157,7 +157,8 @@ export const Phone: Story = {
     const sheet = await screen.findByTestId('date-picker-sheet');
     await waitFor(() => expect(within(sheet).getByRole('heading', { name: 'Post date' })).toBeVisible());
     const dec21 = day(sheet, '2026-12-21');
-    await expect(dec21.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // The sheet may still be sliding in (a scale a hair under 1): wait for its full size.
+    await waitFor(() => expect(dec21.getBoundingClientRect().height).toBeGreaterThanOrEqual(43.9));
     await userEvent.click(dec21);
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await userEvent.click(within(sheet).getByRole('button', { name: 'Choose' }));

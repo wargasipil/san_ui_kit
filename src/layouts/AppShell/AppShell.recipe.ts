@@ -14,7 +14,8 @@ import { topBarStyles } from './styles/topBar';
 // and the menu opens in a bottom drawer.
 //
 // CSS variables: --san-sidebar-width (AppShell.Root's sidebarWidth),
-// --san-sidebar-collapsed-width, and --san-bottom-bar-height, which is 0px
+// --san-sidebar-collapsed-width, --san-top-bar-height (3.5rem, for parts
+// that stick under the top bar) and --san-bottom-bar-height, which is 0px
 // from `md` on and while the bottom bar is hidden (other parts, such as
 // DataTable's bulk bar, keep clear of the bar with it).
 
@@ -24,6 +25,8 @@ const slots = {
     '--san-sidebar-collapsed-width': '4rem',
     '--san-bottom-bar-height': { base: 'calc(4rem + env(safe-area-inset-bottom, 0px))', md: '0px' },
     '&[data-bottom-bar=hidden]': { '--san-bottom-bar-height': '0px' },
+    // The top bar's height: parts that stick under it (DetailPage) read it.
+    '--san-top-bar-height': '3.5rem',
     display: 'grid',
     gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
     gridTemplateRows: 'auto 1fr',

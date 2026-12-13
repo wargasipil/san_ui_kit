@@ -20,6 +20,10 @@ export interface AppShellAction {
   // destructive shows the action in red.
   destructive?: boolean;
   disabled?: boolean;
+  // quiet shows a main action that is not the screen's solid button (a
+  // statement's Download PDF): an outline button from md on, a plain brand
+  // icon in the phone's top bar.
+  quiet?: boolean;
 }
 
 export interface AppShellNavigateDetails {

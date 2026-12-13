@@ -1,0 +1,192 @@
+import { Example } from '../Example';
+
+# Financial statements
+
+The balance sheet, the profit and loss, the cash flow and the changes in equity are official reports a business keeps
+and submits. They are built with `Statement` (the statement), `StatementHeader` (the top of its page) and
+`Statement.Print` (the paper copy), and live under their own **Reports** parent in the app's sidebar, one page each
+(see the [Financial statements example](#/example-financial-statements)).
+
+## The statement
+
+<Example name="statement-basic" />
+
+1. **Format**: the company, the statement's title and the period are centred on top with "in Rupiah"; accounts are
+   indented under their group; a **subtotal** has a line above it; the final **total** has a double underline;
+   negative amounts are in **brackets**; figures are tabular and right aligned, grouped the language's way
+   (`1.032.400.000` in Indonesian, `1,032,400,000` in English).
+2. **Compare**: the previous period sits in the next column, and on the profit and loss a **change** column (green
+   up, red down; a cost that grows goes down). **Groups fold** open and closed (folded, the heading shows their sum).
+   An amount with `onOpen` is a button that opens the transactions behind it.
+3. On phones the statement is one column with no sideways scroll (see **Phones** below).
+
+```tsx
+<Statement.Root columns={[{ id: '2026', label: '2026' }, { id: '2025', label: '2025' }]} change>
+  <Statement.Heading company="Apotek Sehat" title="Laporan Laba Rugi" period={periodLine(period, texts)} />
+  <Statement.Columns>
+    <Statement.Group id="revenue" label="Pendapatan" values={[1020100000, 911700000]}>
+      <Statement.Line label="Penjualan" values={[1032400000, 921800000]} onOpen={openJournal} />
+    </Statement.Group>
+    <Statement.Subtotal label="Pendapatan bersih" values={[1020100000, 911700000]} />
+    <Statement.Total label="Laba bersih" values={[92383000, 73911000]} />
+  </Statement.Columns>
+</Statement.Root>
+```
+
+## Balance sheet and the balance check
+
+<Example name="statement-balance" />
+
+The balance sheet is **stacked**: assets first, then liabilities and equity, each with its total (`Statement.Section`
+for the two uppercase halves). `Statement.CheckLine` under it confirms that assets equal liabilities plus equity: green
+with a tick, or **red** with the difference and its column. Amounts within half a unit count as equal.
+
+From data, `Statement.Model` draws a `StatementModel`: it works out every subtotal and total from the `sum` ids
+(lines, groups, sections or other subtotals) and adds the check when the model names two rows in `check`.
+
+```ts
+const model: StatementModel = {
+  columns: [{ id: 'now', label: '31 Des 2026' }, { id: 'before', label: '31 Des 2025' }],
+  check: { a: 'totalAssets', b: 'totalLe' },
+  rows: [
+    { kind: 'section', id: 'assets', label: 'Aset', rows: [
+      { kind: 'group', id: 'current', label: 'Aset lancar', rows: [
+        { kind: 'line', id: 'cash', label: 'Kas dan bank', values: [184500000, 151200000] },
+        { kind: 'subtotal', id: 'totalCurrent', label: 'Jumlah aset lancar', sum: ['current'] },
+      ] },
+      { kind: 'total', id: 'totalAssets', label: 'JUMLAH ASET', sum: ['totalCurrent'] },
+    ] },
+    // … liabilities and equity, ending with { kind: 'total', id: 'totalLe', … }
+  ],
+};
+```
+
+`statementValues(model)` gives every row's amounts by id, for your own checks and tests.
+
+## The page header and the period
+
+<Example name="statement-header" />
+
+4. **Header**: the page title, the period, the compare switch, **Download PDF** (outline) and "..." with
+   **Download Excel**. The period can be a **day, week, month or year** (Harian / Mingguan / Bulanan / Tahunan): the
+   switch offers the four, a picker chooses a day inside the period, and:
+   - the period line follows the kind: `periodLine(period, texts)` gives "Untuk hari 13 Desember 2026", "Untuk
+     minggu 7 – 13 Desember 2026", "Untuk bulan Desember 2026", "Untuk tahun yang berakhir 31 Desember 2026";
+   - the compare column is the previous period of the same kind: `previousPeriod(period)`;
+   - the balance sheet is **as of** the period's last day: `periodLine(period, texts, true)` gives "Per 31 Desember
+     2026", and `periodLabel(period, lang, true)` its column label.
+   Weeks run Monday to Sunday. `periodOf(kind, day)` gives the period of a kind that holds a day.
+5. **Closing a period** locks it: pass `final` and the header shows the **Final** badge with a lock; the app refuses
+   edits of its transactions. "..." offers **Close period** while it is open (`onClosePeriod`) and **Reopen period**
+   once it is closed (`onReopen`), which asks first. Reopening is for the owner only: pass `onReopen` only to the
+   owner, and the entry is not there for anyone else (hidden, not disabled).
+
+| Prop | Type |
+| --- | --- |
+| `title`, `description` | `ReactNode` |
+| `kind`, `onKindChange`, `kinds` | `PeriodKind` (`'day' \| 'week' \| 'month' \| 'year'`), `({ kind }) => void`, the kinds offered |
+| `period` | the picker (`DatePicker`, any kit picker) |
+| `compare`, `onCompareChange`, `compareLabel` | `boolean`, `({ compare }) => void`, "vs 2025" |
+| `final` | `boolean`: the Final badge |
+| `onDownloadPdf`, `onDownloadExcel`, `onClosePeriod`, `onReopen` | each action shows only when given |
+| `periodText` | the period in short (`periodLabel(period, lang)`): the phone's period button, "Tahunan · 2026" |
+| `topBarActions` | `boolean`: on phones the app shows Download PDF and "..." in its top bar (see below) |
+| `translations` | the kit's texts (`statementTexts`) |
+
+## Phones
+
+7. **On phones** (below the `md` breakpoint) the statement is **one column with no sideways scroll** and no fixed
+   label column: the account on the left (it wraps when long), the current amount on the right. With compare on, a
+   small muted line under the amount names the previous period, `2025: 921.800.000` (the name follows the period
+   kind: `Nov 2026`, `30 Nov–6 Des 2026`, `31 Des 2025` on the balance sheet; `compareLine(column, amount, lang)`
+   gives the text), then the change (green up, red down). Groups, the subtotal line, the double-underlined total,
+   brackets and the balance check stay. The heading shrinks to the company and the period line.
+
+   The header is the title with the **Final** badge, then one row: **one period button** ("Tahunan · 2026",
+   "Bulanan · Des 2026") that opens a bottom sheet with the period kind and the picker, and the compare switch.
+   **Download PDF** and "..." go to the app's top bar: inside `AppShell`, take the actions from
+   `useStatementActions` and give them to `AppShell.PageActions phoneOnly` (Download PDF is a quiet action: a plain
+   brand icon there, not the solid button), and pass `topBarActions` so the header leaves them out on phones.
+   Desktop is unchanged.
+
+```tsx
+const actions = useStatementActions({ final, onDownloadPdf, onDownloadExcel, onClosePeriod, onReopen });
+
+<AppShell.Page>
+  <AppShell.PageActions phoneOnly main={actions.pdf} more={actions.more} />
+  <StatementHeader
+    title="Laba rugi"
+    kind={kind}
+    onKindChange={(d) => setKind(d.kind)}
+    period={<DatePicker value={day} onValueChange={(d) => d.value && setDay(d.value)} />}
+    periodText={periodLabel(period, lang)}
+    compare={compare}
+    onCompareChange={(d) => setCompare(d.compare)}
+    final={final}
+    onDownloadPdf={onDownloadPdf}
+    onDownloadExcel={onDownloadExcel}
+    onClosePeriod={onClosePeriod}
+    onReopen={isOwner ? onReopen : undefined}
+    topBarActions
+  />
+  …
+</AppShell.Page>
+```
+
+Printing never uses the phone layout: it is for screens only, and `Statement.Print` always shows the table.
+
+## PDF: the paper copy
+
+<Example name="statement-print" />
+
+6. **Export**: `Statement.Print` is a PDF ready to sign and submit: the letterhead (company name, address, tax
+   number), the statement as on screen, a signature block (prepared by / approved by), and the footer with **Draft**
+   or **Final**. Its `handle.print()` (or `printStatement(element, { status, pageOf })`) prints the paper alone, in
+   black on white, on A4 pages with "Page 1 of 2" and the Draft / Final mark in the page margin; the browser's **Save
+   as PDF** makes the file. No PDF library is needed.
+
+The statement inside `Statement.Print` is a **still copy**, on screen too: no fold chevrons, no dotted amount links,
+no buttons, every group open. The print style sheet (`printCss`) and the statement's own print styles hide the
+chevrons and the links as well when a page is printed another way.
+
+## Excel
+
+`statementSheet(model, { company, title, period, changeHeading, checkLabel })` turns the same model into
+spreadsheet rows for the app's own Excel writer: labels in column A, one column per period, then the change. Every
+cell carries its value; subtotals, totals, the change and the balance check also carry an A1 **formula**, so the file
+recalculates when a number is corrected. Amount cells say `format: 'amount'` (`sheet.amountFormat` is
+`#,##0;(#,##0);0`, brackets for negatives), the change `format: 'percent'`. The kit writes no file itself:
+
+```ts
+const sheet = statementSheet(model, { company: 'Apotek Sehat', title: 'Laporan Laba Rugi', period: line });
+sheet.rows.forEach((row, r) =>
+  row.cells.forEach((cell, c) => {
+    // SheetJS:  ws[columnName(c) + (r + 1)] = cell.formula ? { f: cell.formula, v: cell.value } : { v: cell.value }
+    // ExcelJS:  ws.getCell(r + 1, c + 1).value = cell.formula ? { formula: cell.formula, result: cell.value } : cell.value
+  }),
+);
+```
+
+## Parts and helpers
+
+| Part | What it is |
+| --- | --- |
+| `Statement.Root` | the card; `columns`, `change`, `folded` / `defaultFolded` / `onFoldedChange`, `translations` |
+| `Statement.Heading` | `company`, `title`, `period`, `unit` (default "in Rupiah", `null` for none) |
+| `Statement.Columns` | the table: the column headings, then the rows as children |
+| `Statement.Section` | an uppercase heading that does not fold (ASSETS) |
+| `Statement.Group` | `id`, `label`, `values` (the sum shown while folded) |
+| `Statement.Line` | `label`, `values`, `indent`, `onOpen({ label, column, index })` |
+| `Statement.Subtotal`, `Statement.Total` | `label`, `values`: a line above; the total a double underline |
+| `Statement.CheckLine` | `a`, `b`: the two totals that must be equal |
+| `Statement.Model` | draws a `StatementModel`, `onOpen({ id, … })` |
+| `Statement.Print` | the paper copy: `company`, `final`, `signers`, `printedAt`, `handle` |
+
+Helpers: `formatAmount`, `compareLine`, `changeOf`, `formatChange`, `checkBalance`, `statementValues`, `flattenRows`,
+`toggleFold`, `groupIds`, `periodOf`, `previousPeriod`, `periodLine`, `periodLabel`, `statementSheet`, `printCss`,
+`printStatement`, `headerMenuEntries`, `periodButtonText`, `useStatementActions` (the page's actions: `pdf` and
+`more`, in the shape `AppShell.PageActions` takes).
+
+## Styling
+
+The looks are the `sanStatement`, `sanStatementPrint` and `sanStatementHeader` recipes. See [Theming](#/theming).

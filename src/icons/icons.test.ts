@@ -90,10 +90,12 @@ describe('no other icon set', () => {
   });
 
   it('no icon in src/ changes the stroke width', () => {
+    // Charts are not icons: the sparkline's line sets its own width.
+    const charts = new Set(['components/SummaryTiles/parts/Sparkline.tsx']);
     const problems: string[] = [];
     for (const file of files(srcDir)) {
       const rel = relative(srcDir, file).replace(/\\/g, '/');
-      if (rel === 'icons/icons.test.ts') continue;
+      if (rel === 'icons/icons.test.ts' || charts.has(rel)) continue;
       const text = readFileSync(file, 'utf8');
       if (/\b(strokeWidth|absoluteStrokeWidth)\b/.test(text)) problems.push(`${rel}: sets a stroke width`);
     }

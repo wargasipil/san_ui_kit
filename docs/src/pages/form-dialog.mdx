@@ -1,0 +1,94 @@
+import { Example } from '../Example';
+
+# FormDialog
+
+A small form (about eight fields or fewer, one column) in a dialog in the middle of the page, over the list it came
+from (see the guidelines, "Creating things"). The title says what is made; required fields are marked, optional ones
+say so, and a code left empty is made by the app. The dialog ends with **Cancel** (quiet) and **Save** (solid). After
+saving, the app opens the new thing's page.
+
+<Example name="form-dialog-basic" />
+
+## Phones
+
+Below `md` the same form is **full screen**, with Cancel on the left, the title in the middle and Save on the right of
+its top bar. Nothing changes in your code: the fields are the same children. Use `SimpleGrid columns={{ base: 1, md: 2 }}`
+for fields that share a row on desktop, so they stack on phones. `fullScreen` forces one layout (`true` or `false`);
+the default `'auto'` follows the screen.
+
+## Saving
+
+`onSubmit` gets the form's fields (`data`, a `FormData`) and may return a promise:
+
+- While it runs, Save is disabled and, after 0.3 s, shows only a spinner, keeping its width; the fields, Cancel, the
+  close button and Escape are locked, and a second click saves once (see [Loading](#/loading)).
+- **Return `false`** (or resolve to it) when a field needs an answer, such as a required field left empty: show the
+  answer next to the field (`Field.Root invalid` + `Field.ErrorText`) and the dialog stays open. The form has
+  `noValidate`, so the browser shows no bubbles of its own and every answer is in the app's language.
+- When it resolves (to anything but `false`) the dialog closes. Open the new thing's page then.
+- When it rejects, the form unlocks, the dialog stays open, and an error toast says what failed, with "Try again"
+  (`onError` replaces the toast).
+
+Focus starts on the first field (`initialFocusEl` picks another one).
+
+```tsx
+<FormDialog
+  open={open}
+  onOpenChange={({ open }) => setOpen(open)}
+  title={t('mf.add.title')}
+  description={t('mf.add.description')}
+  onSubmit={async ({ data }) => {
+    const errors = check(data);
+    setErrors(errors);
+    if (Object.keys(errors).length > 0) return false;
+    const saved = await api.createManufacturer(data);
+    openDetail(saved.id);
+  }}
+>
+  <Field.Root required invalid={!!errors.name}>
+    <Field.Label>
+      {t('mf.field.name')} <Field.RequiredIndicator />
+    </Field.Label>
+    <Input name="name" />
+    <Field.ErrorText>{errors.name}</Field.ErrorText>
+  </Field.Root>
+</FormDialog>
+```
+
+The same dialog edits a thing: pass the current values as the fields' `defaultValue` and an "Edit ..." title. A big
+form (many fields or sections) gets its own page with a back link instead. The
+[Manufacturers example](#/example-manufacturers) uses FormDialog for both adding and editing.
+
+## Props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `open`, `defaultOpen`, `onOpenChange` | `boolean`, `boolean`, `({ open }) => void` | As Chakra's Dialog. |
+| `title` | `ReactNode` | Required. What is made or changed. |
+| `description` | `ReactNode` | One muted line under the title. |
+| `onSubmit` | `({ data, form }) => unknown` | Return `false` to stay open. |
+| `onError` | `(error) => void` | Replaces the error toast. |
+| `failedTitle` | `string` | The error toast's title. Default "Could not save". |
+| `saveLabel`, `cancelLabel` | `string` | Defaults: Save, Cancel. |
+| `size` | `'sm' \| 'md' \| 'lg'` | From `md` on. Default `'md'`. |
+| `fullScreen` | `'auto' \| boolean` | Default `'auto'`: full screen below `md`. |
+| `initialFocusEl` | `() => HTMLElement \| null` | Default the first field. |
+| `translations` | | Replaces the kit's texts below. |
+
+Other props (`id`, `name`, `data-*`) go to the `<form>`.
+
+## Texts
+
+| Name | Kit key |
+| --- | --- |
+| `save` | `formDialog.save` |
+| `cancel` | `formDialog.cancel` |
+| `saving` | `formDialog.saving` (spoken while Save shows the spinner) |
+| `close` | `formDialog.close` |
+| `failed` | `formDialog.failed` (the error toast's title) |
+
+## Styling
+
+The window is Chakra's `Dialog`; the `sanFormDialog` slot recipe lays out the form inside it: `form`, `header`,
+`description`, `body`, `fields`, `footer`, and on phones `bar`, `barTitle` and `barButton` (variant `layout`:
+`dialog` or `sheet`). See [Theming](#/theming).

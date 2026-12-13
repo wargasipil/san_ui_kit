@@ -33,10 +33,13 @@ const mdxOf = (slug: string) => readFileSync(dir(`./pages/${slug}.mdx`), 'utf8')
 const shown = examplePages.map((p) => /<AppExample name="([\w-]+)"/.exec(mdxOf(p.slug))?.[1]);
 
 describe('app page examples', () => {
-  it('there are the six pages of the Examples menu', () => {
+  it('there are the nine pages of the Examples menu', () => {
     expect(examplePages.map((p) => p.slug)).toEqual([
       'example-list',
       'example-detail',
+      'example-product-detail',
+      'example-manufacturers',
+      'example-financial-statements',
       'example-settings',
       'example-dashboard',
       'example-first-run',
@@ -97,7 +100,7 @@ describe('app page examples', () => {
       );
       expect(html.length).toBeGreaterThan(500);
       // no message key is left untranslated on the page
-      expect(html).not.toMatch(/>\s*(app|runs|run|settings|dash|first|signin)\.[\w.]+\s*</);
+      expect(html).not.toMatch(/>\s*(app|shop|runs|run|settings|dash|first|signin|product|fin|mf)\.[\w.]+\s*</);
     });
   });
 

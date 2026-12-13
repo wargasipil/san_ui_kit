@@ -1,0 +1,33 @@
+import { Example } from '../Example';
+
+# WarningBar
+
+What needs action on one thing (an expiring batch, an overdue invoice, a failed backup), as one bar. On a detail page
+it sits under the header on every tab ([DetailPage](#/detail-page) uses it as `DetailPage.Warnings`).
+
+<Example name="warning-bar-basic" />
+
+- **Red** when any warning is urgent (expired, overdue, failed, under a month left), **amber** when all are soon.
+  Each line's icon takes its own warning's colour, and a screen reader hears "Urgent:" or "Soon:" first.
+- Several warnings share **one bar**, the most urgent first. Folded, it shows the first one and **"+N more"**, which
+  opens the rest ("Show less" folds them again).
+- Each warning **links** to where it is dealt with: `href`, or the bar's `onOpen(item)` (DetailPage opens the
+  warning's `tab`). Without `linkLabel` a warning has no link.
+- Without warnings nothing renders.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `WarningItem[]`: `{ id, severity: 'urgent' \| 'soon', text, linkLabel?, href?, tab? }` | |
+| `onOpen` | `(item) => void` | |
+| `defaultOpen` | `boolean` (every warning shown) | `false` |
+| `folded` | `number` of warnings shown while folded | `1` |
+| `translations` | `{ label?, urgent?, soon?, more?, less? }` | the kit's texts |
+
+`sortWarnings(items)`, `splitWarnings(items, open, folded)` and `topSeverity(items)` give the order and the folded
+view for your own tests.
+
+## Styling
+
+The looks are the `sanWarningBar` recipe (variant `severity`). See [Theming](#/theming).

@@ -53,7 +53,7 @@ run the same file at 1280 px and at 390 px.
 | `AppShell.Sidebar` | The desktop menu (from `md`). Its children sit at its foot (a version, links); a button collapses it to icons. |
 | `AppShell.Main` | The content area (`<main>`); a bit tighter spacing on phones. |
 | `AppShell.Page` | One page: `width`, `back` (a child page), `bottomBar`, `account` (the Account page). |
-| `AppShell.PageActions` | The page's `main` action and its `more` actions ("..." menu): in place from `md`, in the top bar on phones. |
+| `AppShell.PageActions` | The page's `main` action and its `more` actions ("..." menu): in place from `md`, in the top bar on phones. `phoneOnly` shows them only in the phone's top bar (the page's own header has them from `md`); an action with `quiet` is an outline button and a plain brand icon in the top bar instead of the solid button. |
 | `AppShell.BottomBar` | The phone's bottom bar with its menu drawer (below `md`). |
 
 Each part is its own file under `src/layouts/AppShell/parts/`; the state lives in `useShellState.ts` and the menu

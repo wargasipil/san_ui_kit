@@ -1,0 +1,143 @@
+import { Example } from '../Example';
+
+# DetailPage
+
+The page of one thing: a product, an order, a supplier, a run. It follows the rules of
+[Guidelines, section 5, "Detail pages"](#/guidelines):
+
+1. **Header across the top**: back link to the list, a picture or icon, the name with its status badge, one
+   identifying line, and the actions on the right: one solid main action, others outline, the rest (archive, delete)
+   in a "..." menu.
+2. **Grouped vertical tabs** to the left of the content hold everything about the thing, on every detail page, even
+   with only a few tabs. The first tab is the summary.
+3. The tabs use the **rail** style: a thin line down the list; the selected tab lights its piece of the line in brand
+   and its label turns brand and bold, with no fill. Each tab has a flat Lucide icon; groups have small uppercase
+   headings; a count sits on the right and turns amber when something inside needs action.
+4. **When scrolling**, the header shrinks to one line that stays at the top (picture, name, status, actions), and
+   the tab column stays in place.
+5. **The summary tab** shows 2 to 4 tiles ([SummaryTiles](#/summary-tiles)), then a short list of plain facts
+   ([FactList](#/fact-list)).
+6. **Warnings** show in a bar under the header on every tab ([WarningBar](#/warning-bar)): red when urgent, amber
+   when soon, the most urgent first, "+N more" for the rest; each links to the tab that holds it. The bar is not part
+   of the one-line header.
+7. **Related lists** are tabs of their own and use [DataTable](#/data-table).
+8. **Roles**: what the role cannot use is hidden, not disabled. Leave the tab out of `tabs` and the action out of
+   `actions`: they do not render.
+9. **On phones** the tabs become one row of scrolling chips under the name, in the desktop order without the group
+   headings; the selected chip has the brand's soft fill and scrolls into view; counts stay, amber when needed; the
+   row sticks under the top bar. Inside [AppShell](#/app-shell) the main action and the "..." menu move into the top
+   bar.
+
+A supplier with four tabs, at desktop and at phone width (scroll the desktop frame to see the one-line header; press
+"See invoices" in the warning bar):
+
+<Example name="detail-page-basic" frame="desktop" frameHeight={640} />
+
+<Example name="detail-page-basic" frame="phone" frameHeight={700} />
+
+A whole product page inside the app shell, with a role switch: [Product detail](#/example-product-detail).
+
+## Parts
+
+```tsx
+<AppShell.Page width="detail" back="/products">
+  <DetailPage.Root tabs={tabs} value={tab} onValueChange={({ value }) => setTab(value)}>
+    <DetailPage.Header
+      back={{ label: 'All products', href: '/products' }}
+      media={<PillIcon />}
+      title="Paracetamol 500 mg"
+      status={<StatusBadge status="passed" label="Active" />}
+      subtitle="PCT-500 · Tablet · PT Farma Nusantara"
+      actions={{ main: edit, others: [printBarcode], more: [archive] }}
+    />
+    <DetailPage.Warnings items={warnings} />
+    <DetailPage.Tabs>
+      <DetailPage.Panel value="summary">…tiles and facts…</DetailPage.Panel>
+      <DetailPage.Panel value="batches" actions={<Button>Add batch</Button>}>
+        <DataTable.Root … />
+      </DetailPage.Panel>
+    </DetailPage.Tabs>
+  </DetailPage.Root>
+</AppShell.Page>
+```
+
+| Part | What it is |
+| --- | --- |
+| `DetailPage.Root` | Holds the `tabs` (the tree below) and the tab on show: `value` / `defaultValue` / `onValueChange({ value })`. `translations` replaces its texts. |
+| `DetailPage.Header` | `title` (the page's h1), `back` (`{ label, href, onClick }`), `media` (an `<img>` or a Lucide icon), `status` (a [StatusBadge](#/status-badge)), `subtitle` (one identifying line) and `actions`. Draws the one-line header too. |
+| `DetailPage.Warnings` | A [WarningBar](#/warning-bar) whose links open the warning's `tab`. A warning whose tab the role cannot open keeps its text and loses its link. |
+| `DetailPage.Tabs` | The rail (from `md`) or the chips (phones) next to its children, the panels. |
+| `DetailPage.Panel` | One tab's content: `value`, `title` (the tab's label by default, `null` for none) and `actions` on the right of the title. Only the selected panel renders. |
+
+### Tabs
+
+```ts
+const tabs: DetailTabTree = [
+  { value: 'summary', label: 'Summary', icon: <LayoutGridIcon /> },
+  {
+    label: 'Stock',
+    tabs: [
+      { value: 'batches', label: 'Batches', icon: <BoxesIcon />, count: 4, needsAction: true },
+      { value: 'movements', label: 'Movements', icon: <ArrowLeftRightIcon /> },
+    ],
+  },
+  { label: 'Other', tabs: role === 'cashier' ? [labelTab] : [makersTab, labelTab] },
+];
+```
+
+A tab is `{ value, label, icon?, count?, needsAction? }`; a group is `{ label, tabs }`. The rail and the chips show
+the same list in the same order. A group left without tabs disappears with its heading. A `value` the list does not
+hold (a tab the role cannot open, an old link) shows the first tab.
+
+### Actions
+
+`actions` takes `main` (the one solid button), `others` (outline buttons; icon buttons in the one-line header) and
+`more` (the "..." menu; `destructive: true` shows an entry in red). Each is `{ value, label, icon?, href?, onSelect?,
+destructive? }`, the same shape as [AppShell](#/app-shell)'s page actions. Inside AppShell on phones the main action
+becomes the top bar's icon button and `others` join the "..." menu there; do not add `AppShell.PageActions` as well.
+Outside AppShell the actions stay under the name on phones.
+
+## The tab in the URL
+
+Control `value` and keep it in the address, so a link or a reload opens the same tab. With a router:
+
+```tsx
+const [params, setParams] = useSearchParams();
+
+<DetailPage.Root
+  tabs={tabs}
+  value={params.get('tab') ?? 'summary'}
+  onValueChange={({ value }) => setParams({ tab: value }, { replace: true })}
+>
+```
+
+Use `replace` so the browser's Back button leaves the page instead of walking through its tabs.
+
+<Example name="detail-page-url" />
+
+## Scrolling and sticky parts
+
+- The one-line header sticks under AppShell's top bar (`--san-top-bar-height`, 3.5rem; 0 outside AppShell). It shows
+  once the full header's bottom edge passes that line, and it is inert while hidden.
+- The rail sticks under the one-line header (`--san-detail-compact-height`, 3.5rem) and scrolls on its own when it is
+  taller than the window.
+- On phones the chip row sticks under the top bar; the selected chip scrolls into view, also when a warning's link
+  opens its tab.
+
+## Accessibility
+
+- The rail and the chips are a navigation of the page's sections (`<nav aria-label="Sections">` with buttons and
+  `aria-current`), since group headings are not allowed inside an ARIA tablist. Each group's list is named by its
+  heading.
+- A count that needs action reads "4, needs action". The panel is a `<section>` named by its title (an h2).
+- Chips are 44 px high on phones.
+
+## Logic for your own tests
+
+`tabSections(tree)`, `flatTabs(tree)`, `resolveTab(tabs, value)`, `countTone(tab)`, `warningsForTabs(items, tabs)`,
+`compactShown(headerBottom, stickyTop)` and `chipScrollLeft(row, chip)` are exported.
+
+## Styling
+
+The looks are the `sanDetailPage` slot recipe (its styles live in `styles/header.ts`, `styles/tabs.ts` and
+`styles/body.ts`). See [Theming](#/theming).

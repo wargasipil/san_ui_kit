@@ -1,8 +1,9 @@
 import { defineMessages } from '@wargasipil/san-ui-kit';
 
-// The texts of the app frame every example page sits in: the menu, the
-// notifications and the account. An app keeps such texts in its own
-// dictionary and passes it to the SanProvider at its root.
+// The texts of the app frames the example pages sit in: the menu, the
+// notifications and the account of the automation tool (app.*) and of the
+// pharmacy shop (shop.*). An app keeps such texts in its own dictionary and
+// passes it to the SanProvider at its root.
 export const messages = defineMessages(
   {
     'app.home': 'Home',
@@ -24,6 +25,29 @@ export const messages = defineMessages(
     'app.note.runFailedDetail': 'Timeout after 60 s',
     'app.note.remoteLost': 'Browser “Base” disconnected',
     'app.note.posted': 'Post to Threads finished',
+
+    'shop.menu.home': 'Dashboard',
+    'shop.menu.sales': 'Sales',
+    'shop.menu.inventory': 'Inventory',
+    'shop.menu.products': 'Products',
+    'shop.menu.stock': 'Stock',
+    'shop.menu.batches': 'Batches',
+    'shop.menu.manufacturers': 'Manufacturers',
+    'shop.menu.suppliers': 'Suppliers',
+    'shop.menu.analytics': 'Analytics',
+    'shop.menu.reports': 'Reports',
+    'shop.menu.balance': 'Balance sheet',
+    'shop.menu.profit': 'Profit and loss',
+    'shop.menu.cash': 'Cash flow',
+    'shop.menu.equity': 'Changes in equity',
+    'shop.menu.settings': 'Settings',
+    'shop.notBuilt': 'This example builds only one page',
+    'shop.notBuiltHint': 'In an app, the menu opens “{page}”.',
+    'shop.signedOut': 'Signed out',
+    'shop.min': '{n} min',
+    'shop.note.expiring': 'Batch B2512-11 of Paracetamol 500 mg expires in under a month',
+    'shop.note.lowStock': 'Amoxicillin 500 mg is low: 12 strips left',
+    'shop.note.closed': 'The books of November 2026 are closed',
   },
   {
     'app.home': 'Beranda',
@@ -45,6 +69,29 @@ export const messages = defineMessages(
     'app.note.runFailedDetail': 'Waktu habis setelah 60 dtk',
     'app.note.remoteLost': 'Browser “Base” terputus',
     'app.note.posted': 'Posting ke Threads selesai',
+
+    'shop.menu.home': 'Dasbor',
+    'shop.menu.sales': 'Penjualan',
+    'shop.menu.inventory': 'Inventori',
+    'shop.menu.products': 'Produk',
+    'shop.menu.stock': 'Stok',
+    'shop.menu.batches': 'Batch',
+    'shop.menu.manufacturers': 'Pabrik',
+    'shop.menu.suppliers': 'Pemasok',
+    'shop.menu.analytics': 'Analitik',
+    'shop.menu.reports': 'Laporan',
+    'shop.menu.balance': 'Neraca',
+    'shop.menu.profit': 'Laba rugi',
+    'shop.menu.cash': 'Arus kas',
+    'shop.menu.equity': 'Perubahan ekuitas',
+    'shop.menu.settings': 'Pengaturan',
+    'shop.notBuilt': 'Contoh ini hanya membuat satu halaman',
+    'shop.notBuiltHint': 'Di aplikasi, menu membuka “{page}”.',
+    'shop.signedOut': 'Sudah keluar',
+    'shop.min': '{n} mnt',
+    'shop.note.expiring': 'Batch B2512-11 Paracetamol 500 mg kedaluwarsa kurang dari sebulan',
+    'shop.note.lowStock': 'Stok Amoxicillin 500 mg menipis: sisa 12 strip',
+    'shop.note.closed': 'Buku November 2026 sudah ditutup',
   },
 );
 

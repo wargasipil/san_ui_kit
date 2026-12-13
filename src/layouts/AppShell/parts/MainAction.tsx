@@ -2,7 +2,8 @@ import { Button, IconButton } from '@chakra-ui/react';
 import { type AppShellAction, useStyles } from '../context';
 
 // MainAction is the page's main action, the screen's one solid brand button:
-// a labelled button from md on, an icon button in the phone's top bar.
+// a labelled button from md on, an icon button in the phone's top bar. A
+// quiet one is an outline button, and a plain brand icon on phones.
 export function MainAction({ action, phone }: { action: AppShellAction; phone: boolean }) {
   const styles = useStyles();
   const testId = phone ? 'top-main-action' : 'page-main-action';
@@ -17,7 +18,9 @@ export function MainAction({ action, phone }: { action: AppShellAction; phone: b
     <Comp
       asChild={!!action.href}
       size={phone ? 'md' : 'sm'}
-      css={styles.mainAction}
+      variant={action.quiet ? (phone ? 'ghost' : 'outline') : undefined}
+      colorPalette={action.quiet ? 'brand' : undefined}
+      css={action.quiet && phone ? styles.iconButton : styles.mainAction}
       disabled={action.disabled}
       aria-label={phone ? action.label : undefined}
       onClick={() => action.onSelect?.()}

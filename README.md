@@ -26,18 +26,26 @@ Package name: `@wargasipil/san-ui-kit`.
   (`notify.loadError` / `notify.failed`: error toasts with "Try again", the code and the time), and the sign-in
   parts `FormAlert`, `PasswordInput` (show/hide, strength bar, rule checklist), `CodeInput` (one box per digit),
   `ResendCode`, `StepBar` and `TermsCheckbox`, and the date and time pickers `DatePicker`, `TimePicker`,
-  `DateTimePicker` and `DateRangePicker` (a popup on desktop, a bottom sheet on phones, typing day first).
+  `DateTimePicker` and `DateRangePicker` (a popup on desktop, a bottom sheet on phones, typing day first), and the
+  detail page parts `WarningBar` (what needs action, most urgent first), `SummaryTiles` (2 to 4 answer tiles, with
+  a sparkline) and `FactList` (label and value rows).
 - **Dates**: the helpers behind the pickers: `formatDate` ("Fri, 18 Dec 2026"), `formatRange`, `parseDateText`
   (day-first typing) and the standard values an app sends to its server (`isoDate`, `isoDateTime`).
 - **Patterns** (combine components): `PageHeader`, `ConfirmDialog` + `confirm()`, `DataTable` (cards on phones;
   `useSort` / `SortHeader` for custom tables), notifications (`NotificationBell`, `NotificationPanel`,
-  `NotificationsPage`), the account (`AccountMenu`, `AccountPage`), `SanForm` (locks itself while it submits) and
-  `JobDialog` (the blocking window of a long job), `GoogleSignIn` (Google's own button, optional per app) and
-  `GoogleNewcomer` ("Complete your account" for a new Google account).
+  `NotificationsPage`), the account (`AccountMenu`, `AccountPage`), `SanForm` (locks itself while it submits),
+  `FormDialog` (a small form in a dialog, full screen on phones) and `JobDialog` (the blocking window of a long
+  job), `GoogleSignIn` (Google's own button, optional per app) and
+  `GoogleNewcomer` ("Complete your account" for a new Google account), and the financial statements: `Statement`
+  (balance sheet, profit and loss, cash flow, changes in equity: brackets for negatives, foldable groups, the change
+  column, the balance check, a paper copy to print as PDF, Excel rows with formulas) and `StatementHeader` (the
+  period as a day, week, month or year, compare, Final, Download PDF).
 - **Layouts** (arrange pages): `AppShell`, the standard desktop and phone layout: a sidebar that collapses to icons
   and a thin top bar on desktop; a three-item bottom bar (current page, menu, account) and a menu drawer with search
   on phones; one menu tree for both. `AuthLayout`, the frame of the sign-in pages (login, register, forgot
-  password): a centred card on desktop, full width on phones, no app shell.
+  password): a centred card on desktop, full width on phones, no app shell. `DetailPage`, the page of one thing: a
+  header across the top, grouped vertical tabs in the rail style (scrolling chips on phones), a one-line header while
+  scrolling and a warning bar on every tab.
 - **i18n**: `useT`, `defineMessages` (typed English and Indonesian texts).
 
 Multi-part components are built from parts, like Chakra's own (`AppShell.Root`, `AppShell.TopBar`, …); every
@@ -51,8 +59,8 @@ Online: **[docs](https://wargasipil.github.io/san_ui_kit/)** and **[Storybook](h
   with live examples next to their source. Run it with `npm run docs:dev` and open http://127.0.0.1:6100.
 - **Guidelines and rules**: [docs/guidelines.md](docs/guidelines.md), what every app built on the kit follows (also the
   Guidelines page of the docs site, rendered from the same file).
-- **Examples**: whole app pages built only from the kit's public API (a list, a detail page, a settings form, a
-  dashboard, an empty first run, a sign-in page), live at desktop and phone width with all their files, as templates
+- **Examples**: whole app pages built only from the kit's public API (a list, a detail page, a product detail, financial
+  statements, a settings form, a dashboard, an empty first run, a sign-in page), live at desktop and phone width with all their files, as templates
   to start an app page from. They are the Examples menu of the docs site; the files are in `docs/src/templates/`.
 - **Storybook** (stories next to each component): every state of every component, with controls, a light/dark and
   en/id toolbar and an accessibility check. Run it with `npm run storybook` and open http://127.0.0.1:6006.

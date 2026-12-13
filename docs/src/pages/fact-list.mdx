@@ -1,0 +1,24 @@
+import { Example } from '../Example';
+
+# FactList
+
+A short list of plain facts about one thing, label and value per row: the facts under the tiles of a detail page's
+summary tab ([DetailPage](#/detail-page)).
+
+<Example name="fact-list-basic" />
+
+- A description list (`<dl>`), so screen readers read each label with its value; `title` names it.
+- `align="end"` (default) puts the values on the right; `align="start"` next to the labels, for longer values.
+- Keep it short: a long list of facts belongs in a tab of its own.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `{ label, value, id? }[]` | |
+| `title` | `ReactNode` | |
+| `align` | `'start' \| 'end'` | `'end'` |
+
+## Styling
+
+The looks are the `sanFactList` slot recipe (variant `align`). See [Theming](#/theming).

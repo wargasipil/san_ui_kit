@@ -133,6 +133,118 @@ follow the rule with the closest existing part.
 - Put a page's main action in its page header (desktop) or the top bar
   (phone), not at the bottom of a long page.
 
+### Actions
+
+**Rules**
+
+1. One **main action** per view, solid in the brand colour; other actions
+   are outline; quiet ones (cancel, small links) are ghost.
+2. Actions come in two kinds. **Fast operational actions** (the frequent,
+   quick step for this thing in its current state: send, receive, print
+   the receipt, continue) are buttons. **Other actions** go in a "..."
+   menu.
+3. On a **row**, at most one fast button (two only when both are truly
+   frequent): small, outline, icon and label, always visible, and shown
+   only when it applies to that row's state. The "..." sits at the end
+   of the row. Clicking the row itself opens the detail page.
+4. In a **page header** the main action and the fast actions are
+   visible; everything else goes in "...".
+5. **Destructive actions** (delete, cancel, archive) are never the main
+   action and never a fast button: they sit last in "...", under a
+   divider, in red, and always ask first.
+6. While an action runs, its button shows only a spinner (see Loading);
+   actions the user's role cannot use are hidden.
+
+### Detail pages
+
+A detail page shows one thing: a product, an order, a supplier, a run.
+These rules cover viewing; editing gets its own rules later. They are built
+by `DetailPage` (header, tabs, panels), `WarningBar`, `SummaryTiles` and
+`FactList`.
+
+**Rules**
+
+1. **Header across the top**: back link to the list, a picture or icon,
+   the name with its status badge, one identifying line (code, type,
+   maker), and the actions on the right: one solid main action, others
+   outline, the rest (archive, delete) in a "..." menu.
+2. **Grouped vertical tabs** to the left of the content hold everything
+   about the thing, on every detail page, even when there are only a few
+   tabs. The first tab is the summary.
+3. Vertical tabs use the **rail** style: a thin line runs down the tab
+   list; the selected tab lights up its piece of the line in the brand
+   colour and its label turns brand and bold, with no fill (the app
+   sidebar keeps the filled "you are here"). Each tab has a flat Lucide
+   icon; groups have small uppercase headings; a count sits on the right
+   and turns amber when something inside needs action.
+4. **When scrolling**, the header shrinks to one line that stays at the
+   top (picture, name, status badge, the actions), and the tab column
+   stays in place.
+5. **The summary tab** shows 2 to 4 tiles, each answering one question
+   people open the page for (a big number and one line of context), then
+   the warnings, then a short list of plain facts.
+6. **Warnings** (something needs action: expiring, overdue, failed) show
+   in a bar under the header on every tab: red when urgent, amber when
+   soon; several warnings share one bar, the most urgent first, with
+   "+N more" for the rest; each warning links to the tab that holds it.
+   The bar is not part of the one-line header shown while scrolling.
+7. **Related lists** (batches, orders, history) are tabs of their own and
+   follow the DataTable rules.
+8. **Roles**: what the user's role cannot use is hidden, not shown
+   disabled: no buttons it cannot press, no tabs it cannot open.
+9. **On phones** the tabs become one row of scrolling chips under the name,
+   in the same order as the desktop groups (the group headings are
+   dropped). The selected chip is filled in the brand's soft colour and
+   scrolls into view; counts stay on the chips, amber when something needs
+   action; the chip row stays under the top bar while the page scrolls.
+   The warning bar sits under the name; the main action and the "..."
+   menu sit in the top bar.
+10. **Vertical tabs are only for one thing's own information.** A set of
+    separate pages of the same kind (for example the financial statements:
+    balance sheet, profit and loss, cash flow, changes in equity) is a
+    **submenu in the app sidebar**, and each page uses the full width.
+
+### Financial statements
+
+Financial statements (balance sheet, profit and loss, cash flow, changes
+in equity) are official reports a business keeps and submits. They are
+built by `Statement`, `StatementHeader` and `Statement.Print`, and live
+under their own "Reports" item in the app sidebar, apart from analytics
+dashboards.
+
+**Rules**
+
+1. **Statement format**: company name, statement title and period centred
+   on top with "in Rupiah"; accounts indented under their group; a
+   subtotal has a line above it; the final total has a double underline;
+   negative amounts in brackets; tabular figures, right aligned.
+2. **Compare**: the previous period sits in the next column, and on the
+   profit and loss a change column (green up, red down). Groups fold open
+   and closed; an amount opens the transactions behind it.
+3. **Balance sheet** is stacked: assets first, then liabilities and
+   equity, each with its total; a line under it confirms that assets equal
+   liabilities plus equity (red when they do not).
+4. **Header**: page title, period picker, the compare switch, Download
+   PDF, and "..." for Excel. The period can be a **day, week, month or
+   year** (Harian / Mingguan / Bulanan / Tahunan): the picker offers the
+   four, the period line follows it ("Untuk hari 13 Desember 2026",
+   "Untuk bulan Desember 2026", "Untuk tahun yang berakhir 31 Desember
+   2026"), and the compare column is the previous period of the same
+   kind. The balance sheet is "as of" the period's last day.
+5. **Closing a period** locks it: the statements show a "Final" badge with
+   a lock icon and the transactions in it can no longer be edited.
+   Reopening is for the owner only and asks first.
+6. **Export**: a PDF ready to sign and submit (letterhead with company
+   name, address and tax number; the statement as on screen; a signature
+   block; page numbers; "Draft" or "Final" in the footer) and an Excel
+   file with the same statement as real numbers and formulas.
+7. **On phones** the statement is one column with no sideways scroll: the
+   account on the left, the current amount on the right; with compare on,
+   a small muted line under the amount shows the previous period and the
+   change. The header is the title with the "Final" badge, one period
+   button (it opens a sheet with the period kind and date) and the compare
+   switch; Download PDF and "..." sit in the top bar.
+
 ## 6. Data and actions
 
 **Rules**
@@ -141,6 +253,15 @@ follow the rule with the closest existing part.
    reverse), pages of about 40 rows, a search box, and, where records can be
    removed, row selection with select-all on the page plus **Delete selected
    (N)** and **Delete all**. On phones the table becomes a list of cards.
+   The table is **open**: no card around it, small uppercase column
+   headings, rows divided by thin lines on the page background; a
+   record's picture and name lead the row, with its code under the name.
+   Above it, a **toolbar**: search and **Filter** on the left, a "..."
+   menu on the right (columns, export). The page's main action stays in
+   the page header, not the toolbar. **Filter** opens a small panel
+   (Reset / Apply); active filters show as removable chips under the
+   toolbar with "Clear all", and the Filter button shows their count.
+   Row actions follow the Actions rules.
 2. Every destructive action asks first with `ConfirmDialog` / `confirm()`,
    naming what will be lost and how many items; the cancel button is the
    default.
@@ -189,6 +310,24 @@ These rules hold on phones and desktop alike.
    field.
 7. Toasts sit at the bottom right on desktop and above the bottom bar on
    phones.
+
+### Creating things
+
+A small form in a dialog is built by `FormDialog`.
+
+**Rules**
+
+1. A **small form** (about 8 fields or fewer, one column) opens in a
+   **dialog in the middle** of the page, over the list it came from. The
+   title says what is made ("Add manufacturer"); required fields are
+   marked; optional ones say so, and a code left empty is made
+   automatically.
+2. The dialog ends with **Cancel** (quiet, left) and **Save** (solid,
+   right). After saving, the new thing's page opens.
+3. A **big form** (many fields or sections, like a product) gets its own
+   page with a back link.
+4. **On phones** every form is full screen, with Cancel on the left and
+   Save on the right of the top bar.
 
 ### Dates and times
 

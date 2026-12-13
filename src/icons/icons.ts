@@ -30,6 +30,7 @@ import {
   EyeOffIcon,
   ExternalLinkIcon,
   FileIcon,
+  FileSpreadsheetIcon,
   FolderIcon,
   FunnelIcon,
   HouseIcon,
@@ -39,6 +40,8 @@ import {
   LinkIcon,
   LoaderCircleIcon,
   LockIcon,
+  LockKeyholeIcon,
+  LockKeyholeOpenIcon,
   LogInIcon,
   LogOutIcon,
   type LucideIcon,
@@ -51,6 +54,7 @@ import {
   PencilIcon,
   PlayIcon,
   PlusIcon,
+  PrinterIcon,
   RadioTowerIcon,
   RefreshCwIcon,
   RotateCcwIcon,
@@ -117,6 +121,7 @@ export const iconGroups = {
     'sortAsc',
     'sortDesc',
     'markAllRead',
+    'print',
   ],
   status: [
     'passed',
@@ -131,6 +136,8 @@ export const iconGroups = {
     'trendFlat',
     'empty',
     'noResults',
+    'locked',
+    'unlocked',
   ],
   people: [
     'account',
@@ -150,7 +157,7 @@ export const iconGroups = {
     'themeDark',
     'themeSystem',
   ],
-  things: ['calendar', 'time', 'browser', 'workflow', 'topic', 'connection', 'folder', 'file', 'chart'],
+  things: ['calendar', 'time', 'browser', 'workflow', 'topic', 'connection', 'folder', 'file', 'chart', 'spreadsheet'],
 } as const satisfies Record<IconGroup, readonly string[]>;
 
 // IconName is every meaning in the map.
@@ -190,6 +197,7 @@ export const icons = {
   sortAsc: ArrowUpIcon,
   sortDesc: ArrowDownIcon,
   markAllRead: CheckCheckIcon,
+  print: PrinterIcon,
   // status (the names of the kit's statuses, plus trends and empty lists)
   passed: CircleCheckIcon,
   failed: CircleXIcon,
@@ -203,6 +211,9 @@ export const icons = {
   trendFlat: ArrowRightIcon,
   empty: InboxIcon,
   noResults: SearchXIcon,
+  // a closed (final) period, and reopening it
+  locked: LockKeyholeIcon,
+  unlocked: LockKeyholeOpenIcon,
   // people and the app
   account: UserIcon,
   user: UserIcon,
@@ -230,6 +241,7 @@ export const icons = {
   folder: FolderIcon,
   file: FileIcon,
   chart: ChartLineIcon,
+  spreadsheet: FileSpreadsheetIcon,
 } as const satisfies Record<IconName, LucideIcon>;
 
 // iconNames lists every meaning, grouped as on the docs page.
