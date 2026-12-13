@@ -29,7 +29,7 @@ export function Grid({ empty, css, ...rest }: DataTableTableProps) {
         <Table.Header>
           <Table.Row css={styles.headerRow}>
             {t.selectable && (
-              <Table.ColumnHeader css={styles.checkboxCell}>
+              <Table.ColumnHeader css={[styles.columnHeader, styles.checkboxCell]}>
                 <SelectPage />
               </Table.ColumnHeader>
             )}
@@ -45,7 +45,12 @@ export function Grid({ empty, css, ...rest }: DataTableTableProps) {
                   onClick={() => t.toggleSort(c.key)}
                 />
               ) : (
-                <Table.ColumnHeader key={c.key} textAlign={c.numeric ? 'end' : undefined} w={c.width}>
+                <Table.ColumnHeader
+                  key={c.key}
+                  textAlign={c.numeric ? 'end' : undefined}
+                  w={c.width}
+                  css={styles.columnHeader}
+                >
                   {c.header}
                 </Table.ColumnHeader>
               ),

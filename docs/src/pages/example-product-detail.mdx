@@ -5,12 +5,12 @@ import { AppExample } from '../AppExample';
 One pharmacy product, built with [DetailPage](#/detail-page) inside the app shell: the header with **Print barcode**
 (outline), **Edit** (solid) and a "..." menu with **Archive**, the warning bar for batches that expire soon (red under
 a month, amber under three months), and the grouped tabs: Summary; Prices (Units & prices, Bulk prices, Discounts);
-Stock (Batches, Movements, Stocktakes); History (Selling price, Restock price, Sales); Other (Makers, Label & barcode).
+Stock (Batches, Movements, Stocktakes); History (Selling price, Restock price, Sales); Other (Manufacturers, Label & barcode).
 
 - **Summary**: four tiles (stock ready and how long it lasts, the nearest expiry, the selling price against the cost,
   sold in 30 days with a sparkline), then the plain facts.
 - **Batches** and every other list are a `DataTable` of their own, with expiry badges; on phones they become cards.
-- **Roles**: switch to **Cashier** above the page: Edit, the "..." menu and the Makers tab are gone, not disabled.
+- **Roles**: switch to **Cashier** above the page: Edit, the "..." menu and the Manufacturers tab are gone, not disabled.
 - On phones the tabs are a row of chips under the name, the main action and the "..." menu sit in the top bar.
 - Editing is not part of this example (its rules come later): Edit and Archive only show a note.
 - Kit parts: `AppShell`, `DetailPage`, `WarningBar`, `SummaryTiles`, `FactList`, `DataTable`, `StatusBadge`,

@@ -12,7 +12,7 @@ export const shop = 'Apotek Sehat';
 export const product = {
   name: 'Paracetamol 500 mg',
   sku: 'PCT-500',
-  maker: 'PT Farma Nusantara',
+  maker: 'Farma Nusantara',
   barcode: '8990000500123',
   price: 1200,
   cost: 780,
@@ -86,9 +86,11 @@ export const sales = [
   { date: day(-2), invoice: 'INV-26-04761', qty: 20, total: 22000 },
 ];
 
+// makers are the product's manufacturers, with the same codes and names as
+// in the Manufacturers example, whose detail page each row links to.
 export const makers = [
-  { name: 'PT Farma Nusantara', role: 'main' },
-  { name: 'PT Contoh Farmasi', role: 'alternative' },
+  { code: 'PAB-002', name: 'Farma Nusantara', role: 'main' },
+  { code: 'PAB-003', name: 'Medika Abadi', role: 'alternative' },
 ] as const;
 
 export const onOrder = [

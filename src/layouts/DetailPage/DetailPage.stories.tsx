@@ -90,7 +90,7 @@ export const StickyHeader: Story = {
   },
 };
 
-// A cashier sees no Edit, no "..." menu and no Makers tab: hidden, not disabled.
+// A cashier sees no Edit, no "..." menu and no Manufacturers tab: hidden, not disabled.
 export const Cashier: Story = {
   globals: desktop,
   args: { cashier: true },

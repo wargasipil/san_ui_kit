@@ -63,7 +63,7 @@ export const messages = defineMessages(
     'mf.form.email': 'Email',
     'mf.form.address': 'Address',
     'mf.form.addressPlaceholder': 'Street, city',
-    'mf.form.emailPlaceholder': 'name@maker.co.id',
+    'mf.form.emailPlaceholder': 'name@manufacturer.co.id',
     'mf.form.note': 'Note',
     'mf.form.notePlaceholder': 'Principal, marketing licence no., etc.',
     'mf.err.nameRequired': 'Enter the manufacturer’s name.',

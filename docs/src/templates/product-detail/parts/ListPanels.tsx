@@ -11,15 +11,16 @@ import {
   stocktakes,
   units,
 } from '../data';
-import { makerColumns, restockPriceColumns, saleColumns, sellingPriceColumns } from '../historyColumns';
+import { makerColumns, openManufacturer, restockPriceColumns, saleColumns, sellingPriceColumns } from '../historyColumns';
 import type { ProductKey } from '../messages';
 import { bulkColumns, discountColumns, unitColumns } from '../priceColumns';
 import { batchColumns, movementColumns, stocktakeColumns } from '../stockColumns';
 import { ListPanel } from './ListPanel';
 
 // ListPanels are the tabs that hold a related list, one DataTable each
-// (rule 7). The Makers panel renders only while its tab is in the list: a
-// cashier's list leaves it out.
+// (rule 7). The Manufacturers panel renders only while its tab is in the
+// list: a cashier's list leaves it out. Its rows open the manufacturer's
+// page (the Manufacturers example).
 export function ListPanels() {
   const ctx = useT<ProductKey>();
   const { t } = ctx;
@@ -95,7 +96,8 @@ export function ListPanels() {
         label={t('product.tab.makers')}
         rows={makers}
         columns={makerColumns(ctx)}
-        rowKey={(m) => m.name}
+        rowKey={(m) => m.code}
+        onRowClick={openManufacturer}
       />
     </>
   );

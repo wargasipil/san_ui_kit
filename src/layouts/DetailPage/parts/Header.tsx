@@ -22,7 +22,7 @@ export interface DetailPageHeaderProps extends Omit<HTMLChakraProps<'div'>, 'tit
   media?: ReactNode;
   // status is the thing's status badge (StatusBadge), next to the name.
   status?: ReactNode;
-  // subtitle is one identifying line: code, type, maker.
+  // subtitle is one identifying line: code, type, manufacturer.
   subtitle?: ReactNode;
   // actions: one solid main action, others outline, the rest in "...".
   actions?: DetailActions;

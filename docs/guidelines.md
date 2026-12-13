@@ -166,7 +166,7 @@ by `DetailPage` (header, tabs, panels), `WarningBar`, `SummaryTiles` and
 
 1. **Header across the top**: back link to the list, a picture or icon,
    the name with its status badge, one identifying line (code, type,
-   maker), and the actions on the right: one solid main action, others
+   manufacturer), and the actions on the right: one solid main action, others
    outline, the rest (archive, delete) in a "..." menu.
 2. **Grouped vertical tabs** to the left of the content hold everything
    about the thing, on every detail page, even when there are only a few

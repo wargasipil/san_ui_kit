@@ -10,7 +10,7 @@ interface RoleSwitchProps {
 
 // RoleSwitch is the example's own control, not part of the page: it shows
 // the page as each role sees it (a cashier sees no Edit, no "..." menu and
-// no Makers tab). An app takes the role from the signed-in user.
+// no Manufacturers tab). An app takes the role from the signed-in user.
 export function RoleSwitch({ role, onChange }: RoleSwitchProps) {
   const { t } = useT<ProductKey>();
   return (

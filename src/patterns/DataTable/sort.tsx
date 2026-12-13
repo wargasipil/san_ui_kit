@@ -59,7 +59,7 @@ export function SortHeader({ label, children, active, desc, end, width, onClick,
       w={width}
       aria-sort={active ? (desc ? 'descending' : 'ascending') : 'none'}
       data-testid="sort-header"
-      whiteSpace="nowrap"
+      css={styles.columnHeader}
     >
       <chakra.button
         type="button"
@@ -67,6 +67,7 @@ export function SortHeader({ label, children, active, desc, end, width, onClick,
         title={texts.text('sortBy', { label })}
         css={styles.sortButton}
         data-end={end ? '' : undefined}
+        data-active={active ? '' : undefined}
       >
         {children ?? label}
         <chakra.span css={styles.sortIcon} data-active={active ? '' : undefined} asChild>

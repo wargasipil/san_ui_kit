@@ -4,6 +4,15 @@ All notable changes to this package. Versions follow [Semantic Versioning](https
 0.x, a breaking change is a minor bump. New entries are written from the changesets in `.changeset/` when a version
 is made (`npx changeset version`); pending changes are there until then.
 
+## 0.1.1
+
+### Patch Changes
+
+- DataTable is now an open table, as the guidelines describe: no border, rounded box or surface around it, small
+  uppercase column headings in the muted colour, no filled header row, and rows divided by thin lines on whatever is
+  behind the table. The heading of the column the table is sorted by shows in the brand colour. `SortHeader` takes the
+  same heading look, so a custom table with sortable headers matches. The phone card list is unchanged.
+
 ## 0.1.0
 
 First version published to npm (beta: the API can still change in 0.x minors).

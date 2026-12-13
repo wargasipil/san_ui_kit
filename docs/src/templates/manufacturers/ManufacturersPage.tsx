@@ -1,6 +1,7 @@
 import { confirm, notify, useT } from '@wargasipil/san-ui-kit';
 import { useState } from 'react';
 import { ShopFrame } from '../shared/ShopFrame';
+import { exampleParam } from '../shared/links';
 import type { Manufacturer } from './data';
 import type { MfKey } from './messages';
 import { DetailView } from './parts/DetailView';
@@ -19,12 +20,14 @@ import { useManufacturers } from './useManufacturers';
 //   - the detail page (section 5, "Detail pages"): Summary, then Products >
 //     Medicines.
 // An app has a route for the list and one for the detail page
-// (/manufacturers/PAB-001); here a state switches between them.
+// (/manufacturers/PAB-001); here a state switches between them. A link from
+// another example (the Product detail's Manufacturers tab) opens one
+// manufacturer's page first.
 export default function ManufacturersPage() {
   const { t, n } = useT<MfKey>();
   const store = useManufacturers();
   // shown is the code of the manufacturer on show; null shows the list.
-  const [shown, setShown] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(() => exampleParam('code'));
   const [dialog, setDialog] = useState<{ open: boolean; editing?: string }>({ open: false });
   const current = shown === null ? undefined : store.list.find((m) => m.code === shown);
   const editing = store.list.find((m) => m.code === dialog.editing);

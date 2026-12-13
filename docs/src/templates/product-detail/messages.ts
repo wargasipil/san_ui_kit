@@ -37,7 +37,7 @@ export const messages = defineMessages(
     'product.tab.restockPrice': 'Restock price',
     'product.tab.sales': 'Sales',
     'product.tab.other': 'Other',
-    'product.tab.makers': 'Makers',
+    'product.tab.makers': 'Manufacturers',
     'product.tab.label': 'Label & barcode',
 
     'product.warn.expiring': '{qty} tablets (batch {batch}) expire in under a month',
@@ -61,7 +61,7 @@ export const messages = defineMessages(
     'product.facts.lastSold': 'Last sold',
     'product.facts.today': 'Today {time}',
     'product.facts.baseUnit': 'Base unit',
-    'product.facts.maker': 'Maker',
+    'product.facts.maker': 'Manufacturer',
     'product.facts.barcode': 'Barcode',
     'product.order.title': 'On order',
     'product.order.line': '{qty} tablets',
@@ -90,7 +90,7 @@ export const messages = defineMessages(
     'product.col.by': 'By',
     'product.col.invoice': 'Invoice',
     'product.col.total': 'Total',
-    'product.col.maker': 'Maker',
+    'product.col.maker': 'Manufacturer',
     'product.col.country': 'Country',
     'product.col.role': 'Role',
 

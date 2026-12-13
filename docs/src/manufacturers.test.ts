@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cityOf, countsOf, initialsOf, medicinesOf, startManufacturers } from './templates/manufacturers/data';
 import { checkForm, formOf, type MfForm, nextCode, readForm } from './templates/manufacturers/form';
+import { makers, product } from './templates/product-detail/data';
 
 // The logic of the Manufacturers example (docs/src/templates/manufacturers):
 // the add / edit form's checks, the code made when it is left empty, and the
@@ -77,5 +78,16 @@ describe('the data behind the detail page', () => {
     expect(cityOf('Jl. Mawar 1')).toBe('');
     expect(initialsOf('Kimia Sehat Nusantara')).toBe('KS');
     expect(initialsOf('medika')).toBe('M');
+  });
+});
+
+// The Product detail example links its Manufacturers tab to this example's
+// detail pages, so both must name the same manufacturers by the same codes.
+describe('the Product detail link', () => {
+  it('names manufacturers this example has, by code and name', () => {
+    for (const m of [...makers]) {
+      expect(startManufacturers.find((x) => x.code === m.code)?.name).toBe(m.name);
+    }
+    expect(startManufacturers.some((x) => x.name === product.maker)).toBe(true);
   });
 });

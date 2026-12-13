@@ -25,7 +25,7 @@ export default function SortCustomTable() {
   const { sorted, header } = useSort(rows, { key: 'name', desc: false }, value, descFirst);
 
   return (
-    <Table.ScrollArea borderWidth="1px" borderColor="border" rounded="md">
+    <Table.ScrollArea>
       <Table.Root size="sm">
         <Table.Header>
           <Table.Row>
