@@ -94,6 +94,17 @@ export const en = {
   'formDialog.close': 'Close',
   'formDialog.failed': 'Could not save',
 
+  'formPage.save': 'Save',
+  'formPage.saveAndNew': 'Save and add another',
+  'formPage.cancel': 'Cancel',
+  'formPage.saving': 'Saving',
+  'formPage.failed': 'Could not save',
+  'formPage.dirty': 'Unsaved changes',
+  'formPage.sections': 'Form sections',
+  'formPage.optional': '(optional)',
+  'formPage.errors': '{n} errors',
+  'formPage.errors_one': '1 error',
+
   'job.note': 'Do not close this page.',
   'job.cancel': 'Cancel',
   'job.step': 'Step {n} of {total}',
@@ -220,6 +231,8 @@ export const en = {
   'table.pageItem': 'page {page}',
   'table.lastPageItem': 'last page, page {page}',
   'table.range': '{from}–{to} of {total}',
+  'table.expand': 'Expand {name}',
+  'table.collapse': 'Collapse {name}',
 
   'picker.chooseDate': 'Choose a date',
   'picker.chooseTime': 'Choose a time',

@@ -1,0 +1,52 @@
+import { AppExample } from '../AppExample';
+
+# Customers
+
+The customers of a pharmacy in three screens and two dialogs: the **list**, the **detail page** with the purchases,
+prescriptions and what is owed, and the dialogs **Add customer** and **Receive payment**. It shows a list without a
+fast row button, a detail page whose warnings come from the customer's own note, and numbers checked as you save.
+
+- **List** (the sidebar's Customers, after Inventory): the page header with the count and **Add customer** (solid);
+  a toolbar with search (name, phone or BPJS number), **Filter** (has BPJS, has NPWP, needs attention; active filters
+  as chips) and a "..." menu (columns, export CSV). The open table starts on the **latest purchase first**: the
+  initials and name with a small **BPJS** or **NPWP** badge and the phone under it, the last purchase, the number of
+  purchases, the spending of the last twelve months (bold, right), and **Needs attention**: money owed in amber
+  ("Owes Rp 2.100.000") and active prescriptions muted, a dash when nothing. There is **no fast button** on the row:
+  nothing about a customer is done many times a day from the list. The row's "..." holds Open details, Edit, Sell to
+  this customer and Archive (red, it asks first).
+- **Detail**: the header (back to the list, the initials, the name with its BPJS / NPWP badge, "phone · customer
+  since Mar 2025"; **Edit** outline, **Sell to this customer** solid, Archive in "..."). An allergy in the customer's
+  note is a **red warning on every tab** ("Alergi penisilin: check before selling antibiotics"); money owed adds an
+  **amber** one, linking to the Owed tab; both share one bar, the red one first (Detail pages rule 6). The rail:
+  **Summary**; the **History** group with **Purchases** and **Prescriptions**; the **Money** group with **Owed to
+  us**, its count amber while something is owed. Summary has three tiles (spent in 12 months with the number of
+  purchases and the average; the last purchase and what was in it; the regular medicines and how often the customer
+  comes back) and the facts (phone, the BPJS number in mono, the NPWP or a dash, address, note, who added them).
+  Purchases is a `DataTable` of receipts (number, time, items, total, how it was paid) with a search box;
+  Prescriptions shows each one's doctor and **Active** / **Done**; Owed lists the open purchases on credit with their
+  due day (red once passed) and the fast button **Receive**, or an `EmptyState` when nothing is owed.
+- **Add customer** / **Edit**: a [FormDialog](#/form-dialog) with six fields: the name (required), phone, BPJS number
+  (13 digits), NPWP (15 or 16 digits: the new NPWP is the 16-digit NIK), address, and a note whose hint asks for
+  allergies and regular medicines. The numbers are checked as digits whatever is typed between them, and the error
+  says how many digits were typed. After adding, the new customer's page opens.
+- **Receive payment** mirrors the Suppliers example's Pay bills: the open purchases to tick (the oldest at the start),
+  the amount in a [MoneyInput](#/money-input) (no more than is left), the account it goes into, the date and a note;
+  saving spreads it over the chosen purchases, oldest due first, and the warning, the count and the list follow.
+- **Sell to this customer** only shows a toast that says what an app does (the cashier opens with this customer
+  chosen): the cashier screen is a later design.
+- **Phones**: the list becomes cards (initials, name with badges, phone, "last ... · N purchases", what needs
+  attention, "..."); Add sits in the top bar; the detail page has chips (Summary, Purchases, Prescriptions, Owed) with
+  the red bar under the name and Sell and "..." in the top bar; the dialogs are full screen.
+- Everything stays in memory and the example's clock stands on 13 December 2026. The shop, every customer, phone,
+  BPJS and tax number, doctor and amount are made up; the amounts add up.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable` (with `useDataTable` for the bulk archive), `DetailPage`,
+  `WarningBar`, `SummaryTiles`, `FactList`, `StatusBadge`, `FormDialog`, `MoneyInput` and `formatMoney`,
+  `DatePicker`, `SearchInput`, `EmptyState`, `confirm()`, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts` (with `detailTexts.ts` and `formTexts.ts`), in English and
+Indonesian; the app passes them to its `SanProvider`.
+
+<AppExample name="customers" />

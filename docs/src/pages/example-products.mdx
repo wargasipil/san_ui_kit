@@ -1,0 +1,53 @@
+import { AppExample } from '../AppExample';
+
+# Products
+
+The medicines of a pharmacy in two screens: the **list** and the big **Add medicine** / **Edit medicine** form on its
+own page. It shows an open `DataTable` with a filter and badges that need action, and a [FormPage](#/form-page) with
+a growing list of unit rows, a price check between them and errors counted per section.
+
+- **List** (the sidebar's Products; the page is titled **Medicines**, the shop's word for its products): the count
+  ("33 medicines at Apotek Sehat"), **Import** (outline: importing from a file is a later design, so it only shows a
+  note) and **Add medicine** (solid). The toolbar has a search that matches the **name, SKU or barcode**, **Filter**
+  and a "..." menu (columns, export CSV). The filter panel picks a **category** (a whole group such as Obat keras, or
+  one sub-category), the **stock** (Low or Out of stock) and **expiry within 3 months**; the filters that are on show
+  as chips with "Clear all". The open table has row selection and the columns: the picture and name with the SKU
+  under it, the sub-category, the base unit, the **stock** (right aligned, an amber **Low** under 20 base units, a
+  red **Out** at 0), the base unit's **price** and the **nearest expiry** with a badge: red "&lt; 1 mo" under a month
+  (or "Expired"), amber "1 mo" / "2 mo" up to three months, nothing later, "—" when there is no batch. A row
+  opens the medicine's page (the [Product detail](#/example-product-detail) example); its "..." holds Open, Edit
+  and Archive (red, asks first).
+- **Add medicine** / **Edit medicine**: a `FormPage` with five sections listed on the left: **Information** (a photo
+  box to click or drop on, the name (required), the SKU (optional: left empty it is made from the name, as in
+  CET-010), the category (required: a sub-category shown with its group, "Obat keras › Antibiotik") and the
+  barcode), **Units & prices** (one row per unit: its name, how many of the unit above it holds, its selling price;
+  the first row is the base unit; "Add unit" adds a row and every row but the base can be removed), **Opening stock**
+  (optional: warehouse, quantity in the base unit, batch and expiry with the kit's `DatePicker`), **Manufacturer &
+  supplier** (selects with the names of the Manufacturers and Suppliers examples, and the purchase price) and **Label
+  & barcode** ("Prescription only" follows the category until it is switched by hand, print a price label, a note).
+- **Checks**: the name and category are required; a typed SKU or barcode must be free (a barcode is 8 to 14 digits);
+  every unit is named once and has a price, a bigger unit holds at least 2 of the one above, and it must not be
+  **cheaper than that many** of the one above ("Cheaper than 10 × tablet: check again" on a strip of ten tablets at
+  1.500 priced 12.000). A quantity of opening stock needs its batch and a future expiry. After the first Save the
+  answers follow every change; the section list shows "Units & prices · 1 error" in red and Save goes to the first
+  section with errors.
+- **Save bar**: "Unsaved changes" on the left while something changed; **Cancel** (asks first when something
+  changed; so do the back link and the phone's back arrow), **Save and add another** (saves, shows a toast with the
+  new SKU and starts an empty form) and **Save** (saves and goes back to the list with the search set to the saved
+  medicine's name). **Edit** opens the same page filled in, without the opening stock (stock that exists is changed
+  by stock work) and without Save and add another.
+- **Phones**: the list becomes cards (name, SKU, category and price per unit, the expiry, the stock badge, "...");
+  Add sits in the top bar and Import in its "...". The form is full screen with Cancel and Save in its top bar, the
+  sections as chips, and Save and add another at the end.
+- Everything stays in memory and the example's clock stands on 13 December 2026. The shop, every medicine's SKU,
+  barcode, price and stock are made up; the categories, manufacturers and suppliers are the other examples' names.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable`, `StatusBadge`, `EmptyState`, `FormPage`, `MoneyInput`,
+  `DatePicker`, `confirm()`, `notify`, `formatMoney`, `formatShortDate`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts` (with `formTexts.ts` and `checkTexts.ts`), in English and
+Indonesian; the app passes them to its `SanProvider`.
+
+<AppExample name="products" />

@@ -30,6 +30,8 @@ export const dataTableTexts = {
   pageItem: 'table.pageItem',
   lastPageItem: 'table.lastPageItem',
   range: 'table.range',
+  expand: 'table.expand',
+  collapse: 'table.collapse',
 } as const satisfies Record<string, KitKey>;
 
 export type DataTableTranslations = Translations<keyof typeof dataTableTexts>;

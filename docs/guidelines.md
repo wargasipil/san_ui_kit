@@ -170,7 +170,11 @@ by `DetailPage` (header, tabs, panels), `WarningBar`, `SummaryTiles` and
    outline, the rest (archive, delete) in a "..." menu.
 2. **Grouped vertical tabs** to the left of the content hold everything
    about the thing, on every detail page, even when there are only a few
-   tabs. The first tab is the summary.
+   tabs. The first tab is the summary. A **document** (a sale, a purchase
+   order) is the exception: it is one page without tabs, its lines on the
+   left and totals, payment and info on the right; a document that moves
+   through steps shows a status track under the header, and its main
+   action follows the current step.
 3. Vertical tabs use the **rail** style: a thin line runs down the tab
    list; the selected tab lights up its piece of the line in the brand
    colour and its label turns brand and bold, with no fill (the app
@@ -274,6 +278,17 @@ dashboards.
 
 - Keep toasts short: what happened, and an action ("Undo", "Open") when one
   exists.
+- A list with a few natural kinds (accounts: cash, bank, digital wallet) puts
+  its rows under a heading per kind (`DataTable`'s `groups`) rather than a
+  filter; sorting and search work inside each group.
+- A tree of things (categories and their sub-categories) uses `DataTable`'s
+  `tree`: children sit under their parent, one step further in, and a
+  parent folds open and closed by a chevron before its name; sorting works
+  among siblings and a search shows each match with the rows above it.
+- Amounts of money are typed in `MoneyInput` ("Rp", digits grouped as you
+  type) and shown with `formatMoney`, in the user's language, with tabular
+  figures and right aligned in tables; money in is green with "+", money out
+  red with a minus sign.
 
 ### Loading
 
@@ -313,7 +328,7 @@ These rules hold on phones and desktop alike.
 
 ### Creating things
 
-A small form in a dialog is built by `FormDialog`.
+A small form in a dialog is built by `FormDialog`; a big form page by `FormPage`.
 
 **Rules**
 
@@ -328,6 +343,17 @@ A small form in a dialog is built by `FormDialog`.
    page with a back link.
 4. **On phones** every form is full screen, with Cancel on the left and
    Save on the right of the top bar.
+5. A **big form page** is built by `FormPage`: one long page of section
+   cards; the **sections are listed on the left** (`FormPage.Nav`), the one
+   in view lit up, optional ones marked "(optional)", a section with errors
+   in red with its count ("· 1 error"); a **save bar stuck to the bottom**
+   (`FormPage.SaveBar`) with the unsaved-changes note on the left and
+   **Cancel** (quiet), **Save and add another** (outline, where adding many
+   in a row is common) and **Save** (solid) on the right. A save with errors
+   goes to the first section with errors. Editing uses the same page, filled
+   in. On phones Cancel and Save sit in the top bar, the sections become a
+   row of chips under it, and Save and add another is a full-width button at
+   the end of the form.
 
 ### Dates and times
 

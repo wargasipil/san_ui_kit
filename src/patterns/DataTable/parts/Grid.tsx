@@ -1,5 +1,7 @@
 import { Table } from '@chakra-ui/react';
+import { Fragment } from 'react';
 import { isSortable, useDataTable } from '../context';
+import { groupStarts } from '../logic';
 import { SortHeader } from '../sort';
 import type { DataTableTableProps } from '../types';
 import { GridRow } from './GridRow';
@@ -10,11 +12,13 @@ import { TableState } from './TableState';
 // Grid is the table from `md` on: sortable headers, select-all on the page,
 // the page's rows, or the empty or no-match state in one cell. While rows
 // load (after 300 ms) it shows skeleton rows, also over rows already shown
-// (a refresh the user started); a load past 30 s leaves the body empty.
+// (a refresh the user started); a load past 30 s leaves the body empty. With
+// `groups`, a heading row starts each group; with `tree`, rows nest (GridRow).
 export function Grid({ empty, css, ...rest }: DataTableTableProps) {
   const t = useDataTable();
-  const { columns, pageRows, pageKeys, styles } = t;
+  const { columns, pageRows, pageKeys, pageGroups, styles } = t;
   const colCount = columns.length + (t.selectable ? 1 : 0);
+  const starts = pageGroups ? groupStarts(pageGroups) : [];
   // blank: still loading with nothing to show yet, or loading gave up.
   const blank = t.loading && (t.load.timedOut || t.rows.length === 0);
   return (
@@ -67,7 +71,18 @@ export function Grid({ empty, css, ...rest }: DataTableTableProps) {
               </Table.Cell>
             </Table.Row>
           ) : (
-            pageRows.map((row, i) => <GridRow key={pageKeys[i]} row={row} rowKey={pageKeys[i]} />)
+            pageRows.map((row, i) => (
+              <Fragment key={pageKeys[i]}>
+                {starts[i] && pageGroups && (
+                  <Table.Row data-testid="data-group">
+                    <Table.Cell colSpan={colCount} css={styles.groupCell}>
+                      {t.groupLabel?.(pageGroups[i])}
+                    </Table.Cell>
+                  </Table.Row>
+                )}
+                <GridRow row={row} rowKey={pageKeys[i]} node={t.pageTree?.[i]} />
+              </Fragment>
+            ))
           )}
         </Table.Body>
       </Table.Root>

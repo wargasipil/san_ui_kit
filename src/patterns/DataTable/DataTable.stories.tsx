@@ -4,6 +4,7 @@ import { DataTable, EmptyState, type SortValue, StatusBadge, useSort, useT } fro
 import { useCallback, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { duration, makeRuns, type Run, runName } from '../../../fixtures/runs';
+import { CategoryTree } from '../../../fixtures/CategoryTree';
 import { type RunKey, RunsTable, useRunColumns, useRunSearch } from '../../../fixtures/RunsTable';
 import type { StoryKey } from '../../../fixtures/storyMessages';
 import { Tx } from '../../../fixtures/storyText';
@@ -325,6 +326,47 @@ export const PhoneSelection: Story = {
   },
 };
 
+// groups puts the rows under heading rows (here by status, failed first): the
+// sort works inside each group, and each heading shows its group's count.
+const threeKinds = makeRuns(30).filter((r) => ['failed', 'running', 'passed'].includes(r.status));
+const byStatus = {
+  of: (r: Run) => r.status,
+  order: ['failed', 'running', 'passed'],
+  label: (status: string, rows: readonly Run[]) => (
+    <>
+      <StatusBadge status={status as Run['status']} size="sm" /> ({rows.length})
+    </>
+  ),
+};
+
+export const Grouped: Story = {
+  args: { initialRows: threeKinds, groups: byStatus, selectable: false },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const headings = () => c.getAllByTestId('data-group').map((g) => g.textContent ?? '');
+    await expect(headings()[0]).toMatch(/^Failed \(\d+\)$/);
+    const statuses = () =>
+      [...canvasElement.querySelectorAll('[data-testid="data-row"] [data-status]')].map((b) => b.getAttribute('data-status'));
+    const before = statuses();
+    await expect(before).toEqual([...before].sort((a, b) => byStatus.order.indexOf(a!) - byStatus.order.indexOf(b!)));
+    await userEvent.click(c.getByRole('button', { name: 'Cost' }));
+    await expect(statuses()).toEqual(before.slice().sort((a, b) => byStatus.order.indexOf(a!) - byStatus.order.indexOf(b!)));
+    const costs = firstCells(canvasElement, 3).map((s) => Number(s.replace(/[^0-9]/g, '')));
+    await expect(costs[0]).toBeGreaterThanOrEqual(costs[1]);
+  },
+};
+
+export const PhoneGrouped: Story = {
+  args: { initialRows: threeKinds, groups: byStatus, selectable: false },
+  globals: phone,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const groups = c.getAllByTestId('data-group');
+    await expect(groups[0]).toHaveTextContent(/^Failed \(\d+\)$/);
+    await expect(groups[0].tagName).toBe('LI');
+  },
+};
+
 // view="cards" shows cards at any width; view="table" keeps the table on phones.
 export const CardsOnDesktop: Story = {
   args: { view: 'cards', initialRows: makeRuns(6) },
@@ -341,5 +383,68 @@ export const PhoneLoading: Story = {
     const c = within(canvasElement);
     await waitFor(() => expect(c.getAllByTestId('skeleton-card')).toHaveLength(4));
     await expect(c.getByTestId('table-search')).toBeVisible();
+  },
+};
+
+// tree nests rows under their parent (categories and sub-categories): a
+// chevron folds a parent open or closed, siblings sort within their parent,
+// search keeps a match's ancestors (all open), and a page counts top-level rows.
+const treeNames = (root: HTMLElement) =>
+  [...root.querySelectorAll('[data-testid="data-row"]')].map((tr) => tr.children[0]?.textContent ?? '');
+
+export const Tree: Story = {
+  render: () => <CategoryTree />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByTestId('data-row')).toHaveLength(14);
+    await expect(c.getByTestId('table-range')).toHaveTextContent('1–4 of 4');
+    const otc = c.getByRole('button', { name: 'Collapse Over the counter' });
+    await expect(otc).toHaveAttribute('aria-expanded', 'true');
+    await expect(c.getAllByTestId('data-row')[1]).toHaveAttribute('data-depth', '1');
+    await userEvent.click(otc);
+    await expect(c.getAllByTestId('data-row')).toHaveLength(11);
+    await expect(c.getByRole('button', { name: 'Expand Over the counter' })).toHaveAttribute('aria-expanded', 'false');
+    // Sorting by name keeps children under their parent, sorted among themselves.
+    await userEvent.click(c.getByRole('button', { name: 'Category' }));
+    const names = treeNames(canvasElement);
+    await expect(names[0]).toBe('Cosmetics & care');
+    await expect(names[2]).toBe('Medical devices');
+    await expect(names.slice(3, 5)).toEqual(['Bandages & plasters', 'Thermometers']);
+  },
+};
+
+export const TreeSearch: Story = {
+  render: () => <CategoryTree tree={{ parentOf: (r) => r.parent, defaultExpanded: 'none' }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByTestId('data-row')).toHaveLength(4);
+    await userEvent.type(c.getByTestId('table-search'), 'oral');
+    const found = ['Prescription medicines', 'Antibiotics', 'Oral antibiotics'];
+    await waitFor(() => expect(treeNames(canvasElement)).toEqual(found));
+    await expect(c.getByTestId('table-range')).toHaveTextContent('1–1 of 1');
+  },
+};
+
+export const TreePages: Story = {
+  render: () => <CategoryTree pageSize={2} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByTestId('table-range')).toHaveTextContent('1–2 of 4');
+    await userEvent.click(c.getByRole('button', { name: /^last page/ }));
+    const last = ['Medical devices', 'Thermometers', 'Bandages & plasters', 'Cosmetics & care', 'Skin care'];
+    await expect(treeNames(canvasElement)).toEqual(last);
+  },
+};
+
+export const PhoneTree: Story = {
+  render: () => <CategoryTree />,
+  globals: phone,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cards = c.getAllByTestId('data-card');
+    await expect(cards).toHaveLength(14);
+    await expect(cards[1]).toHaveAttribute('data-depth', '1');
+    await userEvent.click(c.getByRole('button', { name: 'Collapse Prescription medicines' }));
+    await expect(c.getAllByTestId('data-card')).toHaveLength(10);
   },
 };

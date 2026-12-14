@@ -15,6 +15,7 @@ export const dataTableRecipe = defineSlotRecipe({
     'scrollArea',
     'table',
     'headerRow',
+    'groupCell',
     'columnHeader',
     'checkboxCell',
     'checkbox',
@@ -35,6 +36,11 @@ export const dataTableRecipe = defineSlotRecipe({
     'cardMeta',
     'cardMetaLabel',
     'cardBadges',
+    'cardGroup',
+    'treeCell',
+    'treeContent',
+    'treeToggle',
+    'treeSpacer',
     'bulkBar',
   ],
   base: {
@@ -63,6 +69,17 @@ export const dataTableRecipe = defineSlotRecipe({
       letterSpacing: 'wider',
       color: 'ink.muted',
       whiteSpace: 'nowrap',
+    },
+    // A group heading row (DataTable's `groups`): small uppercase text in the
+    // muted colour, with room above it, like the column headings.
+    groupCell: {
+      textStyle: 'xs',
+      fontWeight: 'semibold',
+      textTransform: 'uppercase',
+      letterSpacing: 'wider',
+      color: 'ink.muted',
+      pt: '5',
+      pb: '2',
     },
     checkboxCell: { w: '10' },
     checkbox: { colorPalette: 'brand' },
@@ -107,13 +124,62 @@ export const dataTableRecipe = defineSlotRecipe({
       fontVariantNumeric: 'tabular-nums',
       '&[data-clickable]': { cursor: 'pointer', _hover: { bg: 'bg.muted' } },
       '&[data-selected]': { borderColor: 'brand.emphasized', bg: 'brand.subtle' },
+      // A tree's card (DataTable's `tree`): indented one step per level, with
+      // a thin rail per level in the space on its left, running through the gaps.
+      '&[data-tree]': {
+        position: 'relative',
+        ms: 'calc(var(--san-tree-depth, 0) * 1rem)',
+        _before: {
+          content: '""',
+          position: 'absolute',
+          insetInlineEnd: '100%',
+          top: '-2',
+          bottom: '0',
+          w: 'calc(var(--san-tree-depth, 0) * 1rem)',
+          backgroundImage: `repeating-linear-gradient(to right, transparent 0 0.4375rem,
+            var(--chakra-colors-border-emphasized) 0.4375rem 0.5625rem, transparent 0.5625rem 1rem)`,
+        },
+      },
     },
     cardCheck: { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSize: '11', ms: '-2', flexShrink: 0 },
     cardMain: { display: 'flex', flexDirection: 'column', gap: '0.5', flex: '1', minW: '0' },
     cardTitle: { textStyle: 'sm', fontWeight: 'medium', color: 'ink', truncate: true },
     cardMeta: { display: 'flex', flexWrap: 'wrap', columnGap: '3', rowGap: '0', textStyle: 'xs', color: 'ink' },
     cardMetaLabel: { color: 'ink.muted' },
+    cardGroup: {
+      textStyle: 'xs',
+      fontWeight: 'semibold',
+      textTransform: 'uppercase',
+      letterSpacing: 'wider',
+      color: 'ink.muted',
+      pt: '3',
+      px: '1',
+      '&:first-of-type': { pt: '1' },
+    },
     cardBadges: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1', flexShrink: 0 },
+
+    // Tree rows (DataTable's `tree`): the first cell is indented one step
+    // (1.5rem) per level; the chevron, or an empty box of its size, comes
+    // first, so names line up. It points right when closed, down when open.
+    treeCell: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '1',
+      minW: '0',
+      ps: 'calc(var(--san-tree-depth, 0) * 1.5rem)',
+    },
+    treeContent: { flex: '1', minW: '0' },
+    treeToggle: {
+      flexShrink: 0,
+      color: 'ink.muted',
+      '& svg': { boxSize: '4', transition: 'transform', transitionDuration: 'fast', _motionReduce: { transition: 'none' } },
+      '&[data-open] svg': { transform: 'rotate(90deg)' },
+      '&[data-touch]': { boxSize: '11', minW: '11', ms: '-2', '& svg': { boxSize: '5' } },
+      // Chakra's ghost button fills itself while aria-expanded; the chevron's turn says it already.
+      _expanded: { bg: 'transparent' },
+      _hover: { bg: 'bg.muted', color: 'ink' },
+    },
+    treeSpacer: { display: 'inline-block', flexShrink: 0, boxSize: '6', '&[data-touch]': { boxSize: '11', ms: '-2' } },
     bulkBar: {
       position: 'sticky',
       bottom: 'calc(var(--san-bottom-bar-height, 0px) + 0.5rem)',

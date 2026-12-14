@@ -24,3 +24,18 @@ export function exampleParam(name: string): string | null {
 
 // manufacturerHref is the link to one manufacturer's page.
 export const manufacturerHref = (code: string) => exampleHref('manufacturers', { code });
+
+// supplierHref is the link to one supplier's page, on a tab when given.
+export const supplierHref = (code: string, tab?: string) => exampleHref('suppliers', tab ? { code, tab } : { code });
+
+// customerHref is the link to one customer's page.
+export const customerHref = (id: string) => exampleHref('customers', { id });
+
+// categoryHref is the link to one category's page.
+export const categoryHref = (id: string) => exampleHref('categories', { id });
+
+// productHref is the link to one product's page (the Product detail example), named by its SKU.
+export const productHref = (sku: string) => exampleHref('product-detail', { sku });
+
+// userHref is the link to one user's page, on a tab when given.
+export const userHref = (id: string, tab?: string) => exampleHref('users', tab ? { id, tab } : { id });

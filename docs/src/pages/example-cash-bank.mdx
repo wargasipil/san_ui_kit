@@ -1,0 +1,49 @@
+import { AppExample } from '../AppExample';
+
+# Cash & bank
+
+Where a shop's money is, in three screens and two dialogs: the **list of accounts**, the **detail page** of one
+account with its statement and its check, and the dialogs **Move money** and **Record transaction**. It shows the
+kit's rules for lists, actions, detail pages and small forms on money, where every number has to add up.
+
+- **List** (the sidebar's "Cash & bank", after Reports): the header with **Move money** (outline) and **Add account**
+  (solid); a bar with the total money and the sum per type (cash, bank, digital wallets); then the open table
+  grouped by type with heading rows ([DataTable](#/data-table)'s `groups`). Each row has the type's icon, the name
+  with the masked number and holder (or where the cash is kept) under it, the last activity, the balance (right,
+  bold), the fast button **Move** and a "..." with Open details, Edit and Archive (red, it asks first). Clicking a
+  row opens the account.
+- **Detail**: the header (the type's icon, the name with **Active**, "type · number · holder"; **Move** outline,
+  **Record transaction** solid, Edit and Archive in "..."). While a check is due, an amber warning ("The balance has
+  not been reconciled with the bank statement since 30 Nov") links to the check tab, whose count turns amber. The
+  rail: **Summary** (the balance with its time, money in this month in green, out in red, and the facts), then the
+  **Money** group: **Statement** (All / In / Out, the month, a `DataTable` with time, description and the other side,
+  the amount in green or red, and the balance after each movement) and **Reconcile balance** for a bank or wallet,
+  **Count cash** for a cash account.
+- **Reconcile balance**: the statement's day, the balance the bank shows (typed in a [MoneyInput](#/money-input)),
+  the app's balance on that day and the difference: red, or a green "Matches". Under it, the likely causes to tick:
+  the monthly admin fee the app has not recorded yet (guessed from last month) and the last movements before the
+  statement. **Record the difference as a fee** books what is left; **Save reconciliation** records the ticked fee,
+  sets the last reconciled day and clears the warning.
+- **Count cash**: how many of each note (100.000 down to 1.000) and the coins as one amount, each line's total, the
+  counted total against the app's balance, and **Save count**.
+- **Move money** and **Record transaction** are [FormDialog](#/form-dialog)s: From, a swap button and To with their
+  balances, the amount, both balances after the move, an optional transfer fee, the date and a note; or In / Out, the
+  account, the amount, a required category (its list follows In or Out), the date, a description and an optional
+  receipt. The checks answer next to their field (two different accounts, an amount above 0 and within the balance,
+  fee included). Saving changes the balances and the statements and shows a toast.
+- **Phones**: the list becomes cards under the type headings, with Add account in the top bar and Move money in its
+  "..."; the detail page has chips (Summary, Statement, the check); the dialogs are full screen.
+- Amounts follow the page's language (`Rp 12.000.000`, `Rp 12,000,000`) with tabular figures, through `formatMoney`.
+- Everything stays in memory, and the example's clock stands on 13 December 2026, 15:10. The shop, the banks, the
+  wallet, the suppliers and every number are made up.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable` (with `groups`), `DetailPage`, `WarningBar`, `SummaryTiles`,
+  `FactList`, `StatusBadge`, `FormDialog`, `MoneyInput` and `formatMoney`, `DatePicker`, `DateTimePicker`,
+  `BusyButton`, `EmptyState`, `confirm()`, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts` (with `formTexts.ts`, `checkTexts.ts` and `statementTexts.ts`),
+in English and Indonesian; the app passes them to its `SanProvider`.
+
+<AppExample name="cash-bank" />

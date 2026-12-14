@@ -22,7 +22,8 @@ Package name: `@wargasipil/san-ui-kit`.
   `LoadingArea` for app pages), `useLoadingState` (no loader under 0.3 s, at least 0.4 s once shown, a slow line
   after 10 s, failed after 30 s), `withTimeout`, `useBusyAction` and `useFormBusy`.
 - **Components** (use only the theme and the icons): `StatusBadge`, `EmptyState`, `CodeBlock`, `Stat`, `ThemeSwitch`,
-  `LanguageSwitch`, `Avatar`, `BackButton`, `SearchInput`, `CountBadge`, `BusyButton`, `notify` / `toast`
+  `LanguageSwitch`, `Avatar`, `BackButton`, `SearchInput`, `MoneyInput` (an amount with "Rp", grouped as you type;
+  `formatMoney` shows amounts the same way), `CountBadge`, `BusyButton`, `notify` / `toast`
   (`notify.loadError` / `notify.failed`: error toasts with "Try again", the code and the time), and the sign-in
   parts `FormAlert`, `PasswordInput` (show/hide, strength bar, rule checklist), `CodeInput` (one box per digit),
   `ResendCode`, `StepBar` and `TermsCheckbox`, and the date and time pickers `DatePicker`, `TimePicker`,
@@ -31,10 +32,11 @@ Package name: `@wargasipil/san-ui-kit`.
   a sparkline) and `FactList` (label and value rows).
 - **Dates**: the helpers behind the pickers: `formatDate` ("Fri, 18 Dec 2026"), `formatRange`, `parseDateText`
   (day-first typing) and the standard values an app sends to its server (`isoDate`, `isoDateTime`).
-- **Patterns** (combine components): `PageHeader`, `ConfirmDialog` + `confirm()`, `DataTable` (cards on phones;
-  `useSort` / `SortHeader` for custom tables), notifications (`NotificationBell`, `NotificationPanel`,
+- **Patterns** (combine components): `PageHeader`, `ConfirmDialog` + `confirm()`, `DataTable` (cards on phones,
+  group heading rows, tree rows; `useSort` / `SortHeader` for custom tables), notifications (`NotificationBell`, `NotificationPanel`,
   `NotificationsPage`), the account (`AccountMenu`, `AccountPage`), `SanForm` (locks itself while it submits),
-  `FormDialog` (a small form in a dialog, full screen on phones) and `JobDialog` (the blocking window of a long
+  `FormDialog` (a small form in a dialog, full screen on phones), `FormPage` (a big form on its own page: sections
+  listed on the left with their errors, a save bar stuck to the bottom) and `JobDialog` (the blocking window of a long
   job), `GoogleSignIn` (Google's own button, optional per app) and
   `GoogleNewcomer` ("Complete your account" for a new Google account), and the financial statements: `Statement`
   (balance sheet, profit and loss, cash flow, changes in equity: brackets for negatives, foldable groups, the change

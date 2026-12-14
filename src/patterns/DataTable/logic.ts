@@ -140,6 +140,28 @@ export function pruneSelection(selected: ReadonlySet<RowKey>, existing: readonly
   return changed ? next : selected;
 }
 
+// groupRows puts rows of the same group together (DataTable's `groups`): the
+// groups in `order` first, in that order, then any other group in the order it
+// first appears. Inside a group the rows keep their order, so a sort applies
+// within each group.
+export function groupRows<T>(rows: readonly T[], of: (row: T) => string, order: readonly string[] = []): T[] {
+  const buckets = new Map<string, T[]>(order.map((g) => [g, []]));
+  for (const row of rows) {
+    const g = of(row);
+    const bucket = buckets.get(g);
+    if (bucket) bucket.push(row);
+    else buckets.set(g, [row]);
+  }
+  return [...buckets.values()].flat();
+}
+
+// groupStarts marks the rows that start a group on the page: the first row,
+// and each row whose group differs from the row before it. A group that
+// carries on from the previous page gets its heading again.
+export function groupStarts(groups: readonly string[]): boolean[] {
+  return groups.map((g, i) => i === 0 || groups[i - 1] !== g);
+}
+
 // CardRole says how a column shows on a phone, where DataTable shows a card
 // per row: the title line, a muted meta line ("Header value"), a badge at the
 // card's end, or not at all.

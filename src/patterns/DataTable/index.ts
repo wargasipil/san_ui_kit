@@ -6,9 +6,11 @@ export {
   type DataTableOwnProps,
   type DataTablePartProps,
   type DataTableRootProps,
+  type DataTableGroups,
   type DataTableSearchProps,
   type DataTableTableProps,
   type DataTableTranslations,
+  type DataTableTree,
   type DataTableView,
 } from './DataTable';
 export { SortHeader, sortHeaderTexts, useSort, type SortHeaderProps, type SortHeaderTranslations } from './sort';
@@ -17,6 +19,8 @@ export {
   clampPage,
   compareValues,
   filterRows,
+  groupRows,
+  groupStarts,
   nextSort,
   pageCount,
   pageRange,
@@ -33,3 +37,14 @@ export {
   type SortState,
   type SortValue,
 } from './logic';
+export {
+  collapseTree,
+  flattenTree,
+  pageTree,
+  parentKeys,
+  toggleExpanded,
+  topLevelCount,
+  treeParents,
+  withAncestors,
+  type TreeRow,
+} from './tree';

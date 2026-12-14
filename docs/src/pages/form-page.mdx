@@ -1,0 +1,137 @@
+import { Example } from '../Example';
+
+# FormPage
+
+A big form (many fields or sections, like a product) on its own page (see the guidelines, "Creating things", rule 5):
+one long page of section cards, the list of sections on the left, and a save bar stuck to the bottom with **Cancel**,
+**Save and add another** and **Save**. Editing uses the same page, filled in. A small form (about eight fields or
+fewer) is a [FormDialog](#/form-dialog) instead.
+
+<Example name="form-page-basic" frame="desktop" frameHeight={900} />
+
+## Parts
+
+| Part | What it does |
+| --- | --- |
+| `FormPage.Root` | The `<form>`: holds the sections' list and the save, and locks everything inside while it saves. |
+| `FormPage.Nav` | The list of sections. No props: each section registers itself. |
+| `FormPage.Section` | One card with its title (`id`, `title`, `optional`, `errors`). |
+| `FormPage.SaveBar` | The save bar (`onCancel`, `onSaveAndNew`). |
+
+```tsx
+<AppShell.Page width="detail" back="/products" bottomBar={false}>
+  <PageHeader.Root>
+    <PageHeader.Back href="#/products">Medicines</PageHeader.Back>
+    <PageHeader.Title>Add medicine</PageHeader.Title>
+  </PageHeader.Root>
+  <FormPage.Root
+    title="Add medicine"
+    dirty={dirty}
+    onSubmit={async ({ data, andNew }) => {
+      const errors = check(data);
+      setErrors(errors);
+      if (hasErrors(errors)) return false;
+      const saved = await api.createProduct(data);
+      if (!andNew) openProduct(saved.id);
+    }}
+  >
+    <FormPage.Nav />
+    <FormPage.Section id="info" title="Information" errors={count(errors.info)}>
+      …fields…
+    </FormPage.Section>
+    <FormPage.Section id="stock" title="Opening stock" optional>
+      …
+    </FormPage.Section>
+    <FormPage.SaveBar onCancel={() => history.back()} onSaveAndNew={clearForm} />
+  </FormPage.Root>
+</AppShell.Page>
+```
+
+Use `AppShell.Page width="detail"`: the form's column is about 720 px (the layout rule for forms) and the section list
+takes the room beside it. `bottomBar={false}` hides AppShell's bottom bar on phones, since the form has its own Save
+and Cancel. The page header (back link and title) is the app's, as on any page; `title` on the root is the title of
+the phone's top bar.
+
+## The section list
+
+One entry per section, in page order, with the rail look of [DetailPage](#/detail-page)'s tabs: the section in view
+lights its piece of the rail in brand and turns bold (it follows the scrolling, with an `IntersectionObserver`). A click
+scrolls to the section and moves the focus to its title. An optional section says "(optional)" in muted text; a
+section with `errors` turns red with "· 1 error" ("· 1 salah"). The list stays in place under the top bar while the
+page scrolls.
+
+## Saving
+
+`onSubmit` gets the form's fields (`data`, a `FormData`), the form, and `andNew` (true when **Save and add another**
+was pressed). It may return a promise:
+
+- While it runs, the pressed button is disabled and, after 0.3 s, shows only a spinner, keeping its width; the fields,
+  Cancel and the other save button are locked, and a second click saves once (see [Loading](#/loading)). `busy`
+  locks the form from the outside as well, for a save the app runs itself.
+- **Return `false`** when fields need answers: pass each section its `errors` count and show the answers next to the
+  fields (`Field.Root invalid` + `Field.ErrorText`). The page then scrolls to **the first section with errors** and
+  focuses its first field marked `aria-invalid` (or the section's title). The form has `noValidate`, so every answer is
+  in the app's language.
+- When it rejects, the form unlocks and an error toast says what failed, with "Try again" (`onError` replaces the
+  toast).
+- After **Save and add another** went through, `onSaveAndNew` runs (clear the form, for example by remounting it with
+  a new `key`) and the page goes back to its first field. Without `onSaveAndNew` the button is not shown.
+
+`dirty` shows "Unsaved changes" ("Perubahan belum disimpan") on the left of the save bar. Enter in a field saves with
+**Save**.
+
+## Phones
+
+Below `md` the form is **full screen** over the app (rule 4 of "Creating things"; the layout rule that hides the
+bottom bar on form pages with their own Save and Cancel): Cancel on the left, the title in the middle and Save on the
+right of its own top bar, as in FormDialog's phone form. The section list becomes a row of chips that scrolls
+sideways and stays under the top bar: the chip of the section in view is soft brand, a section with errors is red
+with its count, as DetailPage's chips. **Save and add another** is a full-width outline button at the end of the
+form. Nothing changes in your code; `fullScreen` forces one layout (`true` or `false`), the default `'auto'` follows
+the screen.
+
+<Example name="form-page-basic" frame="phone" frameHeight={760} />
+
+## Props
+
+`FormPage.Root`:
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `title` | `string` | Required. The phone's top bar title ("Add medicine"). |
+| `onSubmit` | `({ data, form, andNew }) => unknown` | Return `false` to stay and go to the first section with errors. |
+| `onError` | `(error) => void` | Replaces the error toast. |
+| `failedTitle` | `string` | The error toast's title. Default "Could not save". |
+| `busy` | `boolean` | Locks the form from the outside. |
+| `dirty` | `boolean` | Shows "Unsaved changes" in the save bar. |
+| `fullScreen` | `'auto' \| boolean` | Default `'auto'`: full screen below `md`. |
+| `translations` | | Replaces the kit's texts below. |
+
+`FormPage.Section`: `id` (unique, also the element's id), `title`, `optional`, `errors` (a count). Its children are
+the fields, stacked with the kit's field spacing.
+
+`FormPage.SaveBar`: `onCancel` (required), `onSaveAndNew`, and `saveLabel`, `saveAndNewLabel`, `cancelLabel`.
+
+`useFormPage()` gives your own piece inside the form the page's state (`sections`, `active`, `goTo(id)`, `busy`,
+`dirty`). `firstErrorSection(sections)` and `errorTotal(sections)` are the pure helpers behind the list.
+
+## Texts
+
+| Name | Kit key |
+| --- | --- |
+| `save` | `formPage.save` |
+| `saveAndNew` | `formPage.saveAndNew` |
+| `cancel` | `formPage.cancel` |
+| `saving` | `formPage.saving` (spoken while a button shows the spinner) |
+| `failed` | `formPage.failed` (the error toast's title) |
+| `dirty` | `formPage.dirty` |
+| `sections` | `formPage.sections` (the list's name for screen readers) |
+| `optional` | `formPage.optional` |
+| `errors` | `formPage.errors` ("{n} errors", "1 error") |
+
+## Styling
+
+The `sanFormPage` slot recipe (variant `layout`: `page` or `phone`): `root`, `fields`, `layout`, `nav`, `navList`,
+`navItem`, `navOptional`, `navErrors`, `section`, `sectionTitle`, `sectionOptional`, `sectionBody`, `saveBar`,
+`status`, `saveActions`, and on phones `bar`, `barTitle`, `barButton`, `chips`, `chipList`, `chip`, `saveAndNew`. See
+[Theming](#/theming).

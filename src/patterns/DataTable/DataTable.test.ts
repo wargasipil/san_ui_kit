@@ -4,6 +4,8 @@ import {
   clampPage,
   compareValues,
   filterRows,
+  groupRows,
+  groupStarts,
   nextSort,
   pageCount,
   pageRange,
@@ -126,6 +128,39 @@ describe('selection', () => {
     const s = new Set<string | number>(['a', 'b']);
     expect(pruneSelection(s, ['a', 'b', 'c'])).toBe(s);
     expect([...pruneSelection(s, ['b'])]).toEqual(['b']);
+  });
+});
+
+describe('groupRows and groupStarts', () => {
+  type Item = { id: number; kind: string };
+  const items: Item[] = [
+    { id: 1, kind: 'bank' },
+    { id: 2, kind: 'cash' },
+    { id: 3, kind: 'wallet' },
+    { id: 4, kind: 'bank' },
+    { id: 5, kind: 'other' },
+    { id: 6, kind: 'cash' },
+  ];
+  const kind = (r: Item) => r.kind;
+  it('puts the groups of `order` first, in that order, keeping the order inside each group', () => {
+    expect(groupRows(items, kind, ['cash', 'bank', 'wallet']).map((r) => r.id)).toEqual([2, 6, 1, 4, 3, 5]);
+  });
+  it('puts groups missing from `order` last, in the order they first appear', () => {
+    expect(groupRows(items, kind).map((r) => r.id)).toEqual([1, 4, 2, 6, 3, 5]);
+    expect(groupRows(items, kind, ['wallet']).map((r) => r.kind)).toEqual(['wallet', 'bank', 'bank', 'cash', 'cash', 'other']);
+  });
+  it('drops ordered groups that have no rows', () => {
+    expect(groupRows([items[0]], kind, ['cash', 'bank'])).toEqual([items[0]]);
+    expect(groupRows([], kind, ['cash'])).toEqual([]);
+  });
+  it('keeps a sort inside each group', () => {
+    const sorted = sortRows(items, { key: 'id', desc: true }, (r, k: 'id') => r[k]);
+    expect(groupRows(sorted, kind, ['cash', 'bank']).map((r) => r.id)).toEqual([6, 2, 4, 1, 5, 3]);
+  });
+  it('marks the first row of each group on a page, and the first row of the page', () => {
+    expect(groupStarts(['cash', 'cash', 'bank', 'wallet', 'wallet'])).toEqual([true, false, true, true, false]);
+    expect(groupStarts(['bank', 'bank'])).toEqual([true, false]);
+    expect(groupStarts([])).toEqual([]);
   });
 });
 

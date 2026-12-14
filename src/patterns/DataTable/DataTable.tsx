@@ -33,19 +33,22 @@ import { Toolbar } from './parts/Toolbar';
 // says where it shows (title, meta line, badge, hidden), sorting moves into a
 // small menu, and selected rows get their bulk actions in a bar at the bottom.
 //
-// Each part is its own file in parts/; the state lives in useTableState.ts,
-// the pure logic in logic.ts, the texts in texts.ts. Its looks are the
+// Each part is its own file in parts/; the state lives in useTableState.ts
+// (the tree's side in useTreeState.ts), the pure logic in logic.ts and
+// tree.ts, the texts in texts.ts. Its looks are the
 // `sanDataTable` slot recipe.
 
 export { useDataTable } from './context';
 export { dataTableTexts, type DataTableTranslations } from './texts';
 export type {
   Column,
+  DataTableGroups,
   DataTableOwnProps,
   DataTablePartProps,
   DataTableRootProps,
   DataTableSearchProps,
   DataTableTableProps,
+  DataTableTree,
   DataTableView,
 } from './types';
 

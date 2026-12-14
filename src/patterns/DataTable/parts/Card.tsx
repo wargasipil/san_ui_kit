@@ -2,7 +2,10 @@ import { chakra } from '@chakra-ui/react';
 import { cellOf, useDataTable } from '../context';
 import type { RowKey } from '../logic';
 import type { AnyColumn } from '../types';
+import type { TreeRowView } from '../useTreeState';
 import { SelectRow } from './SelectRow';
+import { treeDepth } from './TreeCell';
+import { TreeToggle } from './TreeToggle';
 
 export interface CardProps {
   row: unknown;
@@ -11,17 +14,27 @@ export interface CardProps {
   titles: AnyColumn[];
   metas: AnyColumn[];
   badges: AnyColumn[];
+  // node is the card's place in a tree (DataTable's `tree`).
+  node?: TreeRowView;
 }
 
 // Card is one row on a phone: its checkbox, the title, a muted "Header value"
-// line per meta column, and the badges at the end.
-export function Card({ row, rowKey, titles, metas, badges }: CardProps) {
+// line per meta column, and the badges at the end. In a tree the card is
+// indented one step per level with a thin rail per level on its left, and a
+// parent's open/close chevron sits before the title (the indent already
+// shows the level, so a card without children keeps no empty space).
+export function Card({ row, rowKey, titles, metas: allMetas, badges, node }: CardProps) {
   const { selectable, selected, onRowClick, styles } = useDataTable();
+  // A meta column with nothing to show (no cell, an empty value) leaves the line.
+  const metas = allMetas.filter((c) => c.cell !== undefined || cellOf(c, row) !== '');
   return (
     <chakra.li
       css={styles.card}
       data-selected={selected.has(rowKey) ? '' : undefined}
       data-clickable={onRowClick ? '' : undefined}
+      data-tree={node ? '' : undefined}
+      style={node ? treeDepth(node.depth) : undefined}
+      data-depth={node?.depth}
       onClick={onRowClick ? () => onRowClick(row) : undefined}
       data-testid="data-card"
     >
@@ -30,6 +43,7 @@ export function Card({ row, rowKey, titles, metas, badges }: CardProps) {
           <SelectRow rowKey={rowKey} size="md" testId="card-checkbox" />
         </chakra.div>
       )}
+      {node?.hasChildren && <TreeToggle row={row} rowKey={rowKey} node={node} touch />}
       <chakra.div css={styles.cardMain}>
         {titles.map((c) => (
           <chakra.div key={c.key} css={styles.cardTitle}>

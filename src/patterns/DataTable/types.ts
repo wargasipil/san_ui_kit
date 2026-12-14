@@ -26,6 +26,37 @@ export interface Column<T, K extends string = string> {
   card?: CardRole;
 }
 
+// DataTableGroups puts the rows under group headings (accounts by type,
+// products by category): a heading row in the table, a heading above the
+// cards on phones. Sorting and search work inside each group.
+export interface DataTableGroups<T> {
+  // of is the group a row belongs to (its key, for example 'cash').
+  of(row: T): string;
+  // order lists the groups in the order they show; other groups follow in
+  // the order they first appear.
+  order?: readonly string[];
+  // label is the heading of a group; it gets every row of the group (after
+  // search), so it can show a count or a sum. Default: the group's key.
+  label?(group: string, rows: readonly T[]): ReactNode;
+}
+
+// DataTableTree nests rows under a parent row (categories and their
+// sub-categories): children follow their parent, one step further in; a
+// parent has a chevron that folds its children open and closed. Rows are
+// named by the table's rowKey. Sorting works among siblings, search shows a
+// match with every row above it (all open while searching), and a page
+// counts top-level rows, so a parent never splits from its children.
+export interface DataTableTree<T> {
+  // parentOf is the key of the row this row sits under; a row without one,
+  // or whose parent is missing from the rows, shows at the top level.
+  parentOf(row: T): string | null | undefined;
+  // defaultExpanded: which parents start open (default 'all').
+  defaultExpanded?: 'all' | 'none' | readonly string[];
+  // expanded / onExpandedChange: the open parents' keys, controlled by the app.
+  expanded?: readonly string[];
+  onExpandedChange?(expanded: string[]): void;
+}
+
 // DataTableView: 'auto' shows cards below `md` and the table from `md` on.
 export type DataTableView = 'auto' | 'table' | 'cards';
 
@@ -47,6 +78,12 @@ export interface DataTableOwnProps<T, K extends string = string> {
   query?: string;
   defaultQuery?: string;
   onQueryChange?(details: { query: string }): void;
+  // groups puts the rows under group headings (see DataTableGroups); tree
+  // nests them under parent rows (see DataTableTree). Use one or the other:
+  // with both, the tree is used and the console warns (a union type that
+  // forbids both broke wrappers that spread Partial<DataTableRootProps>).
+  groups?: DataTableGroups<T>;
+  tree?: DataTableTree<T>;
   // selectable shows a checkbox per row and select-all on the page.
   selectable?: boolean;
   selection?: readonly RowKey[];

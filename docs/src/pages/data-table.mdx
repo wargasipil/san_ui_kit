@@ -56,6 +56,56 @@ The header checkbox selects every row on the current page. Selected keys survive
 keys of rows that disappear (deleted elsewhere, a reload) are dropped. `onDeleteSelected` gets the keys and the rows;
 when it returns a promise, the dialog waits and shows any error.
 
+## Groups
+
+`groups` puts the rows under heading rows, for a list with a few natural kinds (accounts by type: cash, bank, digital
+wallet). `of` names a row's group, `order` the order of the groups (others follow in the order they first appear),
+and `label` the heading; it gets the group's rows, for a count or a total. Sorting and search work inside each group;
+on phones each group's cards get the heading above them.
+
+<Example name="data-table-groups" />
+
+```tsx
+<DataTable.Root
+  rows={accounts}
+  columns={columns}
+  rowKey={(a) => a.id}
+  groups={{ of: (a) => a.type, order: ['cash', 'bank', 'wallet'], label: (type) => typeName(type) }}
+/>
+```
+
+## Tree rows
+
+`tree` nests rows under a parent row, for a tree of things such as categories and their sub-categories. `parentOf`
+names the key (the table's `rowKey`) of the row a row sits under; a row without one, or whose parent is not in the
+rows, shows at the top level. Children follow their parent, one step further in per level (any depth). A parent row
+has a chevron before its first cell (right when closed, down when open, named "Expand …" / "Collapse …" after the
+first column's value); rows without children keep the same space, so names line up. The part adds no bold: style a
+parent in your own `cell` if you want it to stand out.
+
+- **Open and closed**: `defaultExpanded` is `'all'` (the default), `'none'` or a list of keys; `expanded` with
+  `onExpandedChange` lets the app hold the open keys.
+- **Sorting** works among siblings: children stay under their parent, sorted among themselves.
+- **Search** shows each match with every row above it, all of them open while the search box has text.
+- **Pages** count top-level rows, so a parent never splits from its children; "1–4 of 4" counts them too.
+- **Selection** selects only the row ticked, never its children.
+- **Phones**: the same tree as cards, each level indented with a thin rail on its left and the same chevron (a 44 px
+  target). Loading and the empty state are unchanged.
+
+`groups` and `tree` do not mix: given both, the tree is used and the console warns.
+
+<Example name="data-table-tree" />
+
+```tsx
+<DataTable.Root
+  rows={categories}
+  columns={columns}
+  rowKey={(c) => c.id}
+  tree={{ parentOf: (c) => c.parentId, defaultExpanded: 'all' }}
+  search={textMatch((c) => [c.name])}
+/>
+```
+
 ## Phones
 
 Below `md` (768 px) the table becomes a list of cards, one per row. `card` on a column says how it shows there:
@@ -86,6 +136,8 @@ kept above AppShell's bottom bar. Checkboxes and buttons there are 44 px touch t
 | `pageSize` | `number` | Default 40. |
 | `search` | `(row, query) => boolean` | Enables the search box. |
 | `query`, `defaultQuery`, `onQueryChange` | `string` | The search text. |
+| `groups` | `{ of, order?, label? }` | Heading rows per group; see Groups above. |
+| `tree` | `{ parentOf, defaultExpanded?, expanded?, onExpandedChange? }` | Rows nested under parent rows; see Tree rows above. |
 | `selectable` | `boolean` | Checkbox per row and select-all on the page. |
 | `selection`, `defaultSelection`, `onSelectionChange` | `RowKey[]` | The selected keys. |
 | `onDeleteSelected`, `onDeleteAll` | | Enable the delete buttons; each asks first. |
@@ -108,11 +160,14 @@ they read as clickable; the sorted one says its direction to screen readers (`ar
 <Example name="sort-custom-table" />
 
 The pure functions behind the table are exported as well (`sortRows`, `compareValues`, `nextSort`, `filterRows`,
-`paginate`, `pageCount`, `pageRange`, `toggleRow`, `togglePage`, `pageSelection`, `pruneSelection`, `clampPage`) for
+`paginate`, `pageCount`, `pageRange`, `toggleRow`, `togglePage`, `pageSelection`, `pruneSelection`, `clampPage`,
+`groupRows`, `groupStarts`, and for trees `flattenTree`, `parentKeys`, `withAncestors`, `collapseTree`, `treeParents`,
+`toggleExpanded`, `topLevelCount`, `pageTree`) for
 server-side lists or tests.
 
 ## Styling
 
 The looks are the `sanDataTable` slot recipe (slots `root`, `toolbar`, `search`, `actions`, `selectionCount`,
-`deleteButton`, `scrollArea`, `table`, `headerRow`, `checkboxCell`, `checkbox`,
-`pagination`, `range`, `sortButton`, `sortIcon`). See [Theming](#/theming).
+`deleteButton`, `scrollArea`, `table`, `headerRow`, `groupCell`, `cardGroup`, `checkboxCell`, `checkbox`,
+`pagination`, `range`, `sortButton`, `sortIcon`, and for tree rows `treeCell`, `treeContent`, `treeToggle`,
+`treeSpacer`; a tree's card has `data-tree` and the `--san-tree-depth` variable). See [Theming](#/theming).

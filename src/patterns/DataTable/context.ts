@@ -6,6 +6,7 @@ import type { dataTableRecipe } from './DataTable.recipe';
 import type { RowKey, SortState, SortValue } from './logic';
 import type { dataTableTexts } from './texts';
 import type { AnyColumn } from './types';
+import type { TreeRowView } from './useTreeState';
 
 // The state DataTable.Root shares with its parts, and small column helpers
 // the parts share.
@@ -27,6 +28,14 @@ export interface DataTableState {
   pageSize: number;
   pageRows: unknown[];
   pageKeys: RowKey[];
+  // pageGroups is the group of each row of the page, and groupLabel the
+  // heading of a group; both are set only when the table has `groups`.
+  pageGroups?: string[];
+  groupLabel?(group: string): ReactNode;
+  // pageTree is each page row's place in the tree (depth, children, open)
+  // and toggleOpen folds a parent open or closed; set only with `tree`.
+  pageTree?: TreeRowView[];
+  toggleOpen(key: RowKey): void;
   selectable: boolean;
   selected: ReadonlySet<RowKey>;
   setSelected(next: ReadonlySet<RowKey>): void;
@@ -64,4 +73,12 @@ export function cellOf(c: AnyColumn, row: unknown): ReactNode {
   if (v == null) return '';
   if (v instanceof Date) return v.toLocaleString();
   return String(v);
+}
+
+// nameOf names a row in labels (a tree row's open/close button): the value of
+// the first column that has one, as text.
+export function nameOf(columns: readonly AnyColumn[], row: unknown): string {
+  const v: SortValue = columns.find((c) => c.value)?.value?.(row);
+  if (v == null) return '';
+  return v instanceof Date ? v.toLocaleString() : String(v);
 }

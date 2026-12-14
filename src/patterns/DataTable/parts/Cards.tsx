@@ -1,7 +1,7 @@
 import { chakra } from '@chakra-ui/react';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { isSortable, useDataTable } from '../context';
-import { type CardRole, cardRoles } from '../logic';
+import { type CardRole, cardRoles, groupStarts } from '../logic';
 import type { DataTableTableProps } from '../types';
 import { BulkBar } from './BulkBar';
 import { Card } from './Card';
@@ -12,9 +12,11 @@ import { TableState } from './TableState';
 
 // Cards is the table on phones: one card per row, a row above them with
 // select-all and the sort menu, and the bulk bar while rows are selected.
+// With `groups`, a heading starts each group's cards; with `tree`, cards nest (Card).
 export function Cards({ empty, css, ...rest }: DataTableTableProps) {
   const t = useDataTable();
-  const { columns, pageRows, pageKeys, styles } = t;
+  const { columns, pageRows, pageKeys, pageGroups, styles } = t;
+  const starts = pageGroups ? groupStarts(pageGroups) : [];
   const roles = useMemo(() => cardRoles(columns), [columns]);
   const layout = useMemo(() => {
     const byRole = (role: CardRole) => columns.filter((c) => roles.get(c.key) === role);
@@ -41,7 +43,14 @@ export function Cards({ empty, css, ...rest }: DataTableTableProps) {
       ) : (
         <chakra.ul css={styles.cardList} aria-label={t.label} aria-busy={t.load.show || undefined}>
           {pageRows.map((row, i) => (
-            <Card key={pageKeys[i]} row={row} rowKey={pageKeys[i]} {...layout} />
+            <Fragment key={pageKeys[i]}>
+              {starts[i] && pageGroups && (
+                <chakra.li css={styles.cardGroup} data-testid="data-group">
+                  {t.groupLabel?.(pageGroups[i])}
+                </chakra.li>
+              )}
+              <Card row={row} rowKey={pageKeys[i]} node={t.pageTree?.[i]} {...layout} />
+            </Fragment>
           ))}
         </chakra.ul>
       )}

@@ -1,0 +1,63 @@
+import { Example } from '../Example';
+
+# MoneyInput
+
+A field for an amount of money: "Rp" before it, the digits grouped while you type (**12.000.000** in Indonesian,
+**12,000,000** in English), tabular figures, and the caret kept next to the digit it was at, also when you type in
+the middle. Its value is a whole number, or `null` when the field is empty; never text.
+
+<Example name="money-input-basic" />
+
+```tsx
+<Field.Root required>
+  <Field.Label>Amount</Field.Label>
+  <MoneyInput value={amount} onValueChange={({ value }) => setAmount(value)} name="amount" />
+</Field.Root>
+```
+
+- **Typing**: only digits count; letters, spaces and separators are dropped, and leading zeros go. Backspace right
+  after a separator removes the digit before it (Delete, the digit after it), so the caret never seems stuck.
+- **Whole amounts**: Rupiah has no cents in daily use, so there is no decimal part. At most 15 digits (the largest
+  amount a JavaScript number holds exactly).
+- **Forms**: with `name`, a hidden input carries the plain number (`12000000`), so a form submit or
+  [FormDialog](#/form-dialog)'s `FormData` reads it without parsing.
+- **Field**: put it in a Chakra `Field.Root` for the label, required and invalid states (the error text goes in
+  `Field.ErrorText`). Checks such as "more than the balance" are the app's.
+- **Language**: the separator follows the page's language (`useT().lang`); switching the language rewrites the
+  field.
+
+## Showing amounts
+
+The same helpers show amounts outside a field, so a page and its inputs agree:
+
+| Function | Result |
+| --- | --- |
+| `formatMoney(12000000, 'id')` | `Rp 12.000.000` |
+| `formatMoney(12000000, 'en')` | `Rp 12,000,000` |
+| `formatMoney(-15000, 'id')` | `−Rp 15.000` (a real minus sign) |
+| `formatMoney(3715000, 'id', { sign: true, currency: '' })` | `+3.715.000` (money in) |
+| `parseMoney('12.000.000')` | `12000000` |
+| `moneyText(148305000, 'id')` | `148.305.000` (the field's text) |
+
+`reformatMoney(text, caret, lang, options)` is the typing logic itself (the new text, caret and value), for a
+custom field.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` | `number \| null` | `null` |
+| `onValueChange` | `({ value }) => void` | |
+| `currency` | `string \| null` | `'Rp'`; `null` shows none |
+| `allowNegative` | `boolean` | `false`; a `-` at the start makes it negative |
+| `name` | `string` | Adds the hidden input with the plain number. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `placeholder` | `string` | `'0'` |
+
+Other props are Chakra `Input` props (`onBlur`, `disabled`, `aria-label`, `ref`, ...). Pass `css` to style the input
+itself, for example a bigger amount: `css={{ fontSize: 'xl', fontWeight: 'semibold' }}`.
+
+## Styling
+
+The looks are the `sanMoneyInput` slot recipe (slots `root`, `currency`, `input`; variants `size` and `currency`).
+See [Theming](#/theming).

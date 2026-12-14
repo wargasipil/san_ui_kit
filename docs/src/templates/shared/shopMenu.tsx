@@ -7,15 +7,20 @@ import {
   PillIcon,
   SettingsIcon,
   ShoppingCartIcon,
+  UserIcon,
+  UsersIcon,
+  WalletIcon,
 } from 'lucide-react';
 import type { AppKey } from './messages';
 
 type T = I18n<AppKey>['t'];
 
 // The pharmacy shop's one menu tree (guidelines section 5): Inventory is a
-// parent with its pages (stock, batches, manufacturers, suppliers); the
-// financial statements are a parent, "Reports", with one page each (Detail
-// pages rule 10), apart from the Analytics dashboard.
+// parent with its pages (stock, batches, categories, manufacturers,
+// suppliers), then
+// Customers; the financial statements are a parent, "Reports", with one page
+// each (Detail pages rule 10), apart from the Analytics dashboard; Cash &
+// bank (the shop's accounts) and the staff's user accounts follow them.
 export const shopMenuOf = (t: T): MenuTree => [
   { value: 'home', label: t('shop.menu.home'), icon: <LayoutDashboardIcon /> },
   { value: 'sales', label: t('shop.menu.sales'), icon: <ShoppingCartIcon /> },
@@ -27,10 +32,12 @@ export const shopMenuOf = (t: T): MenuTree => [
     children: [
       { value: 'stock', label: t('shop.menu.stock') },
       { value: 'batches', label: t('shop.menu.batches') },
+      { value: 'categories', label: t('shop.menu.categories') },
       { value: 'manufacturers', label: t('shop.menu.manufacturers') },
       { value: 'suppliers', label: t('shop.menu.suppliers') },
     ],
   },
+  { value: 'customers', label: t('shop.menu.customers'), icon: <UserIcon /> },
   {
     items: [
       { value: 'analytics', label: t('shop.menu.analytics'), icon: <ChartColumnIcon /> },
@@ -45,6 +52,8 @@ export const shopMenuOf = (t: T): MenuTree => [
           { value: 'equity', label: t('shop.menu.equity') },
         ],
       },
+      { value: 'money', label: t('shop.menu.money'), icon: <WalletIcon /> },
+      { value: 'users', label: t('shop.menu.users'), icon: <UsersIcon /> },
       { value: 'settings', label: t('shop.menu.settings'), icon: <SettingsIcon /> },
     ],
   },

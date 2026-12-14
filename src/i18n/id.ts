@@ -92,6 +92,17 @@ export const id: KitDict = {
   'formDialog.close': 'Tutup',
   'formDialog.failed': 'Gagal menyimpan',
 
+  'formPage.save': 'Simpan',
+  'formPage.saveAndNew': 'Simpan & tambah lagi',
+  'formPage.cancel': 'Batal',
+  'formPage.saving': 'Menyimpan',
+  'formPage.failed': 'Gagal menyimpan',
+  'formPage.dirty': 'Perubahan belum disimpan',
+  'formPage.sections': 'Bagian formulir',
+  'formPage.optional': '(opsional)',
+  'formPage.errors': '{n} salah',
+  'formPage.errors_one': '1 salah',
+
   'job.note': 'Jangan tutup halaman ini.',
   'job.cancel': 'Batalkan',
   'job.step': 'Langkah {n} dari {total}',
@@ -218,6 +229,8 @@ export const id: KitDict = {
   'table.pageItem': 'halaman {page}',
   'table.lastPageItem': 'halaman terakhir, halaman {page}',
   'table.range': '{from}–{to} dari {total}',
+  'table.expand': 'Buka {name}',
+  'table.collapse': 'Tutup {name}',
 
   'picker.chooseDate': 'Pilih tanggal',
   'picker.chooseTime': 'Pilih jam',

@@ -4,6 +4,77 @@ All notable changes to this package. Versions follow [Semantic Versioning](https
 0.x, a breaking change is a minor bump. New entries are written from the changesets in `.changeset/` when a version
 is made (`npx changeset version`); pending changes are there until then.
 
+## 0.2.0
+
+### Minor Changes
+
+- Add `MoneyInput`, group heading rows in `DataTable`, and the Cash & bank example.
+  
+  - `MoneyInput`: a field for an amount of money with "Rp" before it. The digits are grouped as you type (12.000.000
+    in Indonesian, 12,000,000 in English), the caret stays next to the digit it was at, Backspace over a separator
+    removes the digit beside it, and the value is a whole number (or `null`), with a hidden input for form submits.
+    The helpers `formatMoney`, `parseMoney`, `moneyText` and `reformatMoney` show and read amounts the same way.
+  - `DataTable` takes `groups` (`of`, `order`, `label`): a heading row per group in the table and a heading above
+    each group's cards on phones; sorting and search work inside each group. `groupRows` and `groupStarts` are
+    exported for custom tables. New recipe slots `groupCell` and `cardGroup`.
+  - Docs: a MoneyInput page, a Groups section on the DataTable page, two new guidelines in "Data and actions", and the
+    Cash & bank example (accounts grouped by type with totals, an account's summary and statement with a running
+    balance, reconciling a bank balance, counting a cash drawer, and the Move money and Record transaction dialogs).
+    The pharmacy examples' sidebar gains "Cash & bank".
+- Add `FormPage` and tree rows in `DataTable`.
+  
+  - `FormPage` (`Root`, `Nav`, `Section`, `SaveBar`): a big form on its own page. Section cards register themselves
+    in a list on the left (the section in view lights up; optional ones say so; a section with errors is red with its
+    count), and a save bar is stuck to the bottom with "Unsaved changes", Cancel, "Save and add another" (when
+    `onSaveAndNew` is given) and Save. `onSubmit` locks the form while it runs (the pressed button shows only a
+    spinner), shows an error toast when it fails, and when it returns `false` the page goes to the first section with
+    errors. Below `md` the form is full screen with Cancel and Save in its top bar and the sections as chips. Recipe
+    `sanFormPage`; helpers `firstErrorSection`, `errorTotal`, `formPageLayout`; hook `useFormPage`.
+  - `DataTable` takes `tree` (`parentOf`, `defaultExpanded`, `expanded`, `onExpandedChange`): rows nest under their
+    parent, indented per level, with a chevron that folds a parent open and closed. Siblings sort within their parent,
+    search keeps each match's ancestors (open while searching), pages count top-level rows, and phones show the same
+    tree as indented cards with a rail per level. The pure helpers (`flattenTree`, `withAncestors`, `collapseTree`,
+    `pageTree`, ...) are exported. New recipe slots `treeCell`, `treeContent`, `treeToggle`, `treeSpacer`.
+  - Docs: a FormPage page, a "Tree rows" section on the DataTable page, guidelines rule 5 in "Creating things" and a
+    tree guideline in "Data and actions".
+
+### Patch Changes
+
+- Examples: categories, users.
+  
+  - Docs: a new pharmacy example built from the kit's parts. **Categories** (Inventory > Categories): the list is a
+    `DataTable` `tree` of groups and their sub-categories (two levels, the first two groups open) with each category's
+    description and medicine count, a group's count being its own medicines plus its sub-categories'; a detail page
+    with Summary, Medicines and (on a group) Sub-categories tabs; an Add / Edit category dialog whose parent is a group
+    or none. Archive is refused, with the number of medicines or sub-categories to move first, while the category is
+    not empty. **Users** (Users): an open table of staff accounts with role badge, branch, last sign-in (a green dot
+    while online) and status, filtered by role, branch and status; a detail page with Summary, Role & access (a
+    read-only matrix of what each role may do, the user's role column tinted), Password & sessions (sign out one device
+    or all) and Activity; an Add / Edit user dialog with an email check, a role select that describes each role, and an
+    invitation by email or a temporary password. The owner's account cannot be deactivated. Everything is made up and
+    kept in memory.
+- examples: products list and add form
+  
+  - Docs: a new pharmacy example, **Products** (the sidebar's Products, titled "Medicines"). The list: the count,
+    Import (a note for now) and Add medicine, a search by name, SKU or barcode, a filter (category group or
+    sub-category, low / out of stock, expiry within 3 months) with chips, and an open table with the stock badges (Low,
+    Out) and the nearest expiry with a badge (red under a month, amber for one or two months). The add / edit page is
+    built by `FormPage`: Information (photo, name, optional SKU made from the name, category, barcode), Units & prices
+    (unit rows that grow and shrink; a bigger unit may not be cheaper than the units it holds), optional Opening stock
+    with the `DatePicker`, Manufacturer & supplier, and Label & barcode (Prescription only follows the category). The
+    section list counts each section's errors; Cancel asks first when something changed. Everything is made up and
+    kept in memory.
+  - Docs: links to a product's page (`productHref`) now open the Product detail example.
+- Examples: suppliers, customers.
+  
+  - Docs: two new pharmacy examples built from the kit's parts. **Suppliers** (Inventory > Suppliers): a list with
+    three summary tiles (owed, past due, open POs), a debt column coloured by due state and a fast Pay button only on
+    the rows that owe; a detail page with overdue-bill warnings, Orders (PO), Bills & payments and Medicines & prices
+    tabs; Add / Edit supplier and Pay bills dialogs (`MoneyInput`, `DatePicker`). **Customers** (a new Customers menu
+    item): a list sorted by the latest purchase with BPJS / NPWP badges and a "Needs attention" column; a detail page
+    with an allergy warning taken from the customer's note, Purchases, Prescriptions and Owed tabs; Add / Edit
+    customer (BPJS and NPWP number checks) and Receive payment dialogs. Everything is made up and kept in memory.
+
 ## 0.1.1
 
 ### Patch Changes

@@ -8,6 +8,7 @@ import type { dataTableRecipe } from './DataTable.recipe';
 import {
   clampPage,
   filterRows,
+  groupRows,
   nextSort,
   paginate,
   pruneSelection,
@@ -16,13 +17,16 @@ import {
   sortRows,
 } from './logic';
 import { dataTableTexts } from './texts';
+import { topLevelCount } from './tree';
 import type { AnyColumn, DataTableOwnProps } from './types';
+import { layoutTree, treePage, treeSearch, useShapeWarning, useTreeOpen } from './useTreeState';
 
 export type TableStateProps<T, K extends string> = Omit<DataTableOwnProps<T, K>, 'children' | 'ref'>;
 
 // useTableState holds DataTable.Root's state: sort, page, query and selection
 // (each controlled or not), the rows of the current page, the view (table or
-// cards) and which delete is being confirmed.
+// cards) and which delete is being confirmed. With `tree`, the rows nest
+// under their parents (useTreeState.ts) and a page counts top-level rows.
 export function useTableState<T, K extends string>({
   rows,
   columns,
@@ -38,6 +42,8 @@ export function useTableState<T, K extends string>({
   query: queryProp,
   defaultQuery = '',
   onQueryChange,
+  groups: groupsProp,
+  tree,
   selectable = false,
   selection,
   defaultSelection,
@@ -85,12 +91,41 @@ export function useTableState<T, K extends string>({
   const setSelected = useCallback((next: ReadonlySet<RowKey>) => setSelectionList([...next]), [setSelectionList]);
   const [asking, setAsking] = useState<'selected' | 'all' | null>(null);
 
+  useShapeWarning(groupsProp, tree);
+  const groups = tree ? undefined : groupsProp;
+  const treeOpen = useTreeOpen(rows, rowKey, tree);
+  const searching = search !== undefined && query.trim() !== '';
+
   const value = useCallback((row: T, key: K) => byKey.get(key)?.value?.(row), [byKey]);
-  const filtered = useMemo(() => filterRows(rows, query, search), [rows, query, search]);
-  const sorted = useMemo(() => sortRows(filtered, sort, value), [filtered, sort, value]);
-  const current = clampPage(page, sorted.length, pageSize);
-  const pageRows = useMemo(() => paginate(sorted, current, pageSize), [sorted, current, pageSize]);
+  const filtered = useMemo(
+    () => (tree ? treeSearch(rows, rowKey, tree, query, search) : filterRows(rows, query, search)),
+    [rows, rowKey, tree, query, search],
+  );
+  const sorted = useMemo(() => {
+    const byValue = sortRows(filtered, sort, value);
+    return groups ? groupRows(byValue, groups.of, groups.order) : byValue;
+  }, [filtered, sort, value, groups]);
+  // A tree's pages count top-level rows, so a parent never splits from its children.
+  const shownTree = useMemo(
+    () => (tree ? layoutTree(sorted, rowKey, tree, treeOpen.open, searching) : undefined),
+    [tree, sorted, rowKey, treeOpen.open, searching],
+  );
+  const total = shownTree ? topLevelCount(shownTree) : sorted.length;
+  const current = clampPage(page, total, pageSize);
+  const arranged = useMemo(
+    () => (shownTree ? treePage(shownTree, current, pageSize, treeOpen.open, searching) : undefined),
+    [shownTree, current, pageSize, treeOpen.open, searching],
+  );
+  const pageRows = useMemo(
+    () => arranged?.rows ?? paginate(sorted, current, pageSize),
+    [arranged, sorted, current, pageSize],
+  );
   const pageKeys = useMemo(() => pageRows.map(rowKey), [pageRows, rowKey]);
+  const pageGroups = useMemo(() => (groups ? pageRows.map(groups.of) : undefined), [pageRows, groups]);
+  const groupLabel = useMemo(() => {
+    if (!groups) return undefined;
+    return (group: string) => groups.label?.(group, sorted.filter((r) => groups.of(r) === group)) ?? group;
+  }, [groups, sorted]);
 
   // Rows deleted elsewhere leave the selection.
   useEffect(() => {
@@ -113,12 +148,16 @@ export function useTableState<T, K extends string>({
       setSort(nextSort(sort, key as K, isDescFirst(byKey.get(key as K) as AnyColumn)));
       setPage(1);
     },
-    sortedCount: sorted.length,
+    sortedCount: total,
     page: current,
     setPage,
     pageSize,
     pageRows,
     pageKeys,
+    pageGroups,
+    groupLabel,
+    pageTree: arranged?.view,
+    toggleOpen: treeOpen.toggle,
     selectable,
     selected,
     setSelected,

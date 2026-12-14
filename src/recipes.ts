@@ -14,6 +14,7 @@ import { languageSwitchRecipe } from './components/LanguageSwitch/LanguageSwitch
 import { passwordInputRecipe } from './components/PasswordInput/PasswordInput.recipe';
 import { resendCodeRecipe } from './components/ResendCode/ResendCode.recipe';
 import { searchInputRecipe } from './components/SearchInput/SearchInput.recipe';
+import { moneyInputRecipe } from './components/MoneyInput/MoneyInput.recipe';
 import { statRecipe } from './components/Stat/Stat.recipe';
 import { statusBadgeRecipe } from './components/StatusBadge/StatusBadge.recipe';
 import { stepBarRecipe } from './components/StepBar/StepBar.recipe';
@@ -34,6 +35,7 @@ import { accountRecipe } from './patterns/Account/Account.recipe';
 import { confirmDialogRecipe } from './patterns/ConfirmDialog/ConfirmDialog.recipe';
 import { dataTableRecipe } from './patterns/DataTable/DataTable.recipe';
 import { formDialogRecipe } from './patterns/FormDialog/FormDialog.recipe';
+import { formPageRecipe } from './patterns/FormPage/FormPage.recipe';
 import { googleNewcomerRecipe } from './patterns/GoogleNewcomer/GoogleNewcomer.recipe';
 import { googleSignInRecipe } from './patterns/GoogleSignIn/GoogleSignIn.recipe';
 import { jobDialogRecipe } from './patterns/JobDialog/JobDialog.recipe';
@@ -63,6 +65,7 @@ export const slotRecipes = {
   sanLanguageSwitch: languageSwitchRecipe,
   sanToast: toastRecipe,
   sanSearchInput: searchInputRecipe,
+  sanMoneyInput: moneyInputRecipe,
   sanConfirmDialog: confirmDialogRecipe,
   sanDataTable: dataTableRecipe,
   sanPageHeader: pageHeaderRecipe,
@@ -72,6 +75,7 @@ export const slotRecipes = {
   sanLoadingArea: loadingAreaRecipe,
   sanForm: sanFormRecipe,
   sanFormDialog: formDialogRecipe,
+  sanFormPage: formPageRecipe,
   sanJobDialog: jobDialogRecipe,
   sanFormAlert: formAlertRecipe,
   sanStepBar: stepBarRecipe,

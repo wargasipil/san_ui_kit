@@ -1,0 +1,59 @@
+import { AppExample } from '../AppExample';
+
+# Users
+
+The staff accounts of a pharmacy in two screens and one dialog: the **list** of accounts with their role and branch,
+the **detail page** with a read-only access matrix, the devices signed in and the activity, and the dialog **Add
+user**. It shows rights that follow a role (change the role to change what someone may do), an account that can be
+switched off but never deleted, and a rule that hides an action instead of refusing it.
+
+- **List** (the sidebar's Users): the page header with the number of people and **Add user** (solid); a toolbar with
+  search by name or email, **Filter** (role, branch, status; the active filters show as chips) and a "..." menu
+  (columns, export CSV). The open table leads with the initials, the name and the email under it, then the **role**
+  as a badge in the brand's soft colour (Owner, Admin, Pharmacist, Cashier), the **branch** ("All branches" or one
+  branch), the **last sign-in** (a green dot and "Active now" while the person uses the app, else the day and time,
+  or only the day when it is more than a week ago) and the **status** (Active green, Inactive grey). A branch filter
+  shows that branch's staff and the staff of every branch. There is **no fast button**; the row's "..." holds Open
+  details, Edit, Reset password and **Deactivate** (red, it asks first). An inactive account offers **Activate**
+  there instead (not red: nothing is lost, so it does not ask). The **owner's account cannot be deactivated**: the
+  item is hidden on that row and page, so the shop always keeps someone who can manage users.
+- **Detail**: the header (back to the list, initials, the name with Active or Inactive, "role · branch · email";
+  **Reset password** (outline, it asks first, then "Reset link sent to ..."), **Edit** (solid) and "..." with
+  Deactivate). The rail: **Summary**, the **Access** group with **Role & access** and **Password & sessions**, and the
+  **History** group with **Activity**. Summary has tiles (the last sign-in and its device; a cashier's sales this
+  month with their total; the devices still signed in) and the facts (name, email, role, branch, created).
+- **Role & access**: one line, "Tika's role is **Cashier**. Access follows the role; change the role with Edit.",
+  then the **access matrix**: a row per right (sell at the till, give discounts, see cost prices, edit medicines &
+  prices, receive goods, financial reports, manage users) and a column per role, a green check or a muted dash in
+  each cell (screen readers hear "Allowed" / "Not allowed"). The person's own role column is tinted in the brand's
+  soft colour with its heading in the brand colour. The matrix is read-only: it is a plain Chakra `Table` in the
+  example (`parts/AccessMatrix.tsx`), styled with the kit's tokens and the open table's heading look, not a kit part.
+  On **phones** the tab shows only the person's role as a list, "Access of Cashier", and **Compare roles** opens the
+  full matrix, which scrolls sideways.
+- **Password & sessions**: when the password was last changed (or that the invitation is still open), then the
+  active sessions in a `DataTable` (device and kind, place, last used) with **Sign out** on each device and **Sign out
+  all**, both asking first; the device the page runs on is marked "This device" and stays signed in. Deactivating an
+  account signs it out everywhere.
+- **Activity**: a `DataTable` of the person's recent actions (time, action, detail) with a search box. Every action
+  needs a right of the person's role, so a cashier's log holds sales but no discounts.
+- **Add user** / **Edit**: a [FormDialog](#/form-dialog) with the name and the email (required; the email must look
+  like one and belong to no other account), the **role** (a select whose options say in one line what each role may
+  do; the shop has one owner, so the owner's role and branch are locked) and the **branch**. A new account gets an
+  **invitation by email** (a switch, on at first) or, with the switch off, a **temporary password** in a
+  [PasswordInput](#/password-input) with the kit's rules. The status is not in the form: it is a menu action. After
+  saving, the user's page opens.
+- **Phones**: the list becomes cards (initials, name, email, "role · branch", the last sign-in, the status, "...");
+  Add sits in the top bar; the detail page has chips (Summary, Role & access, Password & sessions, Activity); the
+  dialog is full screen.
+- Everything stays in memory and the example's clock stands on 13 December 2026. The shop, every person, email,
+  device and number are made up; a cashier's sales tile is the sum of the sales in their activity.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable`, `DetailPage`, `SummaryTiles`, `FactList`, `StatusBadge`,
+  `FormDialog`, `PasswordInput`, `SearchInput`, `EmptyState`, `SanIcon`, `confirm()`, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts` (with `detailTexts.ts`, `accessTexts.ts` and `formTexts.ts`),
+in English and Indonesian; the app passes them to its `SanProvider`.
+
+<AppExample name="users" />
