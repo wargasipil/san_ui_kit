@@ -9,7 +9,9 @@ The page of one thing: a product, an order, a supplier, a run. It follows the ru
    identifying line, and the actions on the right: one solid main action, others outline, the rest (archive, delete)
    in a "..." menu.
 2. **Grouped vertical tabs** to the left of the content hold everything about the thing, on every detail page, even
-   with only a few tabs. The first tab is the summary.
+   with only a few tabs. The first tab is the summary. The selected tab's content sits in a **white card** next to the
+   tabs, with a title row: the tab's name, a small muted count, and a search box or a button on the right. Tables
+   inside stay open and the card holds no other card; on phones the card sits under the chips.
 3. The tabs use the **rail** style: a thin line down the list; the selected tab lights its piece of the line in brand
    and its label turns brand and bold, with no fill. Each tab has a flat Lucide icon; groups have small uppercase
    headings; a count sits on the right and turns amber when something inside needs action.
@@ -25,8 +27,9 @@ The page of one thing: a product, an order, a supplier, a run. It follows the ru
    `actions`: they do not render.
 9. **On phones** the tabs become one row of scrolling chips under the name, in the desktop order without the group
    headings; the selected chip has the brand's soft fill and scrolls into view; counts stay, amber when needed; the
-   row sticks under the top bar. Inside [AppShell](#/app-shell) the main action and the "..." menu move into the top
-   bar.
+   row sticks under the top bar. Inside [AppShell](#/app-shell) the actions move into the
+   [bottom action bar](#/app-shell): the main action solid on the right, the first fast action outline on its left,
+   the rest in the top bar's "..." menu; the navigation bottom bar is hidden on the page.
 
 A supplier with four tabs, at desktop and at phone width (scroll the desktop frame to see the one-line header; press
 "See invoices" in the warning bar):
@@ -53,7 +56,7 @@ A whole product page inside the app shell, with a role switch: [Product detail](
     <DetailPage.Warnings items={warnings} />
     <DetailPage.Tabs>
       <DetailPage.Panel value="summary">…tiles and facts…</DetailPage.Panel>
-      <DetailPage.Panel value="batches" actions={<Button>Add batch</Button>}>
+      <DetailPage.Panel value="batches" count="4 batches" actions={<Button>Add batch</Button>}>
         <DataTable.Root … />
       </DetailPage.Panel>
     </DetailPage.Tabs>
@@ -67,7 +70,9 @@ A whole product page inside the app shell, with a role switch: [Product detail](
 | `DetailPage.Header` | `title` (the page's h1), `back` (`{ label, href, onClick }`), `media` (an `<img>` or a Lucide icon), `status` (a [StatusBadge](#/status-badge)), `subtitle` (one identifying line) and `actions`. Draws the one-line header too. |
 | `DetailPage.Warnings` | A [WarningBar](#/warning-bar) whose links open the warning's `tab`. A warning whose tab the role cannot open keeps its text and loses its link. |
 | `DetailPage.Tabs` | The rail (from `md`) or the chips (phones) next to its children, the panels. |
-| `DetailPage.Panel` | One tab's content: `value`, `title` (the tab's label by default, `null` for none) and `actions` on the right of the title. Only the selected panel renders. |
+| `DetailPage.Document` | A document's two columns: its children on the left, `side` on the right (one column below `lg`). |
+| `DetailPage.Card` | A white card with its title row: `title`, `count`, `actions`. Panels and documents are made of it. |
+| `DetailPage.Panel` | One tab's content, in a white card: `value`, `title` (the tab's label by default, `null` for none), `count` (small and muted after the title) and `actions` on the right of the title (a search box, a button). Only the selected panel renders. |
 
 ### Tabs
 
@@ -93,9 +98,64 @@ hold (a tab the role cannot open, an old link) shows the first tab.
 
 `actions` takes `main` (the one solid button), `others` (outline buttons; icon buttons in the one-line header) and
 `more` (the "..." menu; `destructive: true` shows an entry in red). Each is `{ value, label, icon?, href?, onSelect?,
-destructive? }`, the same shape as [AppShell](#/app-shell)'s page actions. Inside AppShell on phones the main action
-becomes the top bar's icon button and `others` join the "..." menu there; do not add `AppShell.PageActions` as well.
-Outside AppShell the actions stay under the name on phones.
+destructive? }`, the same shape as [AppShell](#/app-shell)'s page actions. Inside AppShell on phones they go where a
+child page's actions go ([Phone actions](#/app-shell)):
+
+- **Bottom action bar**, fixed at the bottom, at most two buttons of equal width: `others[0]` outline on the left,
+  `main` solid on the right (one alone takes the whole row). It replaces the navigation bottom bar; the page gets
+  bottom padding so the last card is never under it, and toasts and stuck parts sit above it.
+- **Top bar "..."**: the rest of `others`, then `more`.
+- A `quiet` main action stays a plain brand icon in the top bar instead (`others` and `more` then go to the "...").
+
+Do not add `AppShell.PageActions` as well. The page's `DetailPage.Header` (picture, name, status, subtitle) stays in
+the content; the top bar's title is the `AppShell.Page` title (the menu item's label unless set). Outside AppShell the
+actions stay under the name on phones.
+
+```tsx
+<AppShell.Page width="detail" back="/purchases" title="Purchase order">
+  <DetailPage.Root tabs={tabs} value={tab} onValueChange={({ value }) => setTab(value)}>
+    {/* phone: Print (outline, left) and Receive (solid, right) in the action bar, Cancel order in "..." */}
+    <DetailPage.Header title="PO-0042" actions={{ main: receive, others: [print], more: [cancelOrder] }} />
+    …
+  </DetailPage.Root>
+</AppShell.Page>
+```
+
+## The tab card
+
+Each panel is a white card (the `surface` colour, so dark mode follows) with a 1 px border, next to the rail. Its title
+row holds the title (an h2), an optional `count` and the `actions`, which wrap under the title when the card is narrow.
+Put a list straight inside: a `DataTable` stays open, with no border of its own. A [FactList](#/fact-list) inside the
+card drops its own box, so the summary's facts sit in the same card as its tiles; do not add another bordered box
+inside a panel.
+
+```tsx
+<DetailPage.Panel
+  value="stock"
+  count="1,284 medicines"
+  actions={<SearchInput size="sm" w={{ base: 'full', md: '60' }} placeholder="Search medicine" />}
+>
+  <DataTable.Root rows={rows} columns={columns} rowKey={(r) => r.sku} size="sm">
+    <DataTable.Table />
+    <DataTable.Pagination />
+  </DataTable.Root>
+</DetailPage.Panel>
+```
+
+A whole warehouse page with these cards: [Warehouses](#/example-warehouses).
+
+## Documents
+
+A document (a sale, a purchase order, a prescription) is one page without tabs (Detail pages rule 2): give
+`DetailPage.Root` no tabs and put a `DetailPage.Document` under the header. Its children (the lines) take the wide
+column on the left, `side` (payment, totals, information) the narrow one on the right; below `lg` they stack. Each
+part is a `DetailPage.Card`: the white card with its title row (`title`, `count`, `actions`), the same card a tab's
+panel draws.
+
+<Example name="detail-page-document" frame="desktop" frameHeight={560} />
+
+Whole document pages: a sale in [Orders](#/example-orders), a prescription in
+[Prescriptions](#/example-prescriptions).
 
 ## The tab in the URL
 
@@ -129,12 +189,14 @@ Use `replace` so the browser's Back button leaves the page instead of walking th
 - The rail and the chips are a navigation of the page's sections (`<nav aria-label="Sections">` with buttons and
   `aria-current`), since group headings are not allowed inside an ARIA tablist. Each group's list is named by its
   heading.
-- A count that needs action reads "4, needs action". The panel is a `<section>` named by its title (an h2).
+- A count that needs action reads "4, needs action". Counts follow the reader's number format (1.284 in
+  Indonesian). The panel is a `<section>` named by its title (an h2).
 - Chips are 44 px high on phones.
 
 ## Logic for your own tests
 
-`tabSections(tree)`, `flatTabs(tree)`, `resolveTab(tabs, value)`, `countTone(tab)`, `warningsForTabs(items, tabs)`,
+`tabSections(tree)`, `flatTabs(tree)`, `resolveTab(tabs, value)`, `countTone(tab)`, `tabCountText(count, lang)`,
+`warningsForTabs(items, tabs)`,
 `compactShown(headerBottom, stickyTop)` and `chipScrollLeft(row, chip)` are exported.
 
 ## Styling

@@ -1,7 +1,8 @@
 import { chakra } from '@chakra-ui/react';
-import { AppShell, NotificationBell, notify, useT } from '@wargasipil/san-ui-kit';
+import { AppShell, type MenuTree, NotificationBell, notify, useT } from '@wargasipil/san-ui-kit';
 import { PillIcon } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { profileHref } from './links';
 import type { AppKey } from './messages';
 import { shopMenuOf, shopNotesOf } from './shopMenu';
 
@@ -16,16 +17,23 @@ export interface ShopFrameProps {
   // router here.
   pages?: readonly string[];
   onNavigate?(page: string): void;
+  // menu replaces the shop's full menu tree, for a role that sees fewer pages
+  // (the cashier's short menu).
+  menu?: MenuTree;
+  // user is the signed-in person's name in the account menu (default Rina).
+  user?: string;
   children: ReactNode;
 }
 
 // ShopFrame is the pharmacy app around its pages: the AppShell with the
-// shop's menu, the top bar (the app icon with the notification bell next to
-// it, on phones a back arrow on child pages) and the phone's bottom bar. An
-// app writes it once.
-export function ShopFrame({ page, pages = [], onNavigate, children }: ShopFrameProps) {
+// shop's menu, the top bar (desktop: the shop's icon and name, the bell, the
+// switches and the account menu; phones: the bell, or a back arrow on child
+// pages, then the page title and the page's actions) and the phone's bottom
+// bar. An app writes it once.
+export function ShopFrame({ page, pages = [], onNavigate, menu: own, user = 'Rina', children }: ShopFrameProps) {
   const { t } = useT<AppKey>();
-  const menu = useMemo(() => shopMenuOf(t), [t]);
+  const full = useMemo(() => shopMenuOf(t), [t]);
+  const menu = own ?? full;
   const [unread, setUnread] = useState(['s1', 's2']);
   const notes = shopNotesOf(t).map((n) => ({ ...n, unread: unread.includes(n.id) }));
 
@@ -39,7 +47,13 @@ export function ShopFrame({ page, pages = [], onNavigate, children }: ShopFrameP
         if (pages.includes(value)) onNavigate?.(value);
         else notify(t('shop.notBuilt'), 'info', t('shop.notBuiltHint', { page: String(item.label) }));
       }}
-      account={{ name: 'Rina', subtitle: shopName, onSignOut: () => notify(t('shop.signedOut'), 'success') }}
+      account={{
+        name: user,
+        subtitle: shopName,
+        // The account item opens the My profile example.
+        href: profileHref(),
+        onSignOut: () => notify(t('shop.signedOut'), 'success'),
+      }}
       sidebarStorageKey={null}
     >
       <AppShell.TopBar

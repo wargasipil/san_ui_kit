@@ -1,7 +1,8 @@
 import type { SystemStyleObject } from '@chakra-ui/react';
 
 // The top bar of AppShell. Desktop: brand, search | bell, switches, account.
-// Phone: back or app icon, bell | search, the page's main action, "...".
+// Phone: bell (back arrow on child pages), the page title | search, the
+// page's top-bar actions, "...". The brand is desktop only.
 // Every icon in the bar is brand indigo (brand.fg).
 export const topBarStyles = {
   topBar: {
@@ -22,7 +23,6 @@ export const topBarStyles = {
   },
   brand: {
     order: 0,
-    display: 'inline-flex',
     alignItems: 'center',
     gap: '2.5',
     minW: '0',
@@ -32,8 +32,8 @@ export const topBarStyles = {
     textDecoration: 'none',
     rounded: 'md',
     focusRing: 'outside',
-    // On a child page the back arrow takes the brand's place on phones.
-    '&[data-child]': { display: { base: 'none', md: 'inline-flex' } },
+    // Phones show the page title instead (TopTitle).
+    display: { base: 'none', md: 'inline-flex' },
   },
   brandIcon: {
     display: 'flex',
@@ -43,12 +43,30 @@ export const topBarStyles = {
     flexShrink: 0,
     '& > *': { maxW: '100%', maxH: '100%' },
   },
-  // Phones show the app icon only; the page names itself in its content.
-  brandName: { srOnly: { base: true, md: false }, fontWeight: 'semibold', textStyle: 'md', truncate: true },
+  brandName: { fontWeight: 'semibold', textStyle: 'md', truncate: true },
+  // The page title on phones (the h1 there; PageHeader.Title is from md on).
+  topTitle: {
+    order: 2,
+    display: { base: 'block', md: 'none' },
+    flex: '0 1 auto',
+    minW: '0',
+    m: '0',
+    px: '1',
+    textStyle: 'md',
+    fontWeight: 'semibold',
+    color: 'ink',
+    truncate: true,
+  },
   back: { order: 0, display: { base: 'inline-flex', md: 'none' } },
   topBarSearch: { order: { base: 3, md: 1 }, display: 'flex', alignItems: 'center', minW: '0' },
   topBarSpacer: { order: 2, flex: '1' },
-  topBarNotifications: { order: { base: 1, md: 3 }, display: 'flex', alignItems: 'center' },
+  topBarNotifications: {
+    order: { base: 1, md: 3 },
+    display: 'flex',
+    alignItems: 'center',
+    // A child page shows the back arrow and no bell on phones.
+    '&[data-child]': { display: { base: 'none', md: 'flex' } },
+  },
   topBarActions: {
     order: 4,
     display: { base: 'none', md: 'flex' },

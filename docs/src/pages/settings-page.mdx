@@ -1,0 +1,92 @@
+import { Example } from '../Example';
+
+# SettingsPage
+
+An app's settings: the shop's name, the branches, the printer, backups. Settings are many small values in a few
+groups, changed now and then, and saved together:
+
+1. **A grouped section menu** on the left (from `md` on), like the detail page's rail: small uppercase group headings,
+   each section with a flat Lucide icon, the open one filled in the brand's soft colour. Keep the open section in the
+   URL (`?section=general`) so a link can open it.
+2. **Each section is a stack of white cards.** A card has a title and a muted line under it, then its rows: the
+   setting's name in bold and a muted help line on the left, the control on the right, a thin line between rows.
+3. **Saving is per page, not per field.** After the first change a dark bar ends the cards and sticks to the bottom:
+   "2 unsaved changes", **Discard** and the solid **Save**. Save may be async: it turns busy and a failure shows a
+   toast with "Try again". Leaving with unsaved changes (another section, another page, closing the tab) asks first:
+   **Leave** or **Stay here**.
+4. **The danger card** (`tone="danger"`, a red border and a red title) holds actions that replace or delete a lot,
+   such as restoring a backup. It sits last in its section, and its action asks with
+   [ConfirmDialog](#/confirm-dialog)'s **type to confirm**: the user types the shop's name before the red button works.
+5. **On phones** the page starts as the list of sections under their group headings, each row showing the section's
+   current value ("Apotek Sehat", "3", "v2.4.1"). A row opens its section full screen under a back arrow; the labels
+   sit above the controls (a switch stays on the right of its label: `inline`), and the unsaved bar becomes the page's
+   bottom bar ("1 change", Discard, Save): give the page `AppShell.Page bottomBar={changes === 0}`.
+6. **Roles**: leave out the sections a role cannot open; a group left empty loses its heading.
+
+Change the name or the switch to see the bar, then open another section; Backups holds the danger card:
+
+<Example name="settings-page-basic" frame="desktop" frameHeight={560} />
+
+<Example name="settings-page-basic" frame="phone" frameHeight={700} />
+
+A whole shop's settings inside the app shell: [Shop settings](#/example-shop-settings). A page of cards without a
+section menu (a user's own profile): [My profile](#/example-profile).
+
+## Parts
+
+```tsx
+const changes = countChanges(values, saved);
+const guard = useUnsavedGuard(changes);
+const go = async (next: string | null) => {
+  if (await guard.ask()) setSection(next);
+};
+
+<AppShell.Page bottomBar={changes === 0}>
+  <PageHeader.Root>…</PageHeader.Root>
+  <SettingsPage.Root sections={groups} value={section} onValueChange={({ value }) => go(value)}>
+    <SettingsPage.Card title="Shop" description="Shown on receipts">
+      <SettingsPage.Row label="App name" help="Above the menu" htmlFor="name">
+        <Input id="name" … />
+      </SettingsPage.Row>
+      <SettingsPage.Row label="Prescription scan required" labelId={scanId} inline>
+        <Switch.Root ids={{ label: 'scan' }} …>…</Switch.Root>
+      </SettingsPage.Row>
+    </SettingsPage.Card>
+    <SettingsPage.Card tone="danger" title="Restore from backup">…</SettingsPage.Card>
+    <SettingsPage.UnsavedBar count={changes} onDiscard={reset} onSave={save} />
+  </SettingsPage.Root>
+</AppShell.Page>
+```
+
+| Part | What it is |
+| --- | --- |
+| `SettingsPage.Root` | The menu (from `md`) or the phone's list, and the open section's cards (its children). `sections` are the groups; `value` is the open section, `null` for none (phones show the list, desktop the first section); `onValueChange({ value })`. `translations` replaces its texts. |
+| `SettingsPage.Card` | A white card: `title`, `description`, `actions` on the right of the title (a button), `tone="danger"`. Works without Root too (a page of cards such as a profile). A DataTable inside draws no box of its own. |
+| `SettingsPage.Row` | One setting: `label`, `help`, `error` (red, under the control), `htmlFor` (the label becomes a `<label>` of that control) or `labelId` (for a group or a switch), `inline` (phones keep the label on the left). |
+| `SettingsPage.UnsavedBar` | The dark save bar: `count` (shows while above 0), `onDiscard`, `onSave` (a promise keeps Save busy). |
+
+### Sections
+
+```ts
+const groups: SettingsSectionGroup[] = [
+  {
+    label: 'Shop',
+    items: [
+      { value: 'general', label: 'General', icon: <StoreIcon />, summary: 'Apotek Sehat' },
+      { value: 'branches', label: 'Branches', icon: <GitBranchIcon />, summary: '3' },
+    ],
+  },
+  { label: 'System', items: [{ value: 'backups', label: 'Backups', icon: <DatabaseBackupIcon /> }] },
+];
+```
+
+`summary` is the section's current value, shown at the end of its phone row.
+
+### Helpers
+
+| Helper | What it does |
+| --- | --- |
+| `countChanges(current, saved, keys?)` | The number of changed settings (one per key, arrays and plain objects compared by content), for the bar. |
+| `useUnsavedGuard(count)` | While `count` > 0 the browser asks before the tab closes, and `ask()` asks "Leave without saving?" (resolves `true` to move on). Call it before a section switch or a route change. |
+| `sameValue(a, b)` | The comparison `countChanges` uses. |
+| `settingsGroups`, `flatSettingsSections`, `resolveSettingsSection`, `openSettingsSection` | The group list without empty groups or repeated sections, all sections in order, the section shown on desktop, the section open on phones. |

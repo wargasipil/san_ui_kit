@@ -164,8 +164,10 @@ export function groupStarts(groups: readonly string[]): boolean[] {
 
 // CardRole says how a column shows on a phone, where DataTable shows a card
 // per row: the title line, a muted meta line ("Header value"), a badge at the
-// card's end, or not at all.
-export type CardRole = 'title' | 'meta' | 'badge' | 'hidden';
+// card's end, the main number at the end of the title line ('value': a total,
+// a price), the row's main action as a full-width button under the card
+// ('action'), or not at all.
+export type CardRole = 'title' | 'meta' | 'badge' | 'value' | 'action' | 'hidden';
 
 // cardRoles gives each column (by key) its role on a card: the column's own
 // `card`, else meta; when no column is the title, the first shown column is.

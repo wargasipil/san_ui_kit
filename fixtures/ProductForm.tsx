@@ -9,7 +9,8 @@ import { useStoryText } from './storyText';
 
 export interface ProductFormProps {
   // onSave runs with the form's values after the checks pass.
-  onSave(values: Record<string, FormDataEntryValue>, andNew: boolean): unknown;
+  // With `secondary`, it also gets the action that saved ('save' or 'draft').
+  onSave(values: Record<string, FormDataEntryValue>, andNew: boolean, action?: string): unknown;
   onCancel?(): void;
   // busy locks the form from the outside.
   busy?: boolean;
@@ -17,6 +18,12 @@ export interface ProductFormProps {
   fullScreen?: 'auto' | boolean;
   // strip is the strip's price; the default (12.000) is under ten tablets, an error.
   strip?: number;
+  // secondary adds "Save draft", the save bar's secondary action.
+  secondary?: boolean;
+  // nav: false leaves the section list out.
+  nav?: boolean;
+  // summary adds the save bar's summary line ("Total 3 units", a price).
+  summary?: boolean;
 }
 
 type Errors = { name?: string; strip?: string };
@@ -25,6 +32,7 @@ const TABLET = 1500;
 
 export function ProductForm(props: ProductFormProps) {
   const { onSave, onCancel = () => {}, busy, andNew = true, fullScreen, strip = 12000 } = props;
+  const { secondary = false, nav = true, summary = false } = props;
   const { t, error } = useStoryText();
   const [errors, setErrors] = useState<Errors>({});
   const [dirty, setDirty] = useState(false);
@@ -38,14 +46,15 @@ export function ProductForm(props: ProductFormProps) {
       dirty={dirty}
       fullScreen={fullScreen}
       onChange={() => setDirty(true)}
-      onSubmit={async ({ data, andNew: again }) => {
+      onSubmit={async ({ data, andNew: again, action }) => {
         const next: Errors = {};
         if (String(data.get('name') ?? '').trim() === '') next.name = t('story.formPage.nameRequired');
         if (Number(data.get('strip') ?? 0) < TABLET * 10) next.strip = t('story.formPage.priceError');
         setErrors(next);
         if (Object.keys(next).length > 0) return false;
         try {
-          await onSave(Object.fromEntries(data), again);
+          const values = Object.fromEntries(data);
+          await (secondary ? onSave(values, again, action) : onSave(values, again));
         } catch (e) {
           throw error(e);
         }
@@ -53,7 +62,7 @@ export function ProductForm(props: ProductFormProps) {
         setDirty(false);
       }}
     >
-      <FormPage.Nav />
+      {nav && <FormPage.Nav />}
       <FormPage.Section id="info" title={t('story.formPage.info')} errors={count(['name'])}>
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
           <Field.Root required invalid={!!errors.name}>
@@ -120,6 +129,8 @@ export function ProductForm(props: ProductFormProps) {
       </FormPage.Section>
       <FormPage.SaveBar
         onCancel={onCancel}
+        secondaryAction={secondary ? { value: 'draft', label: t('story.formPage.saveDraft') } : undefined}
+        summary={summary ? { label: t('story.formPage.total'), value: 'Rp 155.500' } : undefined}
         onSaveAndNew={
           andNew
             ? () => {

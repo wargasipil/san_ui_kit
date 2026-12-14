@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { useShell } from './context';
+import { defaultPage, useShell } from './context';
 
 // Page widths: lists and tables use the full width, detail pages and forms
 // are centred at a readable width.
@@ -19,21 +19,29 @@ export function maxWidthOf(width: PageWidth | (string & {})): string {
 }
 
 // useIsoLayoutEffect: useLayoutEffect warns during server rendering.
-const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
+export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
+
+export interface PageStateInput {
+  back: string | AppShellBack | true | undefined;
+  bottomBar: boolean;
+  account: boolean;
+  title: string | false | undefined;
+}
 
 // usePageState tells the bars about the current page: a child page (back
-// arrow), the bottom bar's visibility and whether it is the Account page.
-export function usePageState(back: string | AppShellBack | true | undefined, bottomBar: boolean, account: boolean) {
+// arrow, no navigation bar), the bottom bar's visibility, whether it is the
+// Account page and its title in the phone's top bar.
+export function usePageState({ back, bottomBar, account, title }: PageStateInput) {
   const { setPage, backAction } = useShell();
   const child = back !== undefined;
   const backHref = typeof back === 'string' ? back : typeof back === 'object' ? back.href : undefined;
   backAction.current = typeof back === 'object' ? back.onClick : undefined;
   useIsoLayoutEffect(() => {
-    setPage({ child, backHref, bottomBar, account });
-  }, [setPage, child, backHref, bottomBar, account]);
+    setPage({ child, backHref, bottomBar, account, title });
+  }, [setPage, child, backHref, bottomBar, account, title]);
   useIsoLayoutEffect(
     () => () => {
-      setPage({ child: false, bottomBar: true, account: false });
+      setPage(defaultPage);
       backAction.current = undefined;
     },
     [setPage, backAction],

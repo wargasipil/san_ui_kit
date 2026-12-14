@@ -138,7 +138,14 @@ export function ReconcilePanel({ account: a, store }: { account: Account; store:
             {t(left < 0 ? 'cash.rec.asFee' : 'cash.rec.asIncome')}
           </BusyButton>
         )}
-        <BusyButton colorPalette="brand" size="sm" onClick={save} data-testid="save-reconcile">
+        {/* Outline on phones: the action bar below holds the screen's one solid button. */}
+        <BusyButton
+          colorPalette="brand"
+          variant={{ base: 'outline', md: 'solid' }}
+          size="sm"
+          onClick={save}
+          data-testid="save-reconcile"
+        >
           <CheckIcon />
           {t('cash.rec.save')}
         </BusyButton>

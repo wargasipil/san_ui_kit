@@ -10,6 +10,7 @@ import { FilterButton } from './FilterButton';
 import { FilterChips } from './FilterChips';
 import { ListTiles } from './ListTiles';
 import { NoSuppliers } from './NoSuppliers';
+import { PhoneFilters } from './PhoneFilters';
 import type { RowActions } from './RowMenu';
 import { TableMenu } from './TableMenu';
 
@@ -28,7 +29,8 @@ export interface ListViewProps {
 // header with its count and "Add supplier", the three tiles (owed, past due,
 // open POs), the toolbar (search, Filter, "..."), the filter chips, then the
 // open table. A row opens the supplier; Pay shows on the rows the shop owes.
-// On phones: cards.
+// On phones: the title in the top bar, Add as the round + button, the
+// search with one filter button (PhoneFilters), then cards.
 export function ListView({ shop, rows, totals, actions, onAdd, onArchiveMany }: ListViewProps) {
   const { t, n } = useT<SupKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -37,6 +39,7 @@ export function ListView({ shop, rows, totals, actions, onAdd, onArchiveMany }: 
   const columns = useMemo(() => columnsOf({ t, n, actions, hidden, phone }), [t, n, actions, hidden, phone]);
   const shown = useMemo(() => applyFilter(rows, filter), [rows, filter]);
   const active = rows.filter((r) => r.s.status === 'active').length;
+  const exportRows = () => notify(t('sup.exported', { n: shown.length }), 'success');
 
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
@@ -70,15 +73,12 @@ export function ListView({ shop, rows, totals, actions, onAdd, onArchiveMany }: 
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('sup.searchPlaceholder')} />
+          <PhoneFilters filter={filter} onChange={setFilter} onExport={exportRows} />
           <FilterButton filter={filter} onApply={setFilter} />
-          <DataTable.Actions>
+          <DataTable.Actions hideBelow="md">
             <DataTable.SelectionInfo />
             <ArchiveSelected onArchive={onArchiveMany} />
-            <TableMenu
-              hidden={hidden}
-              onToggleColumn={toggleColumn}
-              onExport={() => notify(t('sup.exported', { n: shown.length }), 'success')}
-            />
+            <TableMenu hidden={hidden} onToggleColumn={toggleColumn} onExport={exportRows} />
           </DataTable.Actions>
         </DataTable.Toolbar>
         <FilterChips filter={filter} onChange={setFilter} />

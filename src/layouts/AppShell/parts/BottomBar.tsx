@@ -10,14 +10,17 @@ export interface AppShellBottomBarProps extends HTMLChakraProps<'nav'> {
   ref?: Ref<HTMLElement>;
 }
 
-// BottomBar is the phone's navigation (below `md`), exactly three items:
+// BottomBar is the phone's navigation (below `md`), exactly three items on
+// one line:
 //   left   the current page (BottomCurrent)
-//   middle the menu button (soft brand), opening the menu drawer with every
-//          item and a search
+//   middle the menu button (solid brand, a white icon, no label), opening
+//          the menu drawer with every item and a search
 //   right  the account (BottomAccount), opening the Account page
-// It hides on pages with bottomBar={false} and while the keyboard is open,
-// and keeps clear of the iPhone's home indicator (safe area). Toasts read its
-// data-san-bottom-bar mark to sit above it (the `sanToast` recipe).
+// The two side items share one fixed width, so the bar is symmetric. It
+// hides on child pages (they show their action bar instead), on pages with
+// bottomBar={false} and while the keyboard is open, and keeps clear of the
+// iPhone's home indicator (safe area). Toasts read its data-san-bottom-bar
+// mark to sit above it (the `sanToast` recipe).
 export function AppShellBottomBar({ css, ...rest }: AppShellBottomBarProps) {
   const styles = useStyles();
   const shell = useShell();

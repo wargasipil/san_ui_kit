@@ -1,0 +1,37 @@
+import { AppExample } from '../AppExample';
+
+# Shop dashboard
+
+The pharmacy's home page, one per role. The owner (or an admin) sees how the shop is doing and what needs doing; a
+cashier sees her own shift. A switch at the top of the example (and `?role=owner` or `?role=cashier` in its link)
+shows both; an app shows the signed-in person's view and has no switch.
+
+- **Owner / admin**: the greeting for the time of day with the shop and the date, the **period** button (Today, Last 7
+  days, This month) and the solid **Open cashier**. Four tiles: **Revenue**, **Profit** (with its margin) and **Sales**
+  (with the average sale), each with its change against the period before (a green or red arrow), and **Cash on hand**.
+  Then the **7-day revenue** chart (kit `BarChart`: this week's bars with today solid, last week as a dashed line, an
+  **Analytics** link) next to **Needs action**: red lines are urgent (expired batches, supplier bills overdue), amber
+  soon (low stock, POs awaiting goods), indigo for information (active prescriptions); each line opens the example
+  page where it is handled (the batches, the supplier's bills, the purchase orders...). Under them: **Best sellers**
+  (each opens the medicine), **Per cashier** and **Recent activity** (each opens its sale, PO or stock count).
+- **Cashier** (Dewi, with a short menu: Dashboard, Cashier, Orders, Prescriptions, Products, Customers): the greeting
+  with her shift, her tiles (**My sales**, **Items sold** with the average sale, **Last sale**), **My sales per hour**
+  (the current hour solid, the same hour last week dashed) and **For this shift** (prescriptions to fill, her draft
+  order, closing the till at 16:00). Her performance over a week or a month is the same page with another period, so
+  there is no separate "My performance" page.
+- **Phones**: the tiles two by two with short money ("Rp 4,81 jt"); **Needs action** comes before the chart (people
+  act first), then the rest in one column. The cashier's page shows her tiles, **For this shift**, the chart, and a
+  big **Open cashier** stuck just above the bottom bar. On the owner's phone the top bar shows the page title
+  (the greeting hides) and Open cashier as a cart icon, since it adds nothing; the period button stays on the page.
+- The tiles and lists follow the period; the 7-day chart stays. The clock is fixed at Monday 14 Dec 2026, 15:40 (an
+  app reads the real time).
+- Kit parts: `AppShell` (page actions, the role's shorter `menu`), `PageHeader`, `Stat`, `BarChart`. The shop and
+  every name and number in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="shop-dashboard" />

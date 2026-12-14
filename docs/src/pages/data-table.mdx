@@ -8,7 +8,32 @@ with every key, so the app sends one request.
 
 `DataTable.Root` alone renders the standard layout (search, table, pages):
 
-<Example name="data-table-basic" />
+<Example name="data-table-basic" onPage />
+
+## The card
+
+On a list page the table is one white card on the grey page: the toolbar, the filter chips (any part you put in the
+root), the table and the pagination sit in it, with a thin border and about 14 px padding. The table inside stays
+open: its row lines run to the card's sides and its first column lines up with the toolbar. The page title and its
+main action stay outside, on the grey. Nothing to add: `DataTable.Root` draws the card itself.
+
+- **Inside a white box** the table draws no card of its own, so there is never a card in a card. `DetailPage.Panel`
+  does this for you; for your own card or a dialog, wrap it in `DataTableSurface`, or set `surface="plain"` on the
+  table:
+
+```tsx
+<DataTableSurface value="plain">
+  <MyCard>
+    <DataTable.Root rows={rows} columns={columns} rowKey={(r) => r.id} />
+  </MyCard>
+</DataTableSurface>
+```
+
+- **Phones** show the rows as cards of their own, so there the toolbar and the cards sit on the page with no card
+  around them.
+
+The root carries `data-surface="card"` or `"plain"` and `data-view="table"` or `"cards"`; the card shows only with
+both `card` and `table`.
 
 ## Columns
 
@@ -35,7 +60,7 @@ appear in one of the fields, ignoring case.
 
 Give `DataTable.Root` children to lay the table out yourself, for example to put your own buttons in the toolbar:
 
-<Example name="data-table-selection" />
+<Example name="data-table-selection" onPage />
 
 | Part | What it shows |
 | --- | --- |
@@ -48,6 +73,8 @@ Give `DataTable.Root` children to lay the table out yourself, for example to put
 | `DataTable.DeleteAll` | Shown with `onDeleteAll`. |
 | `DataTable.Table` | The table, with the skeleton rows while it loads and the empty and no-match states. `empty` replaces the empty state. On phones, the cards. |
 | `DataTable.SortMenu` | Sorting from a small menu (the cards use it; a toolbar may too). |
+| `DataTable.FilterSheet` | Phones only: the filter button after the search box and its bottom sheet; see Phone filters. |
+| `DataTable.FilterSheetSection` | A titled block inside the FilterSheet (the period, a filter). |
 | `DataTable.Pagination` | "1–40 of 95" and the page buttons. |
 
 `useDataTable()` gives a part of your own the table's state (rows, sort, page, selection).
@@ -63,7 +90,7 @@ wallet). `of` names a row's group, `order` the order of the groups (others follo
 and `label` the heading; it gets the group's rows, for a count or a total. Sorting and search work inside each group;
 on phones each group's cards get the heading above them.
 
-<Example name="data-table-groups" />
+<Example name="data-table-groups" onPage />
 
 ```tsx
 <DataTable.Root
@@ -94,7 +121,7 @@ parent in your own `cell` if you want it to stand out.
 
 `groups` and `tree` do not mix: given both, the tree is used and the console warns.
 
-<Example name="data-table-tree" />
+<Example name="data-table-tree" onPage />
 
 ```tsx
 <DataTable.Root
@@ -115,9 +142,14 @@ Below `md` (768 px) the table becomes a list of cards, one per row. `card` on a 
 | `'title'` | The card's first line, in bold. |
 | `'meta'` | A muted line of "Header value" pairs (the default). |
 | `'badge'` | At the card's end, such as a StatusBadge. |
+| `'value'` | The row's main number (a total, a price), bold at the end of the title line, above the badges. |
+| `'action'` | The row's main action (Receive, Pay, Fill at cashier), a full-width row under the card. Pressing it does not open the row; a cell that renders nothing leaves no row. |
 | `'hidden'` | Not on the card. |
 
-Without any `'title'`, the first shown column is the title. The search stays on top, sorting moves into a small menu
+Without any `'title'`, the first shown column is the title. A list's phone card reads: the title and its main number on
+the first line, the code or date and the status badge on the second, and the row's fast button across the card when
+it is the card's main action (the Purchase orders and Prescriptions examples). A card with a `'value'` carries
+`data-value`, and its value cell `data-testid="card-value"`; the action row is `data-testid="card-action"`. The search stays on top, sorting moves into a small menu
 ("Sort: Took"; choosing the sorted column again flips it), and with `selectable` each card keeps its checkbox, with
 select-all above the cards. While rows are selected, the count and **Delete selected** sit in a bar at the bottom,
 kept above AppShell's bottom bar. Checkboxes and buttons there are 44 px touch targets.
@@ -125,6 +157,63 @@ kept above AppShell's bottom bar. Checkboxes and buttons there are 44 px touch t
 <Example name="data-table-cards" frame="phone" frameHeight={720} />
 
 `view="table"` keeps the table on phones (it scrolls sideways), and `view="cards"` shows cards at any width.
+
+## Phone filters
+
+A phone list's toolbar is the search box and **one filter button** (a sliders icon) right after it. Its badge counts
+the filters that are on (none at 0). It opens a bottom sheet **Filter & sort** with, top to bottom: the sections you
+give it (`DataTable.FilterSheetSection`: the period, the filters), a **Sort** section built from the sortable columns
+(a check on the current column, then Ascending | Descending), the toolbar's "..." items (`actions`: Columns, Export
+CSV) and a footer with **Reset** (only with `onReset`) and **Done**. Filters apply as the user taps, so there is no
+Apply step; Done just closes the sheet.
+
+- `DataTable.FilterSheet` renders nothing from `md` on. Give your desktop controls (the period picker, the **Filter**
+  popover, the "..." menu, the removable filter chips) Chakra's `hideBelow="md"`, so phones show the button instead.
+- While a FilterSheet shows, the cards draw no sort menu of their own: sorting lives in the sheet.
+- The status chips (`QuickFilter`) fold into one status button on phones by themselves; see [QuickFilter](#/quick-filter).
+
+```tsx
+<DataTable.Root rows={shown} columns={columns} rowKey={(r) => r.no} search={textMatch((r) => [r.no, r.customer])}>
+  <DataTable.Toolbar>
+    <DataTable.Search />
+    <DataTable.FilterSheet
+      count={filtersOn}
+      onReset={clearFilters}
+      actions={[
+        { value: 'columns', label: 'Columns', onSelect: openColumns },
+        { value: 'csv', label: 'Export CSV', icon: <icons.download />, onSelect: exportCsv },
+      ]}
+    >
+      <DataTable.FilterSheetSection title="Period">
+        <PeriodChips value={period} onChange={setPeriod} />
+      </DataTable.FilterSheetSection>
+      <DataTable.FilterSheetSection title="Payment">
+        <PaymentChips value={payment} onChange={setPayment} />
+      </DataTable.FilterSheetSection>
+    </DataTable.FilterSheet>
+    <PeriodPicker hideBelow="md" />
+    <FilterPopover hideBelow="md" />
+    <MoreMenu hideBelow="md" />
+  </DataTable.Toolbar>
+  <QuickFilter label="Status" value={status} onValueChange={({ value }) => setStatus(value)} items={chips} />
+  <DataTable.Table />
+  <DataTable.Pagination />
+</DataTable.Root>
+```
+
+| FilterSheet prop | Type | Default |
+| --- | --- | --- |
+| `count` | `number`, the filters on: the badge, and the button's name ("Filter and sort, 2 filters on") | `0` |
+| `onReset` | `() => void`; shows **Reset** | |
+| `actions` | `{ value, label, icon?, onSelect? }[]`, plain rows; tapping one closes the sheet and calls `onSelect` | |
+| `sort` | `boolean`, the Sort section | `true` |
+| `children` | `DataTable.FilterSheetSection` blocks | |
+| `translations` | replaces any of its texts (`filterSort`, `title`, `sort`, `more`, `reset`, `done`, …) | |
+
+`DataTable.FilterSheetSection` takes a `title` (a small uppercase heading that also names the group for screen
+readers) and children: any controls of your own, such as a row of 44 px `Button`s with `aria-pressed` for the period
+(`PeriodChips` and `PaymentChips` above stand for those). `sortOptions(columns, sort)` lists the sortable columns the
+Sort section shows.
 
 ## Root props
 
@@ -146,6 +235,7 @@ kept above AppShell's bottom bar. Checkboxes and buttons there are 44 px touch t
 | `onRowClick` | `(row) => void` | |
 | `size` | `'sm' \| 'md' \| 'lg'` | Default `'sm'`. |
 | `view` | `'auto' \| 'table' \| 'cards'` | Default `'auto'`: cards below `md`, the table from `md`. |
+| `surface` | `'card' \| 'plain'` | Default `'card'` on a page, `'plain'` inside `DetailPage.Panel` or `DataTableSurface`; see The card above. |
 | `translations` | | Replaces any of the `table.*` texts (`search`, `deleteAll`, `range`, …). |
 
 Every `onXChange` gets a details object (`{ page }`, `{ selection }`, …), as Chakra's components do. Chakra style
@@ -170,4 +260,7 @@ server-side lists or tests.
 The looks are the `sanDataTable` slot recipe (slots `root`, `toolbar`, `search`, `actions`, `selectionCount`,
 `deleteButton`, `scrollArea`, `table`, `headerRow`, `groupCell`, `cardGroup`, `checkboxCell`, `checkbox`,
 `pagination`, `range`, `sortButton`, `sortIcon`, and for tree rows `treeCell`, `treeContent`, `treeToggle`,
-`treeSpacer`; a tree's card has `data-tree` and the `--san-tree-depth` variable). See [Theming](#/theming).
+`treeSpacer`; a tree's card has `data-tree` and the `--san-tree-depth` variable; the phone filter sheet
+`filterButton`, `sheet`, `sheetHandle`, `sheetHeader`, `sheetTitle`, `sheetClose`, `sheetBody`, `sheetSection`,
+`sheetSectionTitle`, `sheetOptions`, `sheetOption`, `sheetOptionLabel`, `sheetOptionCheck`, `sheetSegment`,
+`sheetFooter`). See [Theming](#/theming).

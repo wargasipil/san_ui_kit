@@ -1,7 +1,7 @@
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { notify } from '../../components/Toast';
 import { useBusyAction } from '../../loading';
-import { afterSubmit, type FormPageIntent, intentOf } from './logic';
+import { actionOf, afterSubmit, type FormPageIntent, intentOf } from './logic';
 
 // useSubmit is FormPage.Root's save: it runs onSubmit once at a time
 // (Loading rule 3: the fields, Cancel and the other save button are locked
@@ -19,6 +19,9 @@ export interface FormPageSubmitDetails {
   form: HTMLFormElement;
   // andNew: the save came from "Save and add another".
   andNew: boolean;
+  // action is 'save', 'saveAndNew', or the value of the save bar's
+  // secondaryAction when that button saved.
+  action: string;
 }
 
 export interface SubmitOptions {
@@ -52,10 +55,11 @@ export function useSubmit({ onSubmit, onError, failedTitle, focusFirstError, sav
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const next = intentOf((event.nativeEvent as SubmitEvent).submitter);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const next = intentOf(submitter);
     setIntent(next);
     returned.current = undefined;
-    const result = await action.run({ data: new FormData(form), form, andNew: next === 'saveAndNew' });
+    const result = await action.run({ data: new FormData(form), form, andNew: next === 'saveAndNew', action: actionOf(submitter) });
     const outcome = afterSubmit(result, returned.current, next);
     if (outcome === 'invalid') setAfter('errors');
     else if (outcome === 'new') {

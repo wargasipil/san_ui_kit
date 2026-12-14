@@ -1,4 +1,4 @@
-import { Text } from '@chakra-ui/react';
+import { Button, Text } from '@chakra-ui/react';
 import {
   AppShell,
   DetailPage,
@@ -155,7 +155,19 @@ function Page({ cashier = false, defaultValue, warnings = true, onValueChange }:
         {values
           .filter((v) => v !== 'summary')
           .map((v) => (
-            <DetailPage.Panel key={v} value={v}>
+            <DetailPage.Panel
+              key={v}
+              value={v}
+              count={v === 'batches' ? t('story.detail.batchCount', { n: 4 }) : undefined}
+              actions={
+                v === 'batches' ? (
+                  <Button size="sm" variant="outline">
+                    <icons.add />
+                    {t('story.detail.addBatch')}
+                  </Button>
+                ) : undefined
+              }
+            >
               <Text color="ink.muted">{t('story.detail.content')}</Text>
               <LongList t={t} />
             </DetailPage.Panel>

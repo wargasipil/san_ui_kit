@@ -25,6 +25,24 @@ only a spinner after 0.3 s, its width kept, and a double click confirms once; Ca
 locked. When it resolves the dialog closes; when it rejects, the dialog unlocks and stays open, and an error toast
 says what failed, with the code, the time and "Try again" (see [Loading](#/loading)).
 
+## Type to confirm
+
+For an action that cannot be undone and replaces a lot (restoring a backup over all the data, deleting a shop), pass
+`confirmText`: a field shows under the description ("Type **Apotek Sehat** to continue") and the confirm button stays
+disabled until the field holds exactly that text: spaces around it are ignored, upper and lower case count. Focus
+starts in the field, and Enter confirms once it matches. `confirmTextLabel` replaces the line above the field (a string's
+`{text}` shows the text in bold). `typedMatches(typed, text)` is the same check as a plain function.
+
+```tsx
+const ok = await confirm({
+  title: t('app.restoreTitle'),
+  description: t('app.restoreText'),
+  destructive: true,
+  confirmLabel: t('app.restore'),
+  confirmText: shop.name,
+});
+```
+
 ## Props
 
 | Prop | Type | Notes |
@@ -35,6 +53,8 @@ says what failed, with the code, the time and "Try again" (see [Loading](#/loadi
 | `confirmLabel`, `cancelLabel` | `ReactNode` | Defaults: Confirm (Delete when destructive), Cancel. |
 | `destructive` | `boolean` | Red confirm button. |
 | `size` | `'sm' \| 'md' \| 'lg'` | Default `'sm'`. |
+| `confirmText` | `string` | The text to type before confirm works (see Type to confirm). |
+| `confirmTextLabel` | `ReactNode` | Default "Type `{text}` to continue" (translated); a string's `{text}` shows the text in bold. |
 | `onConfirm` | `() => void \| Promise<void>` | Required for the component, optional for `confirm()`. |
 | `translations` | | Replaces the kit's texts below. |
 
@@ -48,8 +68,9 @@ says what failed, with the code, the time and "Try again" (see [Loading](#/loadi
 | `delete` | `confirm.delete` |
 | `failed` | `confirm.failed` (the error toast's title) |
 | `close` | `confirm.close` |
+| `typeLabel` | `confirm.typeLabel` (the line above the type-to-confirm field) |
 
 ## Styling
 
 The dialog is Chakra's `Dialog`; the `sanConfirmDialog` slot recipe adds the `description` and `confirm`
-slots (variant `destructive`). See [Theming](#/theming).
+slots (variant `destructive`), and `typeField`, `typeLabel` and `typeInput` for the type-to-confirm field. See [Theming](#/theming).

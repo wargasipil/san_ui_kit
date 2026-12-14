@@ -19,6 +19,18 @@ const desktop = { viewport: { value: 'desktop', isRotated: false } };
 const phone = { viewport: { value: 'phone', isRotated: false } };
 const body = () => within(document.body);
 
+// brandSolid is the computed colour of the brand solid token.
+function brandSolid(): string {
+  const probe = document.createElement('div');
+  probe.style.backgroundColor = 'var(--chakra-colors-brand-solid)';
+  document.body.append(probe);
+  const colour = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return colour;
+}
+
+const truncated = (el: HTMLElement) => el.scrollWidth > el.clientWidth;
+
 // Desktop: the full sidebar; the current page's parent is open.
 export const Desktop: Story = {
   globals: desktop,
@@ -28,7 +40,14 @@ export const Desktop: Story = {
     await expect(c.getByTestId('nav-runs')).toHaveAttribute('aria-expanded', 'true');
     await expect(c.getByTestId('bottom-bar')).not.toBeVisible();
     await expect(c.getByTestId('page-main-action')).toBeVisible();
+    await expect(c.getByTestId('page-action-run')).toBeVisible();
     await expect(c.getByTestId('account-menu')).toBeVisible();
+    // The phone parts are gone: no FAB, no top-bar title; the brand and the
+    // page's own h1 show.
+    await expect(c.getByTestId('page-fab')).not.toBeVisible();
+    await expect(c.getByTestId('top-title')).not.toBeVisible();
+    await expect(c.getByTestId('brand')).toBeVisible();
+    await expect(c.getByTestId('page').querySelector('h1')).toBeVisible();
   },
 };
 
@@ -107,8 +126,9 @@ export const DesktopNotifications: Story = {
   },
 };
 
-// Phone: the bottom bar names the current page; the page's actions sit in the
-// top bar; the top bar's icons are brand coloured.
+// Phone, a list page: the top bar shows the bell, then the page title (the
+// in-page h1 is hidden); the add action is the round + button (FAB) above the
+// bottom bar; the fast action and the "..." entries are in the top bar's "...".
 export const Phone: Story = {
   globals: phone,
   play: async ({ canvasElement }) => {
@@ -118,14 +138,86 @@ export const Phone: Story = {
     await expect(c.getByTestId('bottom-account')).toHaveTextContent('Account');
     await expect(c.getByTestId('sidebar')).not.toBeVisible();
     await expect(c.getByTestId('account-menu')).not.toBeVisible();
-    await expect(c.getByTestId('top-main-action')).toHaveAccessibleName('Run now');
+    await expect(c.getByTestId('brand')).not.toBeVisible();
     await expect(c.getByTestId('page-actions')).not.toBeVisible();
+    await expect(c.queryByTestId('top-main-action')).toBeNull();
     await expect(c.getAllByTestId('data-card').length).toBeGreaterThan(0);
-    // The bell sits right after the app icon, left of the spacer.
-    const brand = c.getByTestId('brand').getBoundingClientRect();
+    // The title: in the top bar, an h1; the page's own heading is hidden.
+    const title = c.getByTestId('top-title');
+    await expect(title).toBeVisible();
+    await expect(title).toHaveTextContent('Failed');
+    await expect(title.tagName).toBe('H1');
+    await expect(c.getByTestId('page').querySelector('h1')).not.toBeVisible();
+    await expect(c.getByTestId('page-header')).toBeVisible(); // its description stays
+    // The bell first, then the title.
     const bell = c.getByTestId('bell').getBoundingClientRect();
-    await expect(bell.left).toBeGreaterThan(brand.left);
-    await expect(bell.left).toBeLessThan(120);
+    await expect(bell.left).toBeLessThan(title.getBoundingClientRect().left);
+    await expect(bell.left).toBeLessThan(60);
+    // The FAB: round, solid brand, bottom right, above the bottom bar.
+    const fab = c.getByTestId('page-fab');
+    await expect(fab).toBeVisible();
+    await expect(fab).toHaveAccessibleName('New run');
+    await expect(getComputedStyle(fab).backgroundColor).toBe(brandSolid());
+    const f = fab.getBoundingClientRect();
+    await expect(Math.round(f.width)).toBe(56);
+    await expect(f.bottom).toBeLessThanOrEqual(c.getByTestId('bottom-bar').getBoundingClientRect().top);
+    await expect(innerWidth - f.right).toBeLessThan(24);
+    await userEvent.click(c.getByTestId('top-more'));
+    await waitFor(() => expect(body().getByTestId('top-more-run')).toBeVisible());
+    await expect(body().getByTestId('top-more-export')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(fab);
+    await waitFor(() => expect(c.getByTestId('top-back')).toBeVisible());
+  },
+};
+
+// The menu button is solid brand with a white icon; the two side items have
+// one width, so the bar is symmetric, and all three sit on one line.
+export const PhoneBottomBar: Story = {
+  globals: phone,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const menu = c.getByTestId('bottom-menu');
+    await expect(getComputedStyle(menu).backgroundColor).toBe(brandSolid());
+    await expect(getComputedStyle(menu).color).toBe('rgb(255, 255, 255)');
+    const left = c.getByTestId('bottom-current').getBoundingClientRect();
+    const right = c.getByTestId('bottom-account').getBoundingClientRect();
+    const mid = menu.getBoundingClientRect();
+    await expect(Math.round(left.width)).toBe(Math.round(right.width));
+    await expect(Math.abs(left.left - (innerWidth - right.right))).toBeLessThan(2);
+    const centre = (r: DOMRect) => r.top + r.height / 2;
+    await expect(Math.abs(centre(left) - centre(mid))).toBeLessThan(2);
+    await expect(Math.abs(centre(right) - centre(mid))).toBeLessThan(2);
+  },
+};
+
+// A long current-page label ends with an ellipsis in the bottom bar (the full
+// label is its title); a long page title ends with one in the top bar.
+export const PhoneLongLabel: Story = {
+  globals: phone,
+  args: { page: 'remote-browsers', title: 'Connected browsers of every workspace' },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const current = c.getByTestId('bottom-current');
+    await expect(current).toHaveAttribute('title', 'Connected browsers');
+    const label = current.querySelector('span') as HTMLElement;
+    await expect(truncated(label)).toBe(true);
+    await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    const title = c.getByTestId('top-title');
+    await expect(title).toHaveTextContent('Connected browsers of every workspace');
+    await expect(truncated(title)).toBe(true);
+  },
+};
+
+// The FAB hides while DataTable's bulk bar is open (it takes that place).
+export const PhoneFabAndBulkBar: Story = {
+  globals: phone,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByTestId('page-fab')).toBeVisible();
+    await userEvent.click(c.getAllByTestId('card-checkbox')[0]);
+    await waitFor(() => expect(c.getByTestId('bulk-bar')).toBeVisible());
+    await expect(c.getByTestId('page-fab')).not.toBeVisible();
   },
 };
 
@@ -183,7 +275,9 @@ export const PhoneNotifications: Story = {
   },
 };
 
-// A child page: a back arrow replaces the app icon; the bell stays.
+// A child page: the back arrow and the title in the top bar, no bell and no
+// navigation bar; the actions sit in the bottom action bar (the fast action
+// outline on the left, the main action solid on the right), the rest in "...".
 export const PhoneChildPage: Story = {
   globals: phone,
   args: { page: 'runs-all', view: 'child' },
@@ -191,8 +285,26 @@ export const PhoneChildPage: Story = {
     const c = within(canvasElement);
     await expect(c.getByTestId('top-back')).toBeVisible();
     await expect(c.getByTestId('brand')).not.toBeVisible();
-    await expect(c.getByTestId('bell')).toBeVisible();
-    await expect(c.getByTestId('top-main-action')).toHaveAccessibleName('Run again');
+    await expect(c.getByTestId('bell')).not.toBeVisible();
+    await expect(c.getByTestId('top-title')).toHaveTextContent('All runs');
+    await expect(c.getByTestId('page-back')).not.toBeVisible();
+    // The in-page header has nothing left on phones: it collapses.
+    await expect(c.getByTestId('page-header')).not.toBeVisible();
+    await expect(c.getByTestId('bottom-bar')).not.toBeVisible();
+    await expect(c.queryByTestId('top-main-action')).toBeNull();
+    await expect(c.queryByTestId('page-fab')).toBeNull();
+    const bar = c.getByTestId('action-bar');
+    await expect(bar).toBeVisible();
+    const other = within(bar).getByTestId('bar-other-action');
+    const main = within(bar).getByTestId('bar-main-action');
+    await expect(other).toHaveTextContent('Export CSV');
+    await expect(main).toHaveTextContent('Run again');
+    await expect(getComputedStyle(main).backgroundColor).toBe(brandSolid());
+    const o = other.getBoundingClientRect();
+    const m = main.getBoundingClientRect();
+    await expect(o.left).toBeLessThan(m.left);
+    await expect(Math.abs(o.width - m.width)).toBeLessThan(1);
+    await expect(c.getByTestId('app-shell')).toHaveAttribute('data-action-bar');
     await userEvent.click(c.getByTestId('top-more'));
     const del = await body().findByTestId('top-more-delete');
     await waitFor(() => expect(del).toBeVisible());
@@ -225,7 +337,7 @@ export const PhoneButtonsAreTouchSized: Story = {
   globals: phone,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    for (const id of ['bottom-menu', 'bottom-account', 'bottom-current', 'bell', 'search-open', 'top-main-action']) {
+    for (const id of ['bottom-menu', 'bottom-account', 'bottom-current', 'bell', 'search-open', 'top-more', 'page-fab']) {
       const r = c.getByTestId(id).getBoundingClientRect();
       await expect(Math.min(r.width, r.height), id).toBeGreaterThanOrEqual(44);
     }

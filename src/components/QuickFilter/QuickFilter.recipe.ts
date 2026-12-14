@@ -1,0 +1,145 @@
+import { defineSlotRecipe } from '@chakra-ui/react';
+
+// The looks of QuickFilter, registered in the kit's system as
+// `sanQuickFilter`: one row of pill chips that scrolls sideways when it does
+// not fit; the selected chip is filled in the brand's soft colour with a
+// brand border, its label bold. The count sits after the label, small and
+// muted (amber with tone 'action'). Phones get 44 px high chips.
+//
+// Phone mode (slots button ... rowCheck): one full-width status button in the
+// brand's soft colour (filter icon, the current label, its count, a chevron)
+// and the bottom sheet it opens, one 44 px row per item with its count and a
+// check on the current one.
+export const quickFilterRecipe = defineSlotRecipe({
+  className: 'san-quick-filter',
+  slots: [
+    'root',
+    'chip',
+    'count',
+    'button',
+    'buttonIcon',
+    'buttonLabel',
+    'buttonCount',
+    'chevron',
+    'sheet',
+    'handle',
+    'sheetHeader',
+    'sheetTitle',
+    'close',
+    'list',
+    'row',
+    'rowLabel',
+    'rowCount',
+    'rowCheck',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      gap: '2',
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+      '&::-webkit-scrollbar': { display: 'none' },
+      py: '0.5',
+      mb: '3',
+    },
+    chip: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '1.5',
+      flexShrink: 0,
+      minH: { base: '11', md: '8' },
+      px: '3',
+      rounded: 'full',
+      borderWidth: '1px',
+      borderColor: 'border',
+      bg: 'surface',
+      color: 'ink',
+      textStyle: 'sm',
+      whiteSpace: 'nowrap',
+      cursor: 'pointer',
+      transition: 'background 0.15s, border-color 0.15s',
+      _hover: { bg: 'gray.subtle' },
+      _focusVisible: { outline: '2px solid', outlineColor: 'brand.focusRing', outlineOffset: '2px' },
+      '&[aria-checked=true]': {
+        bg: 'brand.subtle',
+        borderColor: 'brand.muted',
+        color: 'brand.fg',
+        fontWeight: 'semibold',
+      },
+    },
+    count: {
+      color: 'ink.muted',
+      fontWeight: 'normal',
+      fontVariantNumeric: 'tabular-nums',
+      '[aria-checked=true] > &': { color: 'brand.fg' },
+      '&[data-tone=action]': { color: 'orange.fg', fontWeight: 'semibold' },
+    },
+
+    // Phone mode: the status button.
+    button: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '2',
+      w: 'full',
+      minH: '11',
+      px: '3',
+      mb: '3',
+      rounded: 'md',
+      borderWidth: '1px',
+      borderColor: 'brand.muted',
+      bg: 'brand.subtle',
+      color: 'brand.fg',
+      textStyle: 'sm',
+      fontWeight: 'semibold',
+      textAlign: 'start',
+      cursor: 'pointer',
+      transition: 'background 0.15s',
+      _hover: { bg: 'brand.muted' },
+      _focusVisible: { outline: '2px solid', outlineColor: 'brand.focusRing', outlineOffset: '2px' },
+    },
+    buttonIcon: { boxSize: '4', flexShrink: 0 },
+    buttonLabel: { minW: '0', truncate: true },
+    buttonCount: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', '&[data-tone=action]': { color: 'orange.fg' } },
+    chevron: { boxSize: '4', flexShrink: 0, ms: 'auto' },
+
+    // Phone mode: the bottom sheet (the kit's sheet look: handle, rounded top, safe area).
+    sheet: {
+      bg: 'surface',
+      color: 'ink',
+      roundedTop: 'l3',
+      pb: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)',
+      maxH: '85dvh',
+    },
+    handle: { w: '10', h: '1', rounded: 'full', bg: 'border', mx: 'auto', mt: '2', flexShrink: '0' },
+    sheetHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2', px: '4', pt: '1' },
+    sheetTitle: { textStyle: 'md', fontWeight: 'semibold' },
+    close: { minW: '11', h: '11', me: '-2', color: 'ink.muted', '& svg': { boxSize: '5' } },
+    list: { display: 'flex', flexDirection: 'column', px: '2', overflowY: 'auto' },
+    row: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '3',
+      w: 'full',
+      minH: '11',
+      px: '2',
+      textStyle: 'sm',
+      textAlign: 'start',
+      color: 'ink',
+      cursor: 'pointer',
+      borderBottomWidth: '1px',
+      borderColor: 'border',
+      _last: { borderBottomWidth: '0' },
+      _hover: { bg: 'bg.muted' },
+      _focusVisible: { outline: '2px solid', outlineColor: 'brand.focusRing', outlineOffset: '-2px' },
+      '&[aria-checked=true]': { color: 'brand.fg', fontWeight: 'semibold' },
+    },
+    rowLabel: { flex: '1', minW: '0' },
+    rowCount: {
+      color: 'ink.muted',
+      fontVariantNumeric: 'tabular-nums',
+      '[aria-checked=true] > &': { color: 'brand.fg' },
+      '&[data-tone=action]': { color: 'orange.fg', fontWeight: 'semibold' },
+    },
+    rowCheck: { boxSize: '4', flexShrink: 0, color: 'brand.fg', '&[data-off]': { visibility: 'hidden' } },
+  },
+});

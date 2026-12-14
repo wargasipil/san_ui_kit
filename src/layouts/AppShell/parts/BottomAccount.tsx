@@ -17,6 +17,7 @@ export function BottomAccount() {
     'data-current': current ? '' : undefined,
     'aria-current': current ? ('page' as const) : undefined,
     'data-testid': 'bottom-account',
+    title: texts.text('account'),
     onClick: (event: MouseEvent<HTMLElement>) => account.onOpen?.({ event }),
   };
   const content = (

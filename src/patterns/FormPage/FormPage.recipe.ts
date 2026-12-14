@@ -5,10 +5,11 @@ import { phoneSlots, phoneVariant } from './styles/phone';
 // The looks of FormPage, registered in the kit's system as `sanFormPage`.
 // The slot styles live in styles/ by layout: the long page with its section
 // list and save bar (page.ts) and the full-screen phone form with its top
-// bar and chips (phone.ts); variant `layout` switches between them.
+// bar, chips and bottom bar (phone.ts); variant `layout` switches between them.
 //
-// CSS variable: --san-top-bar-height, which AppShell sets (0px outside it):
-// the section list sticks under it.
+// CSS variables: --san-top-bar-height, which AppShell sets (0px outside it):
+// the section list sticks under it; --san-form-bar-height, the phone's bottom
+// bar (see styles/phone.ts).
 
 const slots = { ...pageStyles, ...phoneSlots };
 

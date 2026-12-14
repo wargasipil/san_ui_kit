@@ -1,10 +1,22 @@
+import type { Ymd } from '@wargasipil/san-ui-kit';
 import { useMemo, useState } from 'react';
-import { type PurchaseOrder, startOrders, startPaid, startSuppliers, type Supplier, type SupStatus, today } from './data';
+import {
+  type PurchaseOrder,
+  startOrders,
+  startPaid,
+  startPayments,
+  startSuppliers,
+  type Supplier,
+  type SupPayment,
+  type SupStatus,
+  today,
+} from './data';
 import { nextCode, type SupForm, supplierOf } from './form';
 import { billsOf } from './ledger';
 import { type Allocation, applyPayments } from './pay';
 
-// The example's suppliers, POs and payments, kept in memory. An app sends
+// The example's suppliers, POs and payments, kept in memory (the POs and
+// the payments start from the shared buying data). An app sends
 // each change to its server; the short wait stands for that request, so Save
 // shows its spinner and locks the form.
 
@@ -17,6 +29,7 @@ export function useSuppliers() {
   const [list, setList] = useState<Supplier[]>(startSuppliers);
   const [orders] = useState<readonly PurchaseOrder[]>(startOrders);
   const [paid, setPaid] = useState<Record<string, number>>(startPaid);
+  const [payments, setPayments] = useState<SupPayment[]>(startPayments);
   const bills = useMemo(() => billsOf(orders, list, paid), [orders, list, paid]);
 
   // add saves a new supplier; an empty code gets the next PEM number.
@@ -43,14 +56,17 @@ export function useSuppliers() {
     setList((all) => all.map((s) => (codes.includes(s.code) ? { ...s, status } : s)));
   };
 
-  // pay records a payment, already spread over the bills.
-  const pay = async (payments: readonly Allocation[]) => {
+  // pay records a payment, already spread over the bills, from an account
+  // on a day; each bill's part joins the payments list.
+  const pay = async (parts: readonly Allocation[], account: string, day: Ymd) => {
     await wait(700);
-    setPaid((p) => applyPayments(p, payments));
+    setPaid((p) => applyPayments(p, parts));
+    const supplierOf = (po: string) => orders.find((o) => o.no === po)?.supplier ?? '';
+    setPayments((all) => [...parts.map((a) => ({ po: a.po, supplier: supplierOf(a.po), day, amount: a.amount, account })), ...all]);
   };
 
   // today is the example's clock; an app uses the real one.
-  return { today, list, orders, bills, add, update, setStatus, pay };
+  return { today, list, orders, bills, payments, add, update, setStatus, pay };
 }
 
 export type SupplierStore = ReturnType<typeof useSuppliers>;

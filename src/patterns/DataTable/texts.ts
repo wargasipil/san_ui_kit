@@ -35,3 +35,22 @@ export const dataTableTexts = {
 } as const satisfies Record<string, KitKey>;
 
 export type DataTableTranslations = Translations<keyof typeof dataTableTexts>;
+
+// filterSheetTexts maps each text of DataTable.FilterSheet (phones) to its
+// kit text key; FilterSheet's own `translations` prop overrides them.
+export const filterSheetTexts = {
+  filterSort: 'table.filterSort',
+  title: 'table.filterSortTitle',
+  filtersOn: 'table.filtersOn',
+  sort: 'table.sort',
+  sortMenu: 'table.sortMenu',
+  sortOrder: 'table.sortOrder',
+  ascending: 'table.ascending',
+  descending: 'table.descending',
+  more: 'table.more',
+  reset: 'table.reset',
+  done: 'table.done',
+  close: 'table.close',
+} as const satisfies Record<string, KitKey>;
+
+export type DataTableFilterSheetTranslations = Translations<keyof typeof filterSheetTexts>;

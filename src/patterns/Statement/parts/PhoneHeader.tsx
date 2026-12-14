@@ -41,7 +41,11 @@ export function PhoneHeader(props: PhoneHeaderProps) {
   return (
     <chakra.div css={styles.root} data-phone="" data-testid="statement-header">
       <chakra.div css={styles.phoneTitle}>
-        <chakra.h1 css={styles.title}>{title}</chakra.h1>
+        {/* data-san-page-title: inside AppShell the title shows in the phone's
+            top bar, so this one hides there; the Final badge stays. */}
+        <chakra.h1 css={styles.title} data-san-page-title="">
+          {title}
+        </chakra.h1>
         {final && <FinalBadge texts={texts} css={styles.final} />}
       </chakra.div>
       {showActions && (

@@ -14,6 +14,9 @@ export const pageStyles = {
     gridTemplateColumns: { base: 'minmax(0, 1fr)', md: '11rem minmax(0, 1fr)', lg: '13rem minmax(0, 45rem)' },
     columnGap: { md: '6', lg: '8' },
     alignItems: 'start',
+    // A short form without the section list (FormPage.Nav left out) uses
+    // the whole width: one column.
+    '&:not(:has(> nav))': { gridTemplateColumns: 'minmax(0, 1fr)', '& > *': { gridColumn: '1' } },
   },
 
   // The section list: the rail of DetailPage's tabs (a thin line, the
@@ -96,5 +99,9 @@ export const pageStyles = {
     borderColor: 'border',
   },
   status: { textStyle: 'sm', color: 'ink.muted', minW: '0' },
+  // The summary (a total): its label muted, its value semibold with even digits.
+  summary: { display: 'flex', alignItems: 'baseline', gap: '2', minW: '0', textStyle: 'sm' },
+  summaryLabel: { color: 'ink.muted', minW: '0', truncate: true },
+  summaryValue: { color: 'ink', fontWeight: 'semibold', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   saveActions: { display: 'flex', alignItems: 'center', gap: '2', ms: 'auto' },
 } satisfies Record<string, SystemStyleObject>;

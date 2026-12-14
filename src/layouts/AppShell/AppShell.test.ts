@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bottomLabel,
   findMenuItem,
   highlightParts,
   keyboardOpen,
@@ -191,5 +192,15 @@ describe('helpers', () => {
     expect(keyboardOpen(844, 500, true)).toBe(true);
     expect(keyboardOpen(844, 500, false)).toBe(false);
     expect(keyboardOpen(844, 800, true)).toBe(false);
+  });
+});
+
+describe('bottomLabel', () => {
+  it('uses the short name when there is one', () => {
+    expect(bottomLabel({ label: 'Pesanan pembelian', shortLabel: 'Pembelian' })).toBe('Pembelian');
+  });
+  it('falls back to the label when the short name is missing or blank', () => {
+    expect(bottomLabel({ label: 'Gudang' })).toBe('Gudang');
+    expect(bottomLabel({ label: 'Gudang', shortLabel: '  ' })).toBe('Gudang');
   });
 });

@@ -1,9 +1,18 @@
 import { Table } from '@chakra-ui/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DataTable, EmptyState, type SortValue, StatusBadge, useSort, useT } from '@wargasipil/san-ui-kit';
+import {
+  DataTable,
+  DataTableSurface,
+  EmptyState,
+  type SortValue,
+  StatusBadge,
+  useSort,
+  useT,
+} from '@wargasipil/san-ui-kit';
 import { useCallback, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { duration, makeRuns, type Run, runName } from '../../../fixtures/runs';
+import { CardRolesDemo } from '../../../fixtures/CardRolesDemo';
 import { CategoryTree } from '../../../fixtures/CategoryTree';
 import { type RunKey, RunsTable, useRunColumns, useRunSearch } from '../../../fixtures/RunsTable';
 import type { StoryKey } from '../../../fixtures/storyMessages';
@@ -277,6 +286,74 @@ export const CustomTable: Story = {
   },
 };
 
+// The card: on a page the table is one white card (a border, the surface
+// colour, ~14 px padding) around the toolbar, the table and the pagination; the
+// table reaches the card's sides and its first column lines up with the search.
+const desktop = { viewport: { value: 'desktop', isRotated: false } };
+
+export const CardOnPage: Story = {
+  globals: desktop,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const root = c.getByTestId('data-table');
+    await expect(root).toHaveAttribute('data-surface', 'card');
+    await expect(root).toHaveAttribute('data-view', 'table');
+    const style = getComputedStyle(root);
+    await expect(style.borderTopWidth).toBe('1px');
+    await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(Number.parseFloat(style.paddingLeft)).toBeGreaterThanOrEqual(12);
+    const search = c.getByTestId('table-search').getBoundingClientRect();
+    const firstHead = root.querySelector('thead th:first-of-type > *') ?? root.querySelector('thead th:first-of-type');
+    const head = (firstHead as HTMLElement).getBoundingClientRect();
+    await expect(Math.abs(head.left - search.left)).toBeLessThanOrEqual(1);
+    const card = root.getBoundingClientRect();
+    const scroll = (root.querySelector('table') as HTMLElement).parentElement!.getBoundingClientRect();
+    await expect(Math.abs(scroll.left - (card.left + 1))).toBeLessThanOrEqual(1);
+    await expect(Math.abs(scroll.right - (card.right - 1))).toBeLessThanOrEqual(1);
+  },
+};
+
+// Inside a white box (DataTableSurface 'plain', or surface="plain") the table
+// draws no card of its own.
+function PlainTables() {
+  const { t } = useT<StoryKey>();
+  const columns = useRunColumns();
+  const rows = makeRuns(3);
+  return (
+    <>
+      <DataTableSurface value="plain">
+        <DataTable.Root<Run, RunKey> rows={rows} columns={columns} rowKey={(r) => r.id} label={t('story.runs')} />
+      </DataTableSurface>
+      <DataTable.Root<Run, RunKey>
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        label={t('story.runs')}
+        surface="plain"
+      >
+        {/* One pagination per page: two would be landmarks with the same name. */}
+        <DataTable.Table />
+      </DataTable.Root>
+    </>
+  );
+}
+
+export const PlainInsideBox: Story = {
+  globals: desktop,
+  render: () => <PlainTables />,
+  play: async ({ canvasElement }) => {
+    const tables = within(canvasElement).getAllByTestId('data-table');
+    await expect(tables).toHaveLength(2);
+    for (const root of tables) {
+      await expect(root).toHaveAttribute('data-surface', 'plain');
+      const style = getComputedStyle(root);
+      await expect(style.borderTopWidth).toBe('0px');
+      await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      await expect(style.paddingLeft).toBe('0px');
+    }
+  },
+};
+
 // Phones: a card per row. The status is a badge at the card's end, the other
 // columns a meta line; sorting is a menu; selection keeps its checkboxes and
 // the bulk actions move into a bar.
@@ -287,6 +364,8 @@ export const PhoneCards: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByTestId('data-table')).toHaveAttribute('data-view', 'cards');
+    // The row cards sit on the page: no card around them.
+    await expect(getComputedStyle(c.getByTestId('data-table')).borderTopWidth).toBe('0px');
     await expect(c.getAllByTestId('data-card')).toHaveLength(40);
     await expect(c.queryByTestId('data-row')).toBeNull();
     const first = c.getAllByTestId('data-card')[0];
@@ -364,6 +443,28 @@ export const PhoneGrouped: Story = {
     const groups = c.getAllByTestId('data-group');
     await expect(groups[0]).toHaveTextContent(/^Failed \(\d+\)$/);
     await expect(groups[0].tagName).toBe('LI');
+  },
+};
+
+// The card roles 'value' and 'action' (phones): the cost ends the title
+// line, the badge sits under it, and a failed run's "Run again" fills a row
+// under its card; pressing it does not open the row.
+export const PhoneValueAndAction: Story = {
+  globals: phone,
+  render: () => <CardRolesDemo rows={makeRuns(6)} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cards = c.getAllByTestId('data-card');
+    await expect(cards).toHaveLength(6);
+    for (const card of cards) await expect(within(card).getByTestId('card-value')).toHaveTextContent(/\d/);
+    const failed = cards.filter((card) => card.querySelector('[data-status="failed"]'));
+    await expect(c.queryAllByTestId('card-action')).toHaveLength(failed.length);
+    const action = c.queryAllByTestId('card-action')[0];
+    if (action) {
+      await expect(action.getBoundingClientRect().width).toBeGreaterThan(cards[0].getBoundingClientRect().width * 0.8);
+      await userEvent.click(within(action).getByRole('button'));
+      await expect(await body().findByText(/Run again|Jalankan lagi|Proses lagi/)).toBeVisible();
+    }
   },
 };
 

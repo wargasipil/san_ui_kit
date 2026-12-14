@@ -27,7 +27,7 @@ export interface ShellOptions {
 
 // useShellState keeps the state of AppShell.Root: the current page, the one
 // open parent, the sidebar's collapsed state, what the page tells the bars,
-// the menu drawer and the bottom bar's visibility.
+// the menu drawer, the bottom bar's visibility and the phone's action bar.
 export function useShellState(o: ShellOptions): ShellState {
   const { menu, onValueChange, sidebarCollapsed, sidebarStorageKey, onSidebarCollapsedChange } = o;
   const texts = useTexts(appShellTexts, o.translations);
@@ -66,7 +66,8 @@ export function useShellState(o: ShellOptions): ShellState {
         p.child === next.child &&
         p.backHref === next.backHref &&
         p.bottomBar === next.bottomBar &&
-        p.account === next.account
+        p.account === next.account &&
+        p.title === next.title
           ? p
           : next,
       ),
@@ -74,9 +75,20 @@ export function useShellState(o: ShellOptions): ShellState {
   );
   const backAction = useRef<(() => void) | undefined>(undefined);
   const [pageActionsEl, setPageActionsEl] = useState<HTMLElement | null>(null);
+  const [fabEl, setFabEl] = useState<HTMLElement | null>(null);
+  const [actionBarEl, setActionBarEl] = useState<HTMLElement | null>(null);
+  const [barClaims, setBarClaims] = useState(0);
+  const claimActionBar = useCallback(() => {
+    setBarClaims((n) => n + 1);
+    return () => setBarClaims((n) => n - 1);
+  }, []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const keyboard = useKeyboardOpen();
-  const bottomBarHidden = !page.bottomBar || keyboard;
+  // A child page never shows the navigation bar; its actions sit in the
+  // action bar instead, which hides, like the navigation bar, while the
+  // on-screen keyboard is open.
+  const actionBarShown = barClaims > 0 && !keyboard;
+  const bottomBarHidden = !page.bottomBar || page.child || actionBarShown || keyboard;
 
   return useMemo<ShellState>(
     () => ({
@@ -98,6 +110,12 @@ export function useShellState(o: ShellOptions): ShellState {
       backAction,
       pageActionsEl,
       setPageActionsEl,
+      fabEl,
+      setFabEl,
+      actionBarEl,
+      setActionBarEl,
+      claimActionBar,
+      actionBarShown,
       drawerOpen,
       setDrawerOpen,
       bottomBarHidden,
@@ -116,6 +134,10 @@ export function useShellState(o: ShellOptions): ShellState {
       page,
       setPage,
       pageActionsEl,
+      fabEl,
+      actionBarEl,
+      claimActionBar,
+      actionBarShown,
       drawerOpen,
       bottomBarHidden,
     ],

@@ -1,0 +1,37 @@
+import { AppExample } from '../AppExample';
+
+# Cashier
+
+The cashier of a pharmacy: a **full-screen work mode** (guidelines, "Work modes") made for the keyboard and the
+barcode scanner. It opens with a sale in the cart: a customer allergic to penicillin buys three medicines, one of them
+sold only with a prescription.
+
+- **Slim bar** instead of the app shell: the app icon and **Cashier**, the warehouse, the cashier and shift, today's
+  takings in green and **Leave cashier** (it asks first while the cart has lines). No sidebar.
+- **Search and scan** (F2), big, on the left: the list under it shows what matches the name, code or barcode (the often
+  sold ones while nothing is typed), each with its pack, stock, price and bulk price. The arrow keys light a row and
+  Enter adds it; a scanned barcode (an exact code and Enter) goes straight into the cart.
+- **Cart** on the right: the customer (F4 to change) with BPJS and the allergy, a **red bar** when the customer is
+  allergic to a medicine in the cart, an **amber bar** while a medicine needs a prescription with **Attach
+  prescription (F5)**, then the lines with their quantity steppers, unit price, "needs Rx" and the bulk hint in green
+  ("Add 1 more → Rp 30,000/bottle").
+- **Payment**: the subtotal, discount and the big total; **Cash** or **Card / QRIS** (and **Pay later** for a customer
+  with payment terms, a credit sale the Orders list shows as Unpaid); the amount paid with the quick amounts (exact, then
+  round amounts) and the change in green; the solid **Finish** (F8). Finish says what is missing first: the
+  prescription, or cash short of the total.
+- **Result window**: the change big in green, **Print receipt**, **Send receipt on WhatsApp** and the solid **New
+  sale**, which Enter presses.
+- **Phones**: the search full width with a scan button, a **+** on each result, and the cart as a bar at the bottom
+  ("6 · Cart · Rp 102,500 · Pay") that opens the cart and the payment as a sheet.
+- Kit parts: `Avatar`, `MoneyInput`, `SearchInput`, `EmptyState`, `confirm()`, `notify`, with Chakra UI's dialog,
+  drawer, alert and keyboard keys. The cashier itself is the app's own component (`shared/selling/parts/Cashier.tsx`):
+  the Orders and Prescriptions examples open the same one. The shop, its medicines, customers, banks and wallets are
+  made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="pos" />

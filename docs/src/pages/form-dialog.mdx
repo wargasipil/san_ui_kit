@@ -11,8 +11,11 @@ saving, the app opens the new thing's page.
 
 ## Phones
 
-Below `md` the same form is **full screen**, with Cancel on the left, the title in the middle and Save on the right of
-its top bar. Nothing changes in your code: the fields are the same children. Use `SimpleGrid columns={{ base: 1, md: 2 }}`
+Below `md` the same form is **full screen**, in the same shape as FormPage's phone form: the top bar holds a **back
+arrow** on the left, which cancels (its name for screen readers is the Cancel text), then the title. A **bottom bar**
+under the scrolling fields holds the `summary` line when given and at most two buttons of equal width: the
+`secondaryAction` on the left (outline) and **Save** on the right (solid); without a secondary action Save takes the
+whole width. Nothing changes in your code: the fields are the same children. Use `SimpleGrid columns={{ base: 1, md: 2 }}`
 for fields that share a row on desktop, so they stack on phones. `fullScreen` forces one layout (`true` or `false`);
 the default `'auto'` follows the screen.
 
@@ -59,6 +62,47 @@ The same dialog edits a thing: pass the current values as the fields' `defaultVa
 form (many fields or sections) gets its own page with a back link instead. The
 [Manufacturers example](#/example-manufacturers) uses FormDialog for both adding and editing.
 
+## A second way to save
+
+Some forms can be saved two ways: a stock move that happens now, or one saved as a request that another person
+confirms later. `secondaryAction` adds that second button, **outline**, between Cancel and Save on desktop, and on the **left of
+the bottom bar** on phones, next to Save. Both buttons submit the form;
+`onSubmit` gets `action`: `'save'` for Save, or the `value` you gave. Enter in a field always means Save. While the
+form submits, only the pressed button shows the spinner and the other is locked.
+
+```tsx
+<FormDialog
+  title="Move stock"
+  saveLabel={`Move ${lines.length} medicines`}
+  secondaryAction={{ value: 'request', label: 'Save as request' }}
+  onSubmit={async ({ action }) => {
+    if (!valid()) return false;
+    await api.moveStock(form, action === 'request' ? 'request' : 'now');
+  }}
+>
+  …
+</FormDialog>
+```
+
+Keep it to one extra action: a third way to save belongs in its own flow. The
+[Warehouses example](#/example-warehouses) uses it for "Save as request".
+
+## A summary line
+
+`summary={{ label, value }}` adds one line that sums up the form before it is saved: a total, a count. The label is
+muted, the value semibold with even digits. On desktop it sits on the left of the footer, before Cancel; on phones it
+is its own line above the buttons, label left and value right.
+
+```tsx
+<FormDialog
+  title="Pay invoice"
+  summary={{ label: 'Left to pay', value: formatMoney(rest) }}
+  onSubmit={…}
+>
+  …
+</FormDialog>
+```
+
 ## Props
 
 | Prop | Type | Notes |
@@ -66,10 +110,12 @@ form (many fields or sections) gets its own page with a back link instead. The
 | `open`, `defaultOpen`, `onOpenChange` | `boolean`, `boolean`, `({ open }) => void` | As Chakra's Dialog. |
 | `title` | `ReactNode` | Required. What is made or changed. |
 | `description` | `ReactNode` | One muted line under the title. |
-| `onSubmit` | `({ data, form }) => unknown` | Return `false` to stay open. |
+| `onSubmit` | `({ data, form, action }) => unknown` | Return `false` to stay open. `action` is `'save'` or the secondary action's `value`. |
 | `onError` | `(error) => void` | Replaces the error toast. |
 | `failedTitle` | `string` | The error toast's title. Default "Could not save". |
 | `saveLabel`, `cancelLabel` | `string` | Defaults: Save, Cancel. |
+| `secondaryAction` | `{ value, label }` | A second, outline way to save (see above). |
+| `summary` | `{ label: ReactNode; value?: ReactNode }` | One line that sums up the form (a total). |
 | `size` | `'sm' \| 'md' \| 'lg'` | From `md` on. Default `'md'`. |
 | `fullScreen` | `'auto' \| boolean` | Default `'auto'`: full screen below `md`. |
 | `initialFocusEl` | `() => HTMLElement \| null` | Default the first field. |
@@ -90,5 +136,5 @@ Other props (`id`, `name`, `data-*`) go to the `<form>`.
 ## Styling
 
 The window is Chakra's `Dialog`; the `sanFormDialog` slot recipe lays out the form inside it: `form`, `header`,
-`description`, `body`, `fields`, `footer`, and on phones `bar`, `barTitle` and `barButton` (variant `layout`:
-`dialog` or `sheet`). See [Theming](#/theming).
+`description`, `body`, `fields`, `footer`, `summary`, `summaryLabel`, `summaryValue`, and on phones `bar`, `barTitle`,
+`barButton`, `actions` (the bottom bar) and `actionsRow` (variant `layout`: `dialog` or `sheet`). See [Theming](#/theming).

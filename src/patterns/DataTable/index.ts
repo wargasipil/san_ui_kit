@@ -1,19 +1,28 @@
 export {
   DataTable,
+  DataTableSurface,
   dataTableTexts,
+  filterSheetTexts,
   useDataTable,
   type Column,
+  type DataTableFilterSheetAction,
+  type DataTableFilterSheetProps,
+  type DataTableFilterSheetSectionProps,
+  type DataTableFilterSheetTranslations,
   type DataTableOwnProps,
   type DataTablePartProps,
   type DataTableRootProps,
   type DataTableGroups,
   type DataTableSearchProps,
+  type DataTableSurfaceKind,
+  type DataTableSurfaceProps,
   type DataTableTableProps,
   type DataTableTranslations,
   type DataTableTree,
   type DataTableView,
 } from './DataTable';
 export { SortHeader, sortHeaderTexts, useSort, type SortHeaderProps, type SortHeaderTranslations } from './sort';
+export { sortOptions, type SortOption } from './context';
 export {
   cardRoles,
   clampPage,

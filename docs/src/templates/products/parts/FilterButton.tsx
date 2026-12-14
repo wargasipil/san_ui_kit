@@ -8,7 +8,7 @@ import type { ProdKey } from '../messages';
 // FilterButton opens the small filter panel (guidelines section 6, rule 1):
 // the category (a whole group or one sub-category), the stock (all, low,
 // out) and "expires within 3 months", then Reset and Apply. The button shows
-// how many filters are on.
+// how many filters are on. Desktop only: phones use SheetFilters.
 export function FilterButton({ filter, onApply }: { filter: ProdFilter; onApply(f: ProdFilter): void }) {
   const { t } = useT<ProdKey>();
   const [open, setOpen] = useState(false);
@@ -25,7 +25,7 @@ export function FilterButton({ filter, onApply }: { filter: ProdFilter; onApply(
       positioning={{ placement: 'bottom-start' }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline" data-testid="filter-button">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter-button">
           <icons.filter />
           {count > 0 ? t('prod.filterCount', { n: count }) : t('prod.filter')}
         </Button>

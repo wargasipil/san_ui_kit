@@ -10,13 +10,21 @@ export interface TableMenuProps {
 }
 
 // TableMenu is the toolbar's "..." on the right (guidelines section 6, rule
-// 1): which columns show, and the export.
+// 1): which columns show, and the export. Desktop only: the phone filter
+// sheet holds the export.
 export function TableMenu({ hidden, onToggleColumn, onExport }: TableMenuProps) {
   const { t } = useT<ProdKey>();
   return (
     <Menu.Root positioning={{ placement: 'bottom-end' }} closeOnSelect={false}>
       <Menu.Trigger asChild>
-        <IconButton size="sm" variant="outline" color="brand.fg" aria-label={t('prod.more')} data-testid="table-menu">
+        <IconButton
+          size="sm"
+          variant="outline"
+          color="brand.fg"
+          hideBelow="md"
+          aria-label={t('prod.more')}
+          data-testid="table-menu"
+        >
           <icons.more />
         </IconButton>
       </Menu.Trigger>

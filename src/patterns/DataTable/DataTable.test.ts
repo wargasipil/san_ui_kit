@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type CardRole,
   cardRoles,
   clampPage,
   compareValues,
@@ -165,7 +166,7 @@ describe('groupRows and groupStarts', () => {
 });
 
 describe('cardRoles', () => {
-  const roles = (cols: { key: string; card?: 'title' | 'meta' | 'badge' | 'hidden' }[]) =>
+  const roles = (cols: { key: string; card?: CardRole }[]) =>
     Object.fromEntries(cardRoles(cols));
   it('makes the first column the title and the rest meta by default', () => {
     expect(roles([{ key: 'name' }, { key: 'took' }])).toEqual({ name: 'title', took: 'meta' });
@@ -174,6 +175,13 @@ describe('cardRoles', () => {
     expect(roles([{ key: 'id', card: 'hidden' }, { key: 'name', card: 'title' }, { key: 'status', card: 'badge' }])).toEqual(
       { id: 'hidden', name: 'title', status: 'badge' },
     );
+  });
+  it('keeps the value and action roles, which never become the title', () => {
+    expect(roles([{ key: 'total', card: 'value' }, { key: 'pay', card: 'action' }, { key: 'name' }])).toEqual({
+      total: 'value',
+      pay: 'action',
+      name: 'title',
+    });
   });
   it('picks the first shown column as title when none is', () => {
     expect(roles([{ key: 'id', card: 'hidden' }, { key: 'status', card: 'badge' }, { key: 'name' }])).toEqual({

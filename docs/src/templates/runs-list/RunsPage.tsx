@@ -9,7 +9,10 @@ import { NoRuns } from './parts/NoRuns';
 // A list page: the page header with its main action and a "..." menu, then a
 // DataTable with search, sort on every column, pages of 40, row selection and
 // the two bulk deletes (each asks first and sends one request). While the
-// runs load, the table shows skeleton rows; on phones it becomes cards.
+// runs load, the table shows skeleton rows; on phones it becomes cards, the
+// sort sits in the filter button next to the search, and Run now (it starts
+// a run, it adds nothing) is an icon in the top bar rather than the round +
+// button.
 export default function RunsPage() {
   const { t, n, lang } = useT<RunsKey>();
   const [runs, setRuns] = useState<Run[]>([]);
@@ -51,6 +54,7 @@ export default function RunsPage() {
           <PageHeader.Description>{t('runs.description')}</PageHeader.Description>
           <PageHeader.Actions>
             <AppShell.PageActions
+              phone="top"
               main={{ value: 'run', label: t('runs.runNow'), icon: <icons.run />, onSelect: runNow }}
               more={[
                 {
@@ -78,6 +82,8 @@ export default function RunsPage() {
         >
           <DataTable.Toolbar>
             <DataTable.Search />
+            {/* Phones: the sort folds into the filter button next to the search. */}
+            <DataTable.FilterSheet />
             <DataTable.Actions>
               <DataTable.SelectionInfo />
               <DataTable.DeleteSelected />

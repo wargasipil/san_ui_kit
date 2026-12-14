@@ -32,8 +32,10 @@ interface PayState {
 //   - the dialogs Add / Edit supplier and Pay bills (section 6, "Creating
 //     things"). Paying changes the bills, the tiles and the warning in memory.
 // An app has a route for the list and one per supplier (/suppliers/PEM-001);
-// here a state switches between them. Create PO only says what an app does:
-// the purchase order screens are a later example.
+// here a state switches between them. The POs, their bills and payments are
+// the Purchase orders example's (shared/buying): a PO number links to its
+// page there, Create PO opens its Create PO for this supplier, and the
+// Medicines & prices tab shows the prices agreed with the supplier.
 export default function SuppliersPage() {
   const { t, n } = useT<SupKey>();
   const store = useSuppliers();
@@ -115,7 +117,6 @@ export default function SuppliersPage() {
           onTabChange={setTab}
           handlers={{
             pay: () => payFor(current),
-            newPo: () => notify(t('sup.newPoToast', { name: current.name }), 'info', t('sup.newPoHint')),
             edit: () => actions.edit(current),
             archive: () => actions.archive(current),
             restore: () => actions.restore(current),

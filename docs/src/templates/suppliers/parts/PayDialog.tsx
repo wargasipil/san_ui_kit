@@ -22,10 +22,11 @@ export interface PayDialogProps {
 // supplier's unpaid bills to choose from (the oldest first, chosen at the
 // start), the amount (no more than is left on them), the account it is paid
 // from, the date and a note. Saving spreads the amount over the chosen bills,
-// oldest due first, and marks them paid or part paid. The page gives it a new
+// oldest due first, and marks them paid or part paid. The summary line by the
+// buttons says how many bills and how much. The page gives it a new
 // key each time it opens, so it starts afresh.
 export function PayDialog({ open, onOpenChange, s, store, po }: PayDialogProps) {
-  const { t, lang } = useT<SupKey>();
+  const { t, n, lang } = useT<SupKey>();
   const unpaid = unpaidOf(store.bills, s.code);
   const [form, setForm] = useState<PayForm>(() => startPay(store.bills, s.code, store.today, payAccounts[0].id, po));
   const [errors, setErrors] = useState<PayErrors>({});
@@ -40,11 +41,12 @@ export function PayDialog({ open, onOpenChange, s, store, po }: PayDialogProps) 
       title={t('sup.pay.title')}
       description={t('sup.pay.description', { name: s.name })}
       saveLabel={t('sup.pay.save')}
+      summary={{ label: n('sup.pay.summary', form.bills.length), value: money(form.amount ?? 0) }}
       onSubmit={async () => {
         const found = checkPay(form, store.bills, money);
         setErrors(found);
         if (Object.keys(found).length > 0) return false;
-        await store.pay(allocate(store.bills, form.bills, form.amount!));
+        await store.pay(allocate(store.bills, form.bills, form.amount!), form.account!, form.day!);
         const account = payAccounts.find((a) => a.id === form.account)?.name ?? '';
         notify(t('sup.pay.done', { amount: money(form.amount!), name: s.name, account }), 'success');
       }}

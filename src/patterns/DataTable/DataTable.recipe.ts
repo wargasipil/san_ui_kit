@@ -1,4 +1,6 @@
 import { defineSlotRecipe } from '@chakra-ui/react';
+import { cardSlots, cardStyles } from './styles/cards';
+import { sheetSlots, sheetStyles } from './styles/sheet';
 
 // The looks of DataTable and SortHeader, registered in the kit's system as
 // `sanDataTable`. The table, inputs, buttons, checkboxes and pagination are
@@ -23,41 +25,62 @@ export const dataTableRecipe = defineSlotRecipe({
     'range',
     'sortButton',
     'sortIcon',
-    'sortMenuButton',
-    'cards',
-    'cardsBar',
-    'selectPageLabel',
-    'cardsState',
-    'cardList',
-    'card',
-    'cardCheck',
-    'cardMain',
-    'cardTitle',
-    'cardMeta',
-    'cardMetaLabel',
-    'cardBadges',
-    'cardGroup',
     'treeCell',
     'treeContent',
     'treeToggle',
     'treeSpacer',
     'bulkBar',
+    ...cardSlots,
+    ...sheetSlots,
   ],
   base: {
-    root: { display: 'flex', flexDirection: 'column', gap: '3', minW: '0' },
+    // On a page (surface 'card', the table view) the root is one white card
+    // around the toolbar, chips, table and pagination (guidelines section 6,
+    // rule 1). The row cards of phones sit on the page, with no card around.
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '3',
+      minW: '0',
+      '&[data-surface=card][data-view=table]': {
+        bg: 'surface',
+        borderWidth: '1px',
+        borderColor: 'border',
+        rounded: 'lg',
+        p: '3.5',
+      },
+    },
     toolbar: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2' },
-    search: { flex: '1', minW: '12rem', maxW: 'sm' },
+    search: { flex: '1', minW: '12rem', maxW: 'sm', mdDown: { maxW: 'none', '& input': { h: '11' } } },
     actions: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2', ms: 'auto' },
     selectionCount: { textStyle: 'sm', color: 'ink.muted' },
     deleteButton: { colorPalette: 'red' },
-    // The table is open (guidelines, Data and actions, rule 1): no card or
-    // outer border, rows divided by thin lines on whatever is behind it.
-    scrollArea: { borderWidth: '0', rounded: 'none', bg: 'transparent' },
+    // The table is open (guidelines, Data and actions, rule 1): no border of
+    // its own, rows divided by thin lines on whatever is behind it. In the
+    // card it reaches the card's sides (row lines and hover run edge to
+    // edge) and its first and last cells take the card's padding, so the
+    // first column lines up with the toolbar.
+    scrollArea: {
+      borderWidth: '0',
+      rounded: 'none',
+      bg: 'transparent',
+      '[data-surface=card][data-view=table] &': {
+        mx: '-3.5',
+        w: 'auto',
+        maxW: 'none',
+        // The card's own border closes a table that ends the card (no pagination).
+        '&:last-child tbody > tr:last-of-type > td': { borderBottomWidth: '0' },
+      },
+    },
     table: {
       fontVariantNumeric: 'tabular-nums',
       bg: 'transparent',
       '& tr': { bg: 'transparent' },
       '& :is(td, th)': { borderColor: 'border' },
+      '[data-surface=card][data-view=table] &': {
+        '& :is(td, th):first-of-type': { ps: '3.5' },
+        '& :is(td, th):last-of-type': { pe: '3.5' },
+      },
     },
     headerRow: { bg: 'transparent' },
     // Small uppercase headings in the muted colour, no filled header row.
@@ -103,60 +126,8 @@ export const dataTableRecipe = defineSlotRecipe({
     },
     sortIcon: { boxSize: '3.5', flexShrink: 0, opacity: 0.4, '&[data-active]': { opacity: 1 } },
 
-    // Cards (phones): one card per row; touch targets at least 44 px.
-    sortMenuButton: { ms: 'auto', minH: '11' },
-    cards: { display: 'flex', flexDirection: 'column', gap: '2', minW: '0' },
-    cardsBar: { display: 'flex', alignItems: 'center', gap: '2', minH: '11', px: '1' },
-    selectPageLabel: { textStyle: 'sm', color: 'ink.muted' },
-    cardsState: { borderWidth: '1px', borderColor: 'border', rounded: 'lg', bg: 'surface' },
-    cardList: { display: 'flex', flexDirection: 'column', gap: '2', listStyleType: 'none', m: '0', p: '0' },
-    card: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '3',
-      minH: '14',
-      px: '3',
-      py: '2.5',
-      bg: 'surface',
-      borderWidth: '1px',
-      borderColor: 'border',
-      rounded: 'lg',
-      fontVariantNumeric: 'tabular-nums',
-      '&[data-clickable]': { cursor: 'pointer', _hover: { bg: 'bg.muted' } },
-      '&[data-selected]': { borderColor: 'brand.emphasized', bg: 'brand.subtle' },
-      // A tree's card (DataTable's `tree`): indented one step per level, with
-      // a thin rail per level in the space on its left, running through the gaps.
-      '&[data-tree]': {
-        position: 'relative',
-        ms: 'calc(var(--san-tree-depth, 0) * 1rem)',
-        _before: {
-          content: '""',
-          position: 'absolute',
-          insetInlineEnd: '100%',
-          top: '-2',
-          bottom: '0',
-          w: 'calc(var(--san-tree-depth, 0) * 1rem)',
-          backgroundImage: `repeating-linear-gradient(to right, transparent 0 0.4375rem,
-            var(--chakra-colors-border-emphasized) 0.4375rem 0.5625rem, transparent 0.5625rem 1rem)`,
-        },
-      },
-    },
-    cardCheck: { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSize: '11', ms: '-2', flexShrink: 0 },
-    cardMain: { display: 'flex', flexDirection: 'column', gap: '0.5', flex: '1', minW: '0' },
-    cardTitle: { textStyle: 'sm', fontWeight: 'medium', color: 'ink', truncate: true },
-    cardMeta: { display: 'flex', flexWrap: 'wrap', columnGap: '3', rowGap: '0', textStyle: 'xs', color: 'ink' },
-    cardMetaLabel: { color: 'ink.muted' },
-    cardGroup: {
-      textStyle: 'xs',
-      fontWeight: 'semibold',
-      textTransform: 'uppercase',
-      letterSpacing: 'wider',
-      color: 'ink.muted',
-      pt: '3',
-      px: '1',
-      '&:first-of-type': { pt: '1' },
-    },
-    cardBadges: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1', flexShrink: 0 },
+    ...cardStyles,
+    ...sheetStyles,
 
     // Tree rows (DataTable's `tree`): the first cell is indented one step
     // (1.5rem) per level; the chevron, or an empty box of its size, comes

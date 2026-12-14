@@ -33,7 +33,7 @@ const mdxOf = (slug: string) => readFileSync(dir(`./pages/${slug}.mdx`), 'utf8')
 const shown = examplePages.map((p) => /<AppExample name="([\w-]+)"/.exec(mdxOf(p.slug))?.[1]);
 
 describe('app page examples', () => {
-  it('there are the fifteen pages of the Examples menu', () => {
+  it('there are the twenty-seven pages of the Examples menu', () => {
     expect(examplePages.map((p) => p.slug)).toEqual([
       'example-list',
       'example-detail',
@@ -43,9 +43,21 @@ describe('app page examples', () => {
       'example-suppliers',
       'example-customers',
       'example-categories',
+      'example-pos',
+      'example-orders',
+      'example-prescriptions',
+      'example-warehouses',
+      'example-stock',
+      'example-purchases',
+      'example-agreements',
       'example-users',
       'example-cash-bank',
       'example-financial-statements',
+      'example-shop-dashboard',
+      'example-analytics',
+      'example-shop-settings',
+      'example-profile',
+      'example-import',
       'example-settings',
       'example-dashboard',
       'example-first-run',
@@ -106,7 +118,7 @@ describe('app page examples', () => {
       );
       expect(html.length).toBeGreaterThan(500);
       // no message key is left untranslated on the page
-      expect(html).not.toMatch(/>\s*(app|shop|runs|run|settings|dash|first|signin|product|prod|fin|mf|cash|sup|cust|cat|user)\.[\w.]+\s*</);
+      expect(html).not.toMatch(/>\s*(app|shop|runs|run|settings|dash|first|signin|product|prod|fin|mf|cash|sup|cust|cat|user|wh|sell|pos|ord|rx|stk|po|agr|buy)\.[\w.]+\s*</);
     });
   });
 

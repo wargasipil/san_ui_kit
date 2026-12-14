@@ -19,6 +19,16 @@ narrow screens the actions move under the description.
 
 Every part is optional except the title, and every part takes Chakra style props and a `ref`.
 
+## Inside AppShell on phones
+
+On phones (below `md`) an [AppShell](#/app-shell) page shows its title in the top bar, so a `PageHeader` inside
+`AppShell.Page` hides its `PageHeader.Title` there (only one `h1` shows at a time; from `md` on the header's title is
+back and the top bar's is gone). On a child page (`AppShell.Page` with `back`) `PageHeader.Back` hides too: the top
+bar has the back arrow. A header left with nothing to show (no description, actions that only hold
+`AppShell.PageActions`) collapses with no gap. Give the page `title={false}` to keep the header's own title on phones.
+Outside AppShell nothing changes. The parts carry `data-san-page-header`, `data-san-page-title`, `data-san-page-back`
+and `data-san-page-actions` for this.
+
 ## Texts
 
 | Name | Kit key |

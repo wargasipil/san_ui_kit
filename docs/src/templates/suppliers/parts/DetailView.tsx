@@ -72,7 +72,7 @@ export function DetailView({ s, store, tab, onTabChange, handlers, onPayBill, on
         <DetailPage.Tabs>
           <SummaryPanel s={s} store={store} />
           <OrdersPanel s={s} store={store} />
-          <BillsPanel s={s} store={store} onPay={onPayBill} onShowOrders={() => onTabChange('orders')} />
+          <BillsPanel s={s} store={store} onPay={onPayBill} />
           <PricesPanel s={s} store={store} />
         </DetailPage.Tabs>
       </DetailPage.Root>

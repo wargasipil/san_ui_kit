@@ -6,6 +6,7 @@ import { SIDEBAR_KEY } from '../hooks';
 import type { MenuTree } from '../menu';
 import type { AppShellTextName } from '../texts';
 import { useShellState } from '../useShellState';
+import { ActionBar } from './ActionBar';
 
 export type AppShellTranslations = Translations<AppShellTextName>;
 
@@ -36,7 +37,8 @@ export interface AppShellRootProps extends Omit<HTMLChakraProps<'div'>, 'default
 const StyledRoot = withProvider<HTMLDivElement, HTMLChakraProps<'div'>>('div', 'root');
 
 // Root holds the menu, the current page, the account and the sidebar's state
-// for every other part.
+// for every other part, and the phone's slots for the page's actions (the
+// round button and the bottom action bar, see ActionBar).
 export function AppShellRoot({
   menu = [],
   value,
@@ -50,6 +52,7 @@ export function AppShellRoot({
   sidebarWidth,
   translations,
   style,
+  children,
   ...rest
 }: AppShellRootProps) {
   const state = useShellState({
@@ -68,10 +71,15 @@ export function AppShellRoot({
     <ShellContext.Provider value={state}>
       <StyledRoot
         data-testid="app-shell"
+        data-san-app-shell=""
         data-bottom-bar={state.bottomBarHidden ? 'hidden' : undefined}
+        data-action-bar={state.actionBarShown ? '' : undefined}
         style={sidebarWidth ? ({ '--san-sidebar-width': sidebarWidth, ...style } as CSSProperties) : style}
         {...rest}
-      />
+      >
+        {children}
+        <ActionBar />
+      </StyledRoot>
     </ShellContext.Provider>
   );
 }

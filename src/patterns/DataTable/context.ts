@@ -5,7 +5,7 @@ import type { useSlotStyles } from '../../theme/recipe';
 import type { dataTableRecipe } from './DataTable.recipe';
 import type { RowKey, SortState, SortValue } from './logic';
 import type { dataTableTexts } from './texts';
-import type { AnyColumn } from './types';
+import type { AnyColumn, DataTableSurfaceKind } from './types';
 import type { TreeRowView } from './useTreeState';
 
 // The state DataTable.Root shares with its parts, and small column helpers
@@ -50,11 +50,19 @@ export interface DataTableState {
   size: 'sm' | 'md' | 'lg';
   // view is what shows now: the table or the cards.
   view: 'table' | 'cards';
+  // filterSheet is true while a DataTable.FilterSheet shows (phones): the
+  // cards then leave sorting to the sheet and draw no sort menu.
+  filterSheet: boolean;
+  setFilterSheet(on: boolean): void;
   texts: Texts<keyof typeof dataTableTexts>;
   styles: DataTableStyles;
 }
 
 export const DataTableContext = createContext<DataTableState | null>(null);
+
+// DataTableSurfaceContext is the surface a DataTable takes when its `surface`
+// is not set: 'card' on a page, 'plain' inside a white box (DataTableSurface).
+export const DataTableSurfaceContext = createContext<DataTableSurfaceKind>('card');
 
 // useDataTable gives a custom part the table's state (rows, sort, page, selection).
 export function useDataTable(): DataTableState {
@@ -65,6 +73,28 @@ export function useDataTable(): DataTableState {
 
 export const isSortable = (c: AnyColumn) => c.sortable ?? c.value !== undefined;
 export const isDescFirst = (c: AnyColumn | undefined) => c?.descFirst ?? c?.numeric ?? false;
+
+// SortOption is one column a list can be sorted by, as the sort menu and the
+// phone's filter sheet show it.
+export interface SortOption {
+  key: string;
+  label: string;
+  // active: the list is sorted by this column now; desc: in which direction.
+  active: boolean;
+  desc: boolean;
+}
+
+// sortOptions lists the sortable columns with the current sort marked. A
+// column without a name (header '', used to hide its label on a phone card)
+// is left out: a sort option needs a name to read.
+export function sortOptions(columns: readonly AnyColumn[], sort: SortState | null): SortOption[] {
+  return columns.filter((c) => isSortable(c) && c.header.trim() !== '').map((c) => ({
+    key: c.key,
+    label: c.header,
+    active: sort?.key === c.key,
+    desc: sort?.key === c.key ? sort.desc : false,
+  }));
+}
 
 // cellOf is what a column shows for a row: its cell, or its value as text.
 export function cellOf(c: AnyColumn, row: unknown): ReactNode {

@@ -7,6 +7,7 @@ import {
   type DetailTabTree,
   flatTabs,
   resolveTab,
+  tabCountText,
   tabSections,
   warningsForTabs,
 } from './tabs';
@@ -66,6 +67,14 @@ describe('countTone', () => {
     expect(countTone(tab('z', { count: 0 }))).toBe('plain');
     expect(countTone(tab('s'))).toBeNull();
     expect(countTone(tab('s', { needsAction: true }))).toBeNull();
+  });
+});
+
+describe('tabCountText', () => {
+  it("writes a count in the reader's number format", () => {
+    expect(tabCountText(1284, 'id')).toBe('1.284');
+    expect(tabCountText(1284, 'en')).toBe('1,284');
+    expect(tabCountText(4, 'id')).toBe('4');
   });
 });
 

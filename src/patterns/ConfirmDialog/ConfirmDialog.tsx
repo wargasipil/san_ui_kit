@@ -7,6 +7,8 @@ import type { KitKey } from '../../i18n/translate';
 import { useBusyAction } from '../../loading';
 import { useSlotStyles } from '../../theme/recipe';
 import type { confirmDialogRecipe } from './ConfirmDialog.recipe';
+import { TypeToConfirm } from './parts/TypeToConfirm';
+import { typedMatches } from './typedText';
 
 // ConfirmDialog asks before an action. onConfirm may be async: the confirm
 // button is then a busy button (disabled, a spinner only, its width kept;
@@ -23,6 +25,7 @@ export const confirmDialogTexts = {
   delete: 'confirm.delete',
   failed: 'confirm.failed',
   close: 'confirm.close',
+  typeLabel: 'confirm.typeLabel',
 } as const satisfies Record<string, KitKey>;
 export type ConfirmDialogTranslations = Translations<keyof typeof confirmDialogTexts>;
 
@@ -40,6 +43,15 @@ export interface ConfirmDialogProps {
   // destructive paints the confirm button red and defaults its label to Delete.
   destructive?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  // confirmText asks the user to type this text (a shop's name) before the
+  // confirm button works: a field under the description, the button disabled
+  // until the field holds exactly this text (spaces around ignored, case
+  // counts). For actions that cannot be undone and replace a lot (restore a
+  // backup, delete a shop). Focus then starts in the field.
+  confirmText?: string;
+  // confirmTextLabel is the line above that field; a string's {text} shows
+  // the text in bold. Default "Type {text} to continue" (translated).
+  confirmTextLabel?: ReactNode;
   onConfirm(): void | Promise<void>;
   translations?: ConfirmDialogTranslations;
 }
@@ -54,6 +66,8 @@ export function ConfirmDialog({
   cancelLabel,
   destructive = false,
   size = 'sm',
+  confirmText,
+  confirmTextLabel,
   onConfirm,
   translations,
 }: ConfirmDialogProps) {
@@ -65,12 +79,21 @@ export function ConfirmDialog({
     onChange: (next) => onOpenChange?.({ open: next }),
   });
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const typeRef = useRef<HTMLInputElement>(null);
   const action = useBusyAction(onConfirm);
   const busy = action.busy;
   const label = confirmLabel ?? (destructive ? texts.text('delete') : texts.text('confirm'));
+  const asksText = confirmText !== undefined;
+  const [typed, setTyped] = useState('');
+  // Each opening starts with an empty field.
+  useEffect(() => {
+    if (open) setTyped('');
+  }, [open, confirmText]);
+  const locked = confirmText !== undefined && !typedMatches(typed, confirmText);
 
   // confirm runs onConfirm once (a double click is ignored) and closes on success.
   const confirm = async () => {
+    if (locked) return;
     const result = await action.run();
     if (result.status === 'done') setOpen(false);
     else if (result.status === 'failed') {
@@ -87,7 +110,8 @@ export function ConfirmDialog({
       size={size}
       closeOnInteractOutside={!busy}
       // Focus starts on Cancel, so Enter right after opening never confirms by accident.
-      initialFocusEl={() => cancelRef.current}
+      // With a text to type, focus starts in its field (Enter does nothing until it matches).
+      initialFocusEl={() => (asksText ? typeRef.current : cancelRef.current)}
     >
       <Portal>
         <Dialog.Backdrop />
@@ -98,6 +122,18 @@ export function ConfirmDialog({
             </Dialog.Header>
             <Dialog.Body>
               {description && <Dialog.Description css={styles.description}>{description}</Dialog.Description>}
+              {confirmText !== undefined && (
+                <TypeToConfirm
+                  text={confirmText}
+                  label={confirmTextLabel ?? texts.text('typeLabel')}
+                  value={typed}
+                  onChange={setTyped}
+                  onEnter={() => void confirm()}
+                  disabled={busy}
+                  styles={styles}
+                  inputRef={typeRef}
+                />
+              )}
             </Dialog.Body>
             <Dialog.Footer>
               <Dialog.ActionTrigger asChild>
@@ -109,6 +145,7 @@ export function ConfirmDialog({
                 css={styles.confirm}
                 busy={busy}
                 busyLabel={typeof label === 'string' ? label : undefined}
+                disabled={locked}
                 onClick={confirm}
                 data-testid="confirm-button"
               >

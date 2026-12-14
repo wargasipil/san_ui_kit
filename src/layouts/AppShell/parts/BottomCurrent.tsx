@@ -1,9 +1,11 @@
 import { chakra } from '@chakra-ui/react';
 import { useShell, useStyles } from '../context';
+import { bottomLabel } from '../menu';
 
 // BottomCurrent is the bottom bar's left item: the current page's icon and
-// label. On that page a tap scrolls to the top; on a child page (or the
-// Account page) it goes back to the page.
+// label (a long one ends with an ellipsis; the full label is its title). On
+// that page a tap scrolls to the top; on the Account page it goes back to
+// the page.
 export function BottomCurrent() {
   const styles = useStyles();
   const shell = useShell();
@@ -20,7 +22,8 @@ export function BottomCurrent() {
       css={styles.bottomItem}
       data-current={onPage ? '' : undefined}
       aria-current={onPage ? 'page' : undefined}
-      title={onPage ? texts.text('top') : undefined}
+      title={item.label}
+      aria-description={onPage ? texts.text('top') : undefined}
       data-testid="bottom-current"
       onClick={(e) => {
         if (scroll) {
@@ -37,7 +40,7 @@ export function BottomCurrent() {
       }}
     >
       {item.icon ?? current?.parent?.icon}
-      <chakra.span css={styles.bottomLabel}>{item.label}</chakra.span>
+      <chakra.span css={styles.bottomLabel}>{bottomLabel(item)}</chakra.span>
     </chakra.a>
   );
 }

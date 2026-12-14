@@ -193,3 +193,31 @@ export const Translated: Story = {
     await expect(body().getByTestId('confirm-button')).toHaveTextContent('Yes, publish');
   },
 };
+
+// TypeToConfirm: confirmText keeps the confirm button disabled until the
+// field holds exactly that text (spaces around ignored, case counts).
+export const TypeToConfirm: Story = {
+  args: {
+    title: 'Restore from backup?',
+    description: 'All current data is replaced with the backup of 14 Dec 2026 02:00.',
+    destructive: true,
+    confirmLabel: 'Restore',
+    confirmText: 'Apotek Sehat',
+  },
+  play: async ({ args }) => {
+    const button = await body().findByTestId('confirm-button');
+    const input = body().getByTestId('confirm-type-input');
+    await expect(body().getByTestId('confirm-type-field')).toHaveTextContent('Type Apotek Sehat to continue');
+    await expect(button).toBeDisabled();
+    await waitFor(() => expect(input).toHaveFocus());
+    await userEvent.type(input, 'apotek sehat');
+    await expect(button).toBeDisabled();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onConfirm).not.toHaveBeenCalled();
+    await userEvent.clear(input);
+    await userEvent.type(input, ' Apotek Sehat ');
+    await expect(button).not.toBeDisabled();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(args.onConfirm).toHaveBeenCalledOnce());
+  },
+};

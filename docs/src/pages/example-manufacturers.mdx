@@ -19,9 +19,10 @@ shows how the kit's rules for lists, actions, creating things and detail pages f
   in "..."), the rail with **Summary** and the **Products** group with **Medicines** and its count. Summary has three
   tiles (medicines from this manufacturer, medicines in stock, last restock) and the plain facts. Medicines is a
   `DataTable` with its search, the stock with **Low** (amber) and **Out** (red) badges.
-- **Phones**: the list becomes cards (logo, name, code and city, the medicine count, "..."); Add sits in the top bar;
-  the dialog is full screen with Cancel and Save in its top bar; the detail page has chips (Summary, Medicines 84) and
-  two tiles, with Edit and "..." in the top bar.
+- **Phones**: the list becomes cards (logo, name, code and city, the medicine count, "..."); Add is the round + button
+  above the bottom bar; one filter button next to the search opens a sheet with the status, Sort and Export CSV. The
+  dialog is full screen with a back arrow (Cancel) and Save at the bottom; the detail page has chips (Summary,
+  Medicines 84) and two tiles, with Edit in a bottom action bar and "..." in the top bar.
 - Everything stays in memory: add one, archive one, filter by Archived to see it again and restore it.
 - Kit parts: `AppShell`, `PageHeader`, `DataTable` (with `useDataTable` for the bulk archive), `FormDialog`,
   `confirm()`, `DetailPage`, `SummaryTiles`, `FactList`, `StatusBadge`, `SearchInput`, `EmptyState`, `notify`. The

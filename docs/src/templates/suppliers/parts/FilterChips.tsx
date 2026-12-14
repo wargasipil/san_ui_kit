@@ -5,7 +5,8 @@ import type { SupKey } from '../messages';
 
 // FilterChips show the filters that are on, under the toolbar (guidelines
 // section 6, rule 1), each removable, with "Clear all". Nothing shows while
-// no filter is on.
+// no filter is on. From md on; on phones the filter button's badge counts
+// them.
 export function FilterChips({ filter, onChange }: { filter: SupFilter; onChange(f: SupFilter): void }) {
   const { t } = useT<SupKey>();
   const chips: { id: string; label: string; clear: SupFilter }[] = [];
@@ -18,7 +19,7 @@ export function FilterChips({ filter, onChange }: { filter: SupFilter; onChange(
   }
   if (chips.length === 0) return null;
   return (
-    <HStack gap="2" mb="3" wrap="wrap" data-testid="filter-chips">
+    <HStack gap="2" mb="3" wrap="wrap" hideBelow="md" data-testid="filter-chips">
       {chips.map((c) => (
         <Tag.Root key={c.id} size="lg" colorPalette="brand" variant="subtle" rounded="md">
           <Tag.Label>{c.label}</Tag.Label>

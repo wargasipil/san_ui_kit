@@ -89,26 +89,44 @@ follow the rule with the closest existing part.
    icon in a soft brand circle).
 3. Tablet (768-1023 px): the same, with the sidebar collapsed to icons.
 4. Phone (below 768 px):
-   - A **bottom bar with exactly three items**: left = the current page (its
-     icon and name; Home on the home page), middle = the menu button (soft
-     brand, never solid), right = the account (the person icon and
-     "Account").
+   - A **bottom bar with exactly three items** on top-level pages, centred
+     on one line: left = the current page (its icon and name; Home on the
+     home page), middle = the menu button (solid brand with a white icon and
+     no label; hover and press only darken it), right = the account (the
+     person icon and "Account"). The two side items have one fixed width;
+     a long name ends with an ellipsis inside it.
    - The menu button opens a **bottom drawer** with the whole menu tree and a
      search box. Search matches page names in the current language and shows
      each match with its parent.
    - The account opens the **Account page** (`AccountPage`): profile, theme
      (light / dark / system), language (ID / EN), a switch per notification
      type, the app's account rows and sign out (after a confirm).
-   - The **top bar** holds the app icon (a back arrow on child pages) with
-     the **notification bell** right next to it, then on the right search,
-     the page's main action and a "..." menu, all in brand indigo. It shows
-     no page title: the page content starts with its title.
+   - The **top bar** shows the **page title**: on a top-level page the
+     **notification bell** on the left, then the title, then on the right
+     search, a top-bar action and a "..." menu, all in brand indigo; on a
+     child page a back arrow, then the title (no bell). The title is the
+     menu item's name unless the page names itself (`AppShell.Page`
+     `title`). The page's own title heading does not show on phones, so the
+     content starts with what comes under it. The app icon and name show on
+     desktop only.
+   - A list page's **add action** is a **round solid + button** at the
+     bottom right, floating above the bottom bar (`AppShell.PageActions`
+     places it there by itself); there is no + in the top bar then. It
+     hides while rows are selected, and the list keeps room under its last
+     card. A main action that does not add (open the cashier, run now,
+     download) stays an icon in the top bar.
+   - **Child pages** (those with a back arrow: a document, a detail page,
+     a step of a flow) hide the bottom bar. Their main actions sit in a
+     **bottom action bar**: at most two buttons of equal width, the main
+     action solid on the right and one fast action outline on the left (one
+     button takes the whole width); every other action goes in the top
+     bar's "...". A child page without actions has neither bar.
    - The bell's unread count is a red number badge (hidden at 0, "99+"
      above 99); on phones the bell opens the **Notifications page**, on
      desktop a panel with the newest few.
-   - The bottom bar hides on form pages that show their own Save / Cancel
-     bar and while the on-screen keyboard is open, and it respects the
-     device's safe area.
+   - The bottom bar hides on child pages, on form pages that show their
+     own save bar and while the on-screen keyboard is open; every bar at
+     the bottom respects the device's safe area.
 5. Menus: **only one parent is open at a time** (in the sidebar and in the
    drawer); the parent of the current page opens by itself; tapping a parent
    only opens or closes it. While searching, all matches show.
@@ -130,15 +148,19 @@ follow the rule with the closest existing part.
 
 - Keep the menu tree short: group pages under a parent rather than adding a
   third level.
-- Put a page's main action in its page header (desktop) or the top bar
-  (phone), not at the bottom of a long page.
+- Put a page's main action in its page header on desktop. On phones it
+  goes where rule 4 says: the round + on a list, the top bar for a
+  top-level action that does not add, the bottom action bar on a child
+  page; never at the end of a long page.
 
 ### Actions
 
 **Rules**
 
 1. One **main action** per view, solid in the brand colour; other actions
-   are outline; quiet ones (cancel, small links) are ghost.
+   are outline; quiet ones (cancel, small links) are ghost. The phone's
+   menu button in the bottom bar is the one solid button allowed next to
+   it, since the two never share a bar.
 2. Actions come in two kinds. **Fast operational actions** (the frequent,
    quick step for this thing in its current state: send, receive, print
    the receipt, continue) are buttons. **Other actions** go in a "..."
@@ -170,11 +192,18 @@ by `DetailPage` (header, tabs, panels), `WarningBar`, `SummaryTiles` and
    outline, the rest (archive, delete) in a "..." menu.
 2. **Grouped vertical tabs** to the left of the content hold everything
    about the thing, on every detail page, even when there are only a few
-   tabs. The first tab is the summary. A **document** (a sale, a purchase
-   order) is the exception: it is one page without tabs, its lines on the
+   tabs. The first tab is the summary. **The selected tab's content sits in
+   a white card** next to the tabs (the surface colour, a thin border,
+   rounded like the other cards) **with a title row**: the tab's name, a
+   small muted count, and on the right a search box or a button. Tables
+   inside the card stay open (no second border) and the card holds no
+   other card; on phones the card sits under the chips with a slim
+   padding. A **document** (a sale, a purchase order) is the exception: it is one page without tabs, its lines on the
    left and totals, payment and info on the right; a document that moves
    through steps shows a status track under the header, and its main
-   action follows the current step.
+   action follows the current step. A document is built by
+   `DetailPage.Document`, each of its parts a white `DetailPage.Card`
+   with its title row.
 3. Vertical tabs use the **rail** style: a thin line runs down the tab
    list; the selected tab lights up its piece of the line in the brand
    colour and its label turns brand and bold, with no fill (the app
@@ -201,8 +230,11 @@ by `DetailPage` (header, tabs, panels), `WarningBar`, `SummaryTiles` and
    dropped). The selected chip is filled in the brand's soft colour and
    scrolls into view; counts stay on the chips, amber when something needs
    action; the chip row stays under the top bar while the page scrolls.
-   The warning bar sits under the name; the main action and the "..."
-   menu sit in the top bar.
+   The warning bar sits under the name. The page is a child page: its main
+   action (solid, right) and one fast action (outline, left) sit in the
+   bottom action bar, the rest in the top bar's "..." (section 5, rule 4).
+   The header card with the name, status and identifying line stays in the
+   content; the top bar shows the menu item's name.
 10. **Vertical tabs are only for one thing's own information.** A set of
     separate pages of the same kind (for example the financial statements:
     balance sheet, profit and loss, cash flow, changes in equity) is a
@@ -249,6 +281,90 @@ dashboards.
    button (it opens a sheet with the period kind and date) and the compare
    switch; Download PDF and "..." sit in the top bar.
 
+### Work modes
+
+A work mode is a screen for fast, repeated work at a counter, such as the
+cashier of a shop. The Cashier example builds one.
+
+**Rules**
+
+1. A work mode may leave the app shell: it is **full screen** with its own
+   **slim bar** (the app icon, the mode's name, where and who works, the
+   day's tally, and Leave) and no sidebar. Leaving asks first while there
+   is unfinished work.
+2. It is made for the **keyboard and the scanner**: the search box takes
+   the focus, the arrow keys and Enter pick from its list, and a scanned
+   code goes straight in. The frequent steps have **function keys**, shown
+   at the bottom of the screen (the cashier: F2 search, F4 customer, F5
+   prescription, F8 finish, Esc back); they do nothing while a window is
+   open over the screen.
+3. The working panel ends with the one solid main action (Finish). When
+   something is missing it says what ("Attach the prescription first")
+   instead of being greyed out without a reason.
+4. After the main action a **result window** shows the outcome (the
+   change, big and green), the follow-up actions (print, send) and a solid
+   button for the next round, which Enter presses.
+5. On phones the search is full width with a + on each result, and the
+   work in progress (the cart) is a solid bar at the bottom that opens it
+   with the main action as a sheet.
+
+### Dashboards and analytics
+
+The Shop dashboard and Analytics examples build them.
+
+**Rules**
+
+1. A **dashboard is per role**. The owner sees the shop's health: at most
+   four tiles, each with its change against the period before, a chart,
+   and a **Needs action** list ordered red (urgent), amber (soon), indigo
+   (information), each line a link to the page where it is handled. A
+   cashier sees only her own shift. A role's own performance is the same
+   dashboard with a longer period, not a separate page.
+2. On phones the tiles sit 2 x 2 and the Needs action list comes **before**
+   the charts.
+3. Charts are `BarChart` (plain SVG): the period's bars, the period before
+   as a dashed line, a second figure (profit) as a solid line. Every chart
+   carries its numbers for screen readers.
+4. An **analytics view** has one toolbar: the period (quick ranges and a
+   custom range) first, the grouping (day / week / month) next, then
+   Chart / Table, and a "..." with Columns and Export CSV at the end. Its
+   tiles compare with the period of the same length before. Its tables sit
+   in the list's white card, sort on every column, and a row opens that
+   record's page. Formal reports stay in Reports.
+5. On phones an analytics page shows its views as chips, the period and the
+   sort as two buttons that open bottom sheets, and its tables as cards.
+
+### Settings pages
+
+The Shop settings example builds one with `SettingsPage`.
+
+**Rules**
+
+1. A settings page has a **grouped section menu**; the open section is in
+   the URL. On phones it is the list of sections, each row showing its
+   current value, and a section opens full screen under a back arrow.
+2. A section is a stack of white cards. A row puts the setting's name and a
+   muted help line on the left and the control on the right; on phones the
+   label sits above the control, but a switch stays on the right.
+3. Settings are **saved per page**, not per field: after the first change a
+   dark bar shows "n unsaved changes" with Discard and the solid Save. It
+   sticks to the bottom on desktop and replaces the bottom bar on phones.
+   Save checks the changed values and shows problems under their fields.
+   Leaving the section, the page or the tab with unsaved changes asks
+   first.
+4. Actions that replace or delete a lot (restoring a backup) sit last in
+   their section in a **danger card** (red border, red title) and are
+   confirmed by **typing the thing's name** (`ConfirmDialog`'s
+   `confirmText`): the red button works only once it matches.
+5. Lists and actions with their own dialog (add a branch, back up now)
+   apply at once and are not part of the page's Save. Device-only
+   preferences (language, appearance on the profile page) save on change
+   with a toast and have no save bar.
+6. The user's own profile opens from the account menu: one column of white
+   cards (account, preferences, security), no section menu. Fields only an
+   owner may change are read-only with a lock note saying who changes
+   them; on phones a red Sign out ends the page.
+
 ## 6. Data and actions
 
 **Rules**
@@ -257,15 +373,31 @@ dashboards.
    reverse), pages of about 40 rows, a search box, and, where records can be
    removed, row selection with select-all on the page plus **Delete selected
    (N)** and **Delete all**. On phones the table becomes a list of cards.
-   The table is **open**: no card around it, small uppercase column
-   headings, rows divided by thin lines on the page background; a
-   record's picture and name lead the row, with its code under the name.
-   Above it, a **toolbar**: search and **Filter** on the left, a "..."
+   On a **list page** the page stays grey: the page title and its main
+   action sit on the grey, and the toolbar, the filter chips, the table
+   and the pagination sit together in **one white card** (the surface
+   colour, a thin border, rounded like the other cards, about 14 px
+   padding); `DataTable` draws this card itself. The table inside is
+   **open**: no second border, small uppercase column headings, rows
+   divided by thin lines that run to the card's sides, the first column in
+   line with the toolbar; a record's picture and name lead the row, with
+   its code under the name. Inside a box that is already white (a detail
+   page's tab card, a dialog) the table draws no card of its own. On
+   phones the rows are cards of their own, so the toolbar and the cards
+   sit on the grey page with no card around them. Above the table, a
+   **toolbar**: search and **Filter** on the left, a "..."
    menu on the right (columns, export). The page's main action stays in
    the page header, not the toolbar. **Filter** opens a small panel
    (Reset / Apply); active filters show as removable chips under the
    toolbar with "Clear all", and the Filter button shows their count.
    Row actions follow the Actions rules.
+   **On phones** the toolbar is the search box and **one filter button**
+   (a sliders icon, `DataTable.FilterSheet`) next to it, with a badge for
+   the number of active filters (the period counts when it is not the
+   default). It opens a bottom sheet with the period, the filters, the
+   sort and the "..." items (export), then Reset and Done; filters apply
+   as they are tapped. The desktop period, Filter, "..." and the removable
+   chips do not show on phones.
 2. Every destructive action asks first with `ConfirmDialog` / `confirm()`,
    naming what will be lost and how many items; the cancel button is the
    default.
@@ -278,6 +410,20 @@ dashboards.
 
 - Keep toasts short: what happened, and an action ("Undo", "Open") when one
   exists.
+- A list whose records move through a few states (orders: done, unpaid,
+  draft, refunded) shows **quick status chips** with their counts under the
+  toolbar (`QuickFilter`), in the list's white card. The state that needs
+  work comes first, and the list may open on it (prescriptions open on
+  Active); the Filter panel keeps its own removable chips. On phones the
+  chips become **one status button** (the current status and its count,
+  a chevron) that opens a bottom sheet listing every status with its count
+  and a check on the current one.
+- **A list's phone card** reads in two lines: the title and the row's main
+  number (a total, a price: the column's `card: 'value'`) on the first, the
+  code or date and the status badge on the second. When the row's fast
+  button is the card's main action (Receive, Pay, Fill at cashier), it
+  runs across the card under them (`card: 'action'`); a smaller extra
+  action (a receipt) stays a small button at the card's end.
 - A list with a few natural kinds (accounts: cash, bank, digital wallet) puts
   its rows under a heading per kind (`DataTable`'s `groups`) rather than a
   filter; sorting and search work inside each group.
@@ -338,11 +484,18 @@ A small form in a dialog is built by `FormDialog`; a big form page by `FormPage`
    marked; optional ones say so, and a code left empty is made
    automatically.
 2. The dialog ends with **Cancel** (quiet, left) and **Save** (solid,
-   right). After saving, the new thing's page opens.
+   right). After saving, the new thing's page opens. A dialog may offer one
+   more way to save ("Save as request"): an outline button between Cancel
+   and Save on desktop, the left button of the bottom bar on phones;
+   Enter in a field still means Save.
 3. A **big form** (many fields or sections, like a product) gets its own
    page with a back link.
-4. **On phones** every form is full screen, with Cancel on the left and
-   Save on the right of the top bar.
+4. **On phones** every form is full screen: a back arrow (Cancel) and the
+   title in the top bar, and a bar stuck to the bottom with an optional
+   summary line (a total or a count: "Total 2 obat  Rp 4.080.000") above
+   at most two buttons of equal width, the other way to save (outline)
+   on the left and Save (solid) on the right; Save alone takes the whole
+   width. Keep both labels short enough to fit half the width.
 5. A **big form page** is built by `FormPage`: one long page of section
    cards; the **sections are listed on the left** (`FormPage.Nav`), the one
    in view lit up, optional ones marked "(optional)", a section with errors
@@ -351,9 +504,17 @@ A small form in a dialog is built by `FormDialog`; a big form page by `FormPage`
    **Cancel** (quiet), **Save and add another** (outline, where adding many
    in a row is common) and **Save** (solid) on the right. A save with errors
    goes to the first section with errors. Editing uses the same page, filled
-   in. On phones Cancel and Save sit in the top bar, the sections become a
-   row of chips under it, and Save and add another is a full-width button at
-   the end of the form.
+   in. On phones the form follows rule 4 and the sections become a row of
+   chips under the top bar. The save bar may offer one more way to save
+   (its `secondaryAction`: "Save draft", or a plain "Save" when the main
+   button saves and goes on, as "Save & fill at cashier"): an outline
+   button before the solid one, on phones the left button of the bottom
+   bar. Save and add another takes that place when there is no other way
+   to save, else it is a full-width button at the end of the form. A form
+   with a total shows it in the save bar's `summary`, on desktop left of
+   the unsaved-changes note. A short
+   form of two or three sections may leave the section list out; its
+   sections then take the whole width.
 
 ### Dates and times
 
@@ -391,6 +552,27 @@ A small form in a dialog is built by `FormDialog`; a big form page by `FormPage`
    days are faded and cannot be chosen.
 10. Times show in the user's own time zone; the value an app receives is a
     standard date value it can send to its server unchanged.
+
+### Importing
+
+**Rules**
+
+1. Every import in an app (products, opening stock, customers, suppliers)
+   uses the one `ImportDialog`: **Choose file -> Check -> Result**. It is
+   large on desktop and full screen on phones, with "Step n of 3".
+2. The app reads and checks the file; the kit reads no CSV or Excel.
+   Choose file says which types are accepted, lists the required and
+   optional columns, and offers a template.
+3. **Nothing is saved before Import.** Check lists every row as New,
+   Update or Error under chips (All / New / Update / Error; on phones
+   Error comes first, and the chips stay chips: four fit, and a status
+   sheet would open over the full-screen dialog). A row that matches an
+   existing record by a stable key (the SKU) is an Update, so importing
+   the same file again changes records instead of doubling them. An
+   error row is red with a short reason; error rows can be downloaded to fix and are skipped, never
+   half saved. The solid button says what happens ("Import 48 products").
+4. Result shows Created / Updated / Skipped, a report to download, and a
+   link to the list.
 
 ## 7. Text and language
 

@@ -27,7 +27,11 @@ import { Section } from './parts/Section';
 // While onSubmit runs, the pressed button shows only a spinner and every
 // field and button is locked; when it rejects, the form unlocks and an error
 // toast says what failed (guidelines, "Loading"). Below `md` the form is full
-// screen with Cancel and Save in its top bar and the sections as chips.
+// screen: a back arrow (Cancel) and the title in its top bar, the sections
+// as chips, and a bar stuck to the bottom with the summary line and at most
+// two buttons (the secondary action, else "Save and add another", on the
+// left; Save on the right). `summary={{ label, value }}` on the save bar
+// adds a total ("Total 2 items", "Rp 4.080.000") on both layouts.
 //
 // Each part is its own file in parts/; the sections' list and scroll-spy are
 // in useSections.ts, the save in useSubmit.ts, the pure logic in logic.ts,
@@ -35,7 +39,8 @@ import { Section } from './parts/Section';
 
 export { type FormPageState, useFormPage } from './context';
 export type { FormPageRootProps } from './parts/Root';
-export type { FormPageSaveBarProps } from './parts/SaveBar';
+export type { FormPageSaveBarProps, FormPageSecondaryAction } from './parts/SaveBar';
+export type { FormPageSummary } from './parts/Summary';
 export type { FormPageSectionProps } from './parts/Section';
 export type { FormPageSubmitDetails } from './useSubmit';
 

@@ -21,8 +21,11 @@ export interface Column<T, K extends string = string> {
   descFirst?: boolean;
   width?: string;
   // card is how the column shows on a phone's card: 'title', 'meta' (a muted
-  // "Header value" line; the default), 'badge' (at the card's end) or
-  // 'hidden'. Without any title, the first shown column is the title.
+  // "Header value" line; the default), 'badge' (at the card's end), 'value'
+  // (the row's main number, bold at the end of the title line), 'action' (the
+  // row's main action, a full-width row under the card; clicking it does not
+  // open the row) or 'hidden'. Without any title, the first shown column is
+  // the title.
   card?: CardRole;
 }
 
@@ -59,6 +62,12 @@ export interface DataTableTree<T> {
 
 // DataTableView: 'auto' shows cards below `md` and the table from `md` on.
 export type DataTableView = 'auto' | 'table' | 'cards';
+
+// DataTableSurfaceKind: 'card' puts the toolbar, chips, table and pagination in
+// one white card on the grey page (guidelines section 6, rule 1); 'plain'
+// leaves them on what is behind (a detail panel, a dialog). Phones show the
+// row cards on the page either way.
+export type DataTableSurfaceKind = 'card' | 'plain';
 
 export interface DataTableOwnProps<T, K extends string = string> {
   rows: readonly T[];
@@ -100,6 +109,9 @@ export interface DataTableOwnProps<T, K extends string = string> {
   size?: 'sm' | 'md' | 'lg';
   // view: 'auto' (default) shows cards on phones and the table from `md` on.
   view?: DataTableView;
+  // surface: 'card' (the default on a page) or 'plain' (the default inside
+  // DetailPage.Panel or a DataTableSurface set to 'plain').
+  surface?: DataTableSurfaceKind;
   translations?: DataTableTranslations;
   // children lays out the parts; without children the standard layout is used.
   children?: ReactNode;

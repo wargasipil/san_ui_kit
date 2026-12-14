@@ -3,9 +3,11 @@ import { type Column, formatMoney, type I18n, StatusBadge, type Ymd } from '@war
 import { type Bill, type BillStatus, billStatus, dayDiff, dueState, leftOf } from './ledger';
 import type { SupKey } from './messages';
 import { BillEnd, type BillActions } from './parts/BillEnd';
+import { PoLink } from './parts/PoLink';
 import { dateText } from './words';
 
-// The columns of the Bills & payments tab (Detail pages rule 7): the PO, the
+// The columns of the Bills & payments tab (Detail pages rule 7): the PO (a
+// link to its page in the Purchase orders example), the
 // day the goods came in, the due day (red and bold with how late, amber when
 // due soon), what is left (right), the status, then Pay and the "...".
 
@@ -44,11 +46,7 @@ export function billColumns({ t, n, lang, today, actions }: Options): Column<Bil
       key: 'po',
       header: t('sup.bill.col.po'),
       value: (b) => b.po,
-      cell: (b) => (
-        <chakra.span fontFamily="mono" textStyle="sm" color="ink">
-          {b.po}
-        </chakra.span>
-      ),
+      cell: (b) => <PoLink no={b.po} />,
       card: 'title',
     },
     { key: 'received', header: t('sup.bill.col.received'), value: (b) => sortDay(b.received), cell: (b) => dateText(b.received, lang) },

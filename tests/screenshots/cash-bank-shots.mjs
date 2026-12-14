@@ -83,7 +83,7 @@ await shot(await open(1280, { mode: 'dark' }), 'list-1280-dark-id');
 // Desktop: Move money, filled in from the header button.
 {
   const page = await open(1280, { height: 900 });
-  await page.getByTestId('move-money').click();
+  await page.getByTestId('page-action-move').click();
   await page.getByTestId('transfer-dialog').waitFor();
   await choose(page, 'from', 'safe');
   await choose(page, 'to', 'ops');

@@ -1,5 +1,6 @@
 import { type DetailActions, type DetailTabTree, formatMoney, type I18n, icons, type WarningItem, type Ymd } from '@wargasipil/san-ui-kit';
 import { ArchiveIcon, ArchiveRestoreIcon, ClipboardListIcon, FilePlusIcon, LayoutGridIcon, PillIcon, WalletIcon } from 'lucide-react';
+import { newPurchaseHref } from './links';
 import type { Supplier } from './data';
 import { type Bill, dayDiff, dueState, leftOf } from './ledger';
 import type { SupKey } from './messages';
@@ -59,13 +60,13 @@ export function warningsOf({ t, n, lang }: Pick<I18n<SupKey>, 't' | 'n' | 'lang'
 
 export interface HeaderHandlers {
   pay(): void;
-  newPo(): void;
   edit(): void;
   archive(): void;
   restore(): void;
 }
 
-// headerActions: Create PO is the solid main action, Pay bills the fast
+// headerActions: Create PO is the solid main action (a link to the Purchase
+// orders example's Create PO, for this supplier), Pay bills the fast
 // outline one while something is owed; Edit and Archive (red, it asks
 // first) sit in "...". An archived supplier offers Restore there instead.
 export function headerActions(t: T, s: Supplier, owing: boolean, h: HeaderHandlers): DetailActions {
@@ -74,7 +75,7 @@ export function headerActions(t: T, s: Supplier, owing: boolean, h: HeaderHandle
       ? { value: 'archive', label: t('sup.row.archive'), icon: <ArchiveIcon />, destructive: true, onSelect: h.archive }
       : { value: 'restore', label: t('sup.row.restore'), icon: <ArchiveRestoreIcon />, onSelect: h.restore };
   return {
-    main: { value: 'newPo', label: t('sup.newPo'), icon: <FilePlusIcon />, onSelect: h.newPo },
+    main: { value: 'newPo', label: t('sup.newPo'), icon: <FilePlusIcon />, href: newPurchaseHref(s.code) },
     others: owing ? [{ value: 'pay', label: t('sup.payBills'), icon: <WalletIcon />, onSelect: h.pay }] : [],
     more: [{ value: 'edit', label: t('sup.row.edit'), icon: <icons.edit />, onSelect: h.edit }, last],
   };

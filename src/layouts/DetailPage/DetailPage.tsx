@@ -1,3 +1,5 @@
+import { DetailPageCard } from './parts/Card';
+import { DetailPageDocument } from './parts/Document';
 import { DetailPageHeader } from './parts/Header';
 import { DetailPagePanel } from './parts/Panel';
 import { DetailPageRoot } from './parts/Root';
@@ -25,11 +27,16 @@ import { DetailPageWarnings } from './parts/Warnings';
 // the left of the content; once the header scrolls away, a one-line header
 // sticks at the top and the rail stays in place. On phones: the name, the
 // warning bar, then the tabs as one row of chips that sticks under the top
-// bar; inside AppShell the main action and the "..." menu sit in the top bar.
+// bar; inside AppShell the main action and one fast action sit in the
+// bottom action bar, the rest in the top bar's "..." menu.
 // Tabs and actions the user's role cannot use are left out of `tabs` and
 // `actions`: they do not render (never disabled). Each part is its own file
 // in parts/; the logic lives in tabs.ts and scroll.ts. Its looks are the
 // `sanDetailPage` slot recipe.
+//
+// A document (a sale, a purchase order) is one page without tabs: Root with
+// `tabs={[]}`, the Header, then DetailPage.Document with its lines on the
+// left and the totals and info on the right, each in a DetailPage.Card.
 
 export { detailPageTexts } from './texts';
 
@@ -39,4 +46,6 @@ export const DetailPage = {
   Warnings: DetailPageWarnings,
   Tabs: DetailPageTabs,
   Panel: DetailPagePanel,
+  Document: DetailPageDocument,
+  Card: DetailPageCard,
 };

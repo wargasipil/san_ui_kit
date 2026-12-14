@@ -14,7 +14,7 @@ const all: MfStatus[] = ['active', 'archived'];
 
 // FilterButton opens the small filter panel (guidelines section 6, rule 1):
 // the status choices, then Reset and Apply. The button shows how many
-// filters are on.
+// filters are on. Desktop only: phones use SheetFilters.
 export function FilterButton({ statuses, onApply }: FilterButtonProps) {
   const { t } = useT<MfKey>();
   const [open, setOpen] = useState(false);
@@ -32,7 +32,7 @@ export function FilterButton({ statuses, onApply }: FilterButtonProps) {
       positioning={{ placement: 'bottom-start' }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline" data-testid="filter-button">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter-button">
           <icons.filter />
           {count > 0 ? t('mf.filterCount', { n: count }) : t('mf.filter')}
         </Button>

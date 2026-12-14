@@ -90,6 +90,7 @@ export function useTableState<T, K extends string>({
   const selected = useMemo<ReadonlySet<RowKey>>(() => new Set(selectionList), [selectionList]);
   const setSelected = useCallback((next: ReadonlySet<RowKey>) => setSelectionList([...next]), [setSelectionList]);
   const [asking, setAsking] = useState<'selected' | 'all' | null>(null);
+  const [filterSheet, setFilterSheet] = useState(false);
 
   useShapeWarning(groupsProp, tree);
   const groups = tree ? undefined : groupsProp;
@@ -170,6 +171,8 @@ export function useTableState<T, K extends string>({
     label,
     size,
     view: shown,
+    filterSheet,
+    setFilterSheet,
     texts,
     styles,
   };

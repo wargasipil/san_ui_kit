@@ -32,7 +32,7 @@ export interface DetailPageHeaderProps extends Omit<HTMLChakraProps<'div'>, 'tit
 // Header is the top of a detail page (rule 1): the back link, the picture,
 // the name with its status, one identifying line and the actions. When it
 // scrolls away, its one-line form shows (rule 4); on phones inside AppShell
-// its actions sit in the top bar (rule 9).
+// its actions sit in the bottom action bar and the top bar's "..." (rule 9).
 export function DetailPageHeader({ title, back, media, status, subtitle, actions, css, ...rest }: DetailPageHeaderProps) {
   const styles = useStyles();
   const { texts, headerRef } = useDetail();

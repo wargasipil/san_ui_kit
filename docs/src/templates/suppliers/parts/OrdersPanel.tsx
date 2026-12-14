@@ -1,6 +1,7 @@
 import { DataTable, DetailPage, EmptyState, useT } from '@wargasipil/san-ui-kit';
 import { ClipboardListIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { purchaseHref } from '../links';
 import type { Supplier } from '../data';
 import type { SupKey } from '../messages';
 import { type OrderColumn, orderColumns } from '../orderColumns';
@@ -8,7 +9,7 @@ import type { SupplierStore } from '../useSuppliers';
 
 // OrdersPanel is the Orders (PO) tab (Detail pages rule 7): every PO sent to
 // this supplier, newest first, in a DataTable that sorts on every column.
-// In an app a row opens the PO (the purchase order screens come later).
+// A row opens the PO in the Purchase orders example.
 export function OrdersPanel({ s, store }: { s: Supplier; store: SupplierStore }) {
   const { t, lang } = useT<SupKey>();
   const rows = useMemo(() => store.orders.filter((o) => o.supplier === s.code), [store.orders, s.code]);
@@ -20,6 +21,7 @@ export function OrdersPanel({ s, store }: { s: Supplier; store: SupplierStore })
         columns={columns}
         rowKey={(o) => o.no}
         defaultSort={{ key: 'date', desc: true }}
+        onRowClick={(o) => location.assign(purchaseHref(o.no))}
         label={t('sup.ord.label', { name: s.name })}
         size="sm"
       >

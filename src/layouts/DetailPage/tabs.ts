@@ -73,6 +73,12 @@ export function countTone(tab: DetailTab): CountTone | null {
   return tab.needsAction ? 'action' : 'plain';
 }
 
+// tabCountText writes a tab's count in the reader's number format: 1,284 in
+// English, 1.284 in Indonesian.
+export function tabCountText(count: number, lang: string): string {
+  return count.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
+}
+
 // warningsForTabs drops the link of a warning whose tab is not in the list
 // (the role cannot open it): the warning still shows, without a dead link.
 export function warningsForTabs<W extends WarningItem>(items: readonly W[], tabs: readonly DetailTab[]): W[] {

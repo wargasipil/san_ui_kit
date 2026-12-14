@@ -1,4 +1,5 @@
 import { avatarRecipe } from './components/Avatar/Avatar.recipe';
+import { barChartRecipe } from './components/BarChart/BarChart.recipe';
 import { backButtonRecipe } from './components/BackButton/BackButton.recipe';
 import { busyButtonRecipe } from './components/BusyButton/BusyButton.recipe';
 import { codeInputRecipe } from './components/CodeInput/CodeInput.recipe';
@@ -12,6 +13,7 @@ import { factListRecipe } from './components/FactList/FactList.recipe';
 import { formAlertRecipe } from './components/FormAlert/FormAlert.recipe';
 import { languageSwitchRecipe } from './components/LanguageSwitch/LanguageSwitch.recipe';
 import { passwordInputRecipe } from './components/PasswordInput/PasswordInput.recipe';
+import { quickFilterRecipe } from './components/QuickFilter/QuickFilter.recipe';
 import { resendCodeRecipe } from './components/ResendCode/ResendCode.recipe';
 import { searchInputRecipe } from './components/SearchInput/SearchInput.recipe';
 import { moneyInputRecipe } from './components/MoneyInput/MoneyInput.recipe';
@@ -31,6 +33,7 @@ import { loadingAreaRecipe, sanSkeletonRecipe } from './loading/SanSkeleton.reci
 import { appShellRecipe } from './layouts/AppShell/AppShell.recipe';
 import { authLayoutRecipe } from './layouts/AuthLayout/AuthLayout.recipe';
 import { detailPageRecipe } from './layouts/DetailPage/DetailPage.recipe';
+import { settingsPageRecipe } from './layouts/SettingsPage/SettingsPage.recipe';
 import { accountRecipe } from './patterns/Account/Account.recipe';
 import { confirmDialogRecipe } from './patterns/ConfirmDialog/ConfirmDialog.recipe';
 import { dataTableRecipe } from './patterns/DataTable/DataTable.recipe';
@@ -38,6 +41,7 @@ import { formDialogRecipe } from './patterns/FormDialog/FormDialog.recipe';
 import { formPageRecipe } from './patterns/FormPage/FormPage.recipe';
 import { googleNewcomerRecipe } from './patterns/GoogleNewcomer/GoogleNewcomer.recipe';
 import { googleSignInRecipe } from './patterns/GoogleSignIn/GoogleSignIn.recipe';
+import { importDialogRecipe } from './patterns/ImportDialog/ImportDialog.recipe';
 import { jobDialogRecipe } from './patterns/JobDialog/JobDialog.recipe';
 import { notificationsRecipe } from './patterns/Notifications/Notifications.recipe';
 import { pageHeaderRecipe } from './patterns/PageHeader/PageHeader.recipe';
@@ -61,6 +65,7 @@ export const slotRecipes = {
   sanEmptyState: emptyStateRecipe,
   sanCodeBlock: codeBlockRecipe,
   sanStat: statRecipe,
+  sanBarChart: barChartRecipe,
   sanThemeSwitch: themeSwitchRecipe,
   sanLanguageSwitch: languageSwitchRecipe,
   sanToast: toastRecipe,
@@ -84,6 +89,7 @@ export const slotRecipes = {
   sanTermsCheckbox: termsCheckboxRecipe,
   sanResendCode: resendCodeRecipe,
   sanGoogleSignIn: googleSignInRecipe,
+  sanImportDialog: importDialogRecipe,
   sanGoogleNewcomer: googleNewcomerRecipe,
   sanAuthLayout: authLayoutRecipe,
   sanPickerField: pickerFieldRecipe,
@@ -94,8 +100,10 @@ export const slotRecipes = {
   sanDateRangePicker: dateRangePickerRecipe,
   sanWarningBar: warningBarRecipe,
   sanSummaryTiles: summaryTilesRecipe,
+  sanQuickFilter: quickFilterRecipe,
   sanFactList: factListRecipe,
   sanDetailPage: detailPageRecipe,
+  sanSettingsPage: settingsPageRecipe,
   sanStatement: statementRecipe,
   sanStatementPrint: statementPrintRecipe,
   sanStatementHeader: statementHeaderRecipe,

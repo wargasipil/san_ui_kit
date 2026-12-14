@@ -1,0 +1,60 @@
+import { Example } from '../Example';
+
+# ImportDialog
+
+One three-step window for every import of an app: medicines, opening stock, customers, suppliers. The steps are
+**Choose file**, **Check** and **Result**; nothing is saved until the user presses the main button of the second step.
+
+<Example name="import-dialog-basic" />
+
+## The steps
+
+1. **Choose file**: a dashed drop zone (drag a file onto it, or "choose a file"), the accepted types under it
+   (`accept` + `acceptLabel`), the required and optional columns as code chips, and **Download template**
+   (`onTemplate`). A file of another type is refused with a message. `sample` adds a link that picks a built-in
+   example file, for demos and first-time users.
+2. **Check**: a note says nothing is saved yet. Quick chips **All / New / Update / Errors** with their counts, then
+   the rows: the line number, the app's `columns` and the status. A wrong row is red with its reason. Rows that match
+   an existing record by `matchKey` (a SKU) are **Update**, so importing the same file twice changes the records and
+   adds nothing twice. **Download wrong rows** (`onErrorsDownload`) gives the user the rows to fix; the solid main
+   button says how many records it saves ("Import 48 medicines", from `noun`).
+3. **Result**: Created / Updated / Skipped, **Download report** (`onReportDownload`), **Import another file**, and
+   the app's `doneAction` ("View medicines"; without it the button is "Done").
+
+## Reading the file is the app's job
+
+The kit reads no CSV or Excel file and adds no reader. `onFile(file)` reads and checks the file and returns
+`{ fileName, rows }`, each row with its `line`, `status` (`'new' | 'update' | 'error'`), `values` by column key and,
+for a wrong row, its `reason`. Throw an `Error` for a file that cannot be used (wrong columns, an empty sheet): its
+message shows in the first step. While `onFile` or `onImport` runs, its button is busy and the window cannot be closed;
+a rejected `onImport` keeps the check step and shows an error toast with "Try again".
+
+```tsx
+<ImportDialog
+  open={open}
+  onOpenChange={({ open }) => setOpen(open)}
+  title={t('imp.title')}
+  accept=".csv,.xlsx"
+  acceptLabel={t('imp.accept')}
+  required={['sku', 'name', 'unit', 'price']}
+  optional={['barcode', 'category']}
+  onTemplate={downloadTemplate}
+  onFile={(file) => checkMedicines(file)}
+  columns={columns}
+  noun={{ one: t('imp.one'), other: t('imp.other') }}
+  matchKey="SKU"
+  onImport={(rows) => api.importMedicines(rows)}
+  onErrorsDownload={downloadRows}
+  onReportDownload={downloadReport}
+  doneAction={{ label: t('imp.view'), onClick: openList }}
+/>
+```
+
+## Phones
+
+Below `md` the window is full screen: a top bar with the title (and a back arrow in the check step), "Step 2 of 3"
+with the file name instead of the step bar, the rows as cards (the wrong ones red, with the reason), the **Errors**
+chip first and selected when some rows are wrong, and the main button full width at the bottom. A column's `card`
+says where it shows on the card: `'title'`, `'meta'` (the default) or `'hidden'`. `fullScreen` forces one layout.
+
+The [Import example](#/example-import) uses one ImportDialog for four imports of a shop.

@@ -74,7 +74,14 @@ export function CountPanel({ account: a, store }: { account: Account; store: Cas
         </CheckRow>
       </CheckCard>
       <Flex justify="flex-end">
-        <BusyButton colorPalette="brand" size="sm" onClick={save} data-testid="save-count">
+        {/* Outline on phones: the action bar below holds the screen's one solid button. */}
+        <BusyButton
+          colorPalette="brand"
+          variant={{ base: 'outline', md: 'solid' }}
+          size="sm"
+          onClick={save}
+          data-testid="save-count"
+        >
           <CheckIcon />
           {t('cash.count.save')}
         </BusyButton>

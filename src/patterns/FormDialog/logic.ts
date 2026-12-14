@@ -4,8 +4,8 @@ import type { BusyResult } from '../../loading';
 // "Loading"), kept apart so it is tested without a browser.
 
 // FormDialogLayout: 'dialog' is the window in the middle of the page (from
-// `md` on); 'sheet' is the full-screen form of phones, with Cancel, the title
-// and Save in its top bar (rule 4).
+// `md` on); 'sheet' is the full-screen form of phones: a back arrow (Cancel)
+// and the title in its top bar, the save buttons in a bottom bar (rule 4).
 export type FormDialogLayout = 'dialog' | 'sheet';
 
 // FormDialogFullScreen: 'auto' is a sheet below `md` only; true and false

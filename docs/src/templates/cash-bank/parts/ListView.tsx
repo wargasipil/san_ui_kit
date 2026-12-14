@@ -1,4 +1,4 @@
-import { Button, useBreakpointValue } from '@chakra-ui/react';
+import { useBreakpointValue } from '@chakra-ui/react';
 import { AppShell, DataTable, type DataTableGroups, icons, PageHeader, useT } from '@wargasipil/san-ui-kit';
 import { ArrowLeftRightIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -22,8 +22,8 @@ export interface ListViewProps {
 // ListView is the Cash & bank page: the header with Move money (outline) and
 // Add account (the solid main action), the totals, then the open table of
 // accounts under a heading per type (DataTable's groups). A row opens the
-// account. On phones: cards per type, Add in the top bar and Move money in
-// its "..." menu.
+// account. On phones: the title in the top bar, cards per type, Add as the
+// round + button and Move money in the top bar's "...".
 export function ListView({ shop, rows, totals, actions, onMove, onAdd }: ListViewProps) {
   const { t, lang } = useT<CashKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -41,17 +41,7 @@ export function ListView({ shop, rows, totals, actions, onMove, onAdd }: ListVie
         <PageHeader.Title>{t('cash.title')}</PageHeader.Title>
         <PageHeader.Description>{t('cash.description', { shop })}</PageHeader.Description>
         <PageHeader.Actions>
-          {phone ? (
-            <AppShell.PageActions main={add} more={[move]} phoneOnly />
-          ) : (
-            <>
-              <Button size="sm" variant="outline" onClick={onMove} data-testid="move-money">
-                <ArrowLeftRightIcon />
-                {t('cash.move')}
-              </Button>
-              <AppShell.PageActions main={add} />
-            </>
-          )}
+          <AppShell.PageActions main={add} others={[move]} />
         </PageHeader.Actions>
       </PageHeader.Root>
 

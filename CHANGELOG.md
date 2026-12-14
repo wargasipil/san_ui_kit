@@ -4,6 +4,102 @@ All notable changes to this package. Versions follow [Semantic Versioning](https
 0.x, a breaking change is a minor bump. New entries are written from the changesets in `.changeset/` when a version
 is made (`npx changeset version`); pending changes are there until then.
 
+## 0.3.0
+
+### Minor Changes
+
+- Dashboard, analytics, settings, profile and import.
+  
+  - `BarChart`: a plain SVG bar chart for dashboards: bars, the period before as a dashed line, a second figure as a
+    solid line, an optional axis and legend, a skeleton while loading, and a hidden table with the numbers for screen
+    readers.
+  - `SettingsPage` (`Root`, `Card`, `Row`, `UnsavedBar`): a settings page with a grouped section menu (on phones the
+    section list with each section's current value, a section full screen), cards of label + help / control rows, a
+    danger card, and the page-level "n unsaved changes" bar with Discard / Save; `countChanges` and `useUnsavedGuard`
+    ask before leaving with unsaved changes.
+  - `ConfirmDialog` / `confirm()` take `confirmText`: the red button works only after the user types that text.
+  - `ImportDialog`: one three-step import (Choose file, Check, Result) for every kind of record, large on desktop and
+    full screen on phones; the app reads and checks the file, the dialog shows new / update / error rows under chips and
+    imports only the good ones.
+  - Five app examples in the docs: Shop dashboard (owner and cashier, with a role switch), Analytics (daily, products,
+    users), Shop settings, My profile and Import.
+  - Guidelines: Dashboards and analytics, Settings pages (section 5) and Importing (section 6).
+- Detail pages: each tab's content now sits in a white card next to the tabs.
+  
+  - `DetailPage.Panel` draws its content in a card (the `surface` colour, a 1 px border, rounded like the other cards,
+    slimmer padding on phones) with a title row: the title, a new optional `count` (small and muted) and the `actions` on
+    the right, which wrap under the title on narrow cards. Tables inside stay open; a `FactList` inside the card drops its
+    own box, so no card sits in a card. Guidelines section 5, "Detail pages", rule 2 says so.
+  - Tab counts follow the reader's number format (1.284 in Indonesian); `tabCountText(count, lang)` is exported.
+  - `FactList` parts carry `data-scope="fact-list"` and `data-part` (root, title, list), so a container can restyle them.
+  - `FormDialog` takes `secondaryAction` (`{ value, label }`): a second, outline way to save ("Save as request") between
+    Cancel and Save on desktop, a full-width button under the fields on phones. `onSubmit` gets `action` ('save' or that
+    value); Enter in a field still means Save, and only the pressed button shows the spinner. Guidelines "Creating
+    things", rule 2.
+  - Docs: a new Warehouses example (list, detail page with the tab cards, Move stock dialog with FEFO batches and save
+    as request, Add warehouse), and a "Tab card" section on the Detail page docs. Examples whose panels held their own
+    boxes (cash count and reconcile, user access) now draw them open.
+- List pages: the list sits in one white card on the grey page.
+  
+  - `DataTable.Root` now draws a card (the `surface` colour, a 1 px border, rounded like the other cards, 14 px padding)
+    around everything in it: the toolbar, filter chips, the table and the pagination. The table inside stays open; its
+    row lines run to the card's sides and its first column lines up with the toolbar. The page title and main action
+    stay outside, on the grey. Guidelines section 6, rule 1 says so.
+  - New `surface` prop (`'card' | 'plain'`) and `DataTableSurface` (sets the default for the tables inside it). Inside
+    `DetailPage.Panel` tables are `'plain'` by themselves, so no card sits in a card; wrap your own cards and dialogs
+    in `<DataTableSurface value="plain">` or set `surface="plain"`.
+  - Phones are unchanged: the rows stay cards of their own on the page, with no card around them.
+  - The root carries `data-scope="data-table"`, `data-part="root"` and `data-surface`.
+  - Docs: a "The card" section on the DataTable page; the DataTable and loading examples show on the page colour.
+- AppShell: a menu item's optional `shortLabel` is shown under its icon in the phone's bottom bar, so long page names are not cut off.
+- Phone shell: page title in the top bar, round add button, bottom action bars, phone list filters.
+  
+  - `AppShell`: on phones the top bar shows the page title (bell, title, actions; a back arrow on child pages) and the
+    page's own `PageHeader.Title` hides there. New `AppShell.Page` prop `title` (default: the menu item's name; `false`
+    keeps the page's own heading). The bottom bar's menu button is solid brand; the two side items share one fixed
+    width and a long name ends with an ellipsis.
+  - `AppShell.PageActions`: new props `phone` (`'auto' | 'fab' | 'top' | 'bar'`) and `others`. On phones an add action
+    on a list page becomes a round solid + button above the bottom bar; a child page hides the bottom bar and shows a
+    bottom action bar with at most two buttons (main solid right, one fast action outline left), the rest in "...".
+    New helpers `phoneActionPlace`, `phoneActionSplit`, `hasActionBar`, `pageTitleText`.
+  - `DetailPage.Header` actions inside AppShell go to the same bottom action bar on phones.
+  - `FormPage` and `FormDialog` on phones: a back arrow cancels, and a bar at the bottom holds an optional `summary`
+    line plus at most two buttons (the secondary action left, Save right). New `summary` prop on `FormPage.SaveBar` and
+    `FormDialog`, also shown on desktop. New helper `formPagePhoneButtons`.
+  - `QuickFilter`: new prop `phone` (default `'auto'`): on phones one status button with the current status and its
+    count opens a bottom sheet with every status.
+  - `DataTable.FilterSheet` and `DataTable.FilterSheetSection`: a phone-only filter button with a count badge whose
+    bottom sheet holds the app's sections, the sort, extra actions and Reset / Done. A sortable column without a name
+    is left out of the sort list. New icon meaning `icons.filters`.
+  - `StatementHeader`: its phone title hides when the app's top bar shows the page title.
+  - Guidelines section 5 (phone layout, actions, detail pages) and section 6 (phone toolbar, status button, forms) and
+    every example follow the new phone shell.
+- Purchasing and stock examples.
+  
+  - `DataTable` columns take two more phone card roles: `card: 'value'` puts the row's main number (a total, a price)
+    bold at the end of the card's title line, above the badges, and `card: 'action'` puts the row's main action under
+    the card as a full-width row (pressing it does not open the row; an empty cell leaves no row).
+  - Three app examples in the docs: Purchase orders (list with the fast button that follows the status, the PO document
+    with its five-step track, Create PO with stock, weekly sales and agreed-price hints, Receive goods with batch and
+    expiry per line, Pay), Price agreements (grouped by supplier, New agreement with duplicate lines blocked) and
+    Batches, counts & movements (expiry chips and Dispose, a stock count with live differences and a summary before the
+    stock is adjusted, the movements with their documents). The Suppliers example links its POs, bills and agreed
+    prices to them, and the Warehouses example links its stock tabs to the new pages.
+  - The Orders and Prescriptions examples' phone cards follow the new roles; the Cashier keeps its payment block in
+    view at 1280 x 720 and shows the amount paid under a plain label.
+  - Guidelines section 6: a list's phone card (title and main number, then code and status, then the main action).
+- Selling parts and examples.
+  
+  - New `QuickFilter`: quick status chips with counts under a list's toolbar (a radio group; arrows, Home and End move
+    between chips; a `tone: 'action'` count shows in amber).
+  - New `DetailPage.Document` and `DetailPage.Card` for documents (a sale, a prescription): one page without tabs, the
+    lines on the left, payment and information on the right, each part a white card with its title row. Panels now draw
+    the same card.
+  - `FormPage.SaveBar` takes a `secondaryAction` (another way to save, such as "Save draft"); `onSubmit` gets its value
+    as `action`. A form without `FormPage.Nav` uses the whole width.
+  - Three app examples in the docs: Cashier (a full-screen work mode), Orders and Prescriptions; guidelines gain
+    "Work modes" (section 5), quick status chips (section 6) and the save bar's secondary action.
+
 ## 0.2.0
 
 ### Minor Changes

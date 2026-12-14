@@ -46,7 +46,8 @@ export default function RunDetailPage() {
 
   return (
     <AppFrame page="runs">
-      <AppShell.Page width="detail" back={{ onClick: () => back() }}>
+      {/* No card below names the run, so the phone's top bar shows its number instead of the menu label. */}
+      <AppShell.Page width="detail" back={{ onClick: () => back() }} title={t('run.title', { no: run.no })}>
         <PageHeader.Root>
           <PageHeader.Back onClick={back}>{t('run.backToRuns')}</PageHeader.Back>
           <PageHeader.Title>{t('run.title', { no: run.no })}</PageHeader.Title>

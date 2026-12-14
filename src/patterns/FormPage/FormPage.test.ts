@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  actionOf,
   afterSubmit,
   errorTotal,
   firstErrorSection,
   type FormPageSection,
   formPageLayout,
+  formPagePhoneButtons,
   intentOf,
   orderSections,
   pickActive,
@@ -90,14 +92,39 @@ describe('layout and saving', () => {
     expect(intentOf(button())).toBe('save');
     expect(intentOf(null)).toBe('save');
   });
+  it('reads the secondary action and its value', () => {
+    const button = (attrs: Record<string, string>) =>
+      ({ getAttribute: (n: string) => attrs[n] ?? null }) as unknown as Element;
+    const draft = button({ 'data-intent': 'secondary', 'data-action': 'draft' });
+    expect(intentOf(draft)).toBe('secondary');
+    expect(actionOf(draft)).toBe('draft');
+    expect(actionOf(button({ 'data-intent': 'secondary' }))).toBe('secondary');
+    expect(actionOf(button({ 'data-intent': 'saveAndNew' }))).toBe('saveAndNew');
+    expect(actionOf(button({}))).toBe('save');
+    expect(actionOf(null)).toBe('save');
+  });
   it('says what happens after onSubmit', () => {
     const done = { status: 'done' } as const;
     expect(afterSubmit(done, false, 'save')).toBe('invalid');
     expect(afterSubmit(done, false, 'saveAndNew')).toBe('invalid');
     expect(afterSubmit(done, undefined, 'save')).toBe('saved');
     expect(afterSubmit(done, { id: 1 }, 'saveAndNew')).toBe('new');
+    expect(afterSubmit(done, undefined, 'secondary')).toBe('saved');
     expect(afterSubmit({ status: 'failed', error: new Error('x') }, undefined, 'save')).toBe('failed');
     expect(afterSubmit({ status: 'skipped' }, undefined, 'save')).toBe('none');
+  });
+});
+
+describe('formPagePhoneButtons', () => {
+  it('puts Save alone in the bottom bar when there is nothing else', () => {
+    expect(formPagePhoneButtons(false, false)).toEqual({ left: null, end: null });
+  });
+  it('puts the secondary action, else Save and add another, left of Save', () => {
+    expect(formPagePhoneButtons(true, false)).toEqual({ left: 'secondary', end: null });
+    expect(formPagePhoneButtons(false, true)).toEqual({ left: 'saveAndNew', end: null });
+  });
+  it('moves Save and add another to the end of the form when both are given', () => {
+    expect(formPagePhoneButtons(true, true)).toEqual({ left: 'secondary', end: 'saveAndNew' });
   });
 });
 

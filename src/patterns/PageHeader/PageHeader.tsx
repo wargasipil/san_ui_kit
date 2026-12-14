@@ -16,7 +16,10 @@ import type { KitKey } from '../../i18n/translate';
 //   </PageHeader.Root>
 //
 // Every part is optional except the title. Its looks are the
-// `sanPageHeader` slot recipe.
+// `sanPageHeader` slot recipe. The parts carry data-san-page-* marks, so a
+// layout can hide them: inside AppShell on phones the page title sits in the
+// top bar, so the Title (and on a child page the Back link) hides there, and
+// a header left with nothing to show collapses.
 
 export const pageHeaderTexts = { back: 'page.back' } as const satisfies Record<string, KitKey>;
 export type PageHeaderTranslations = Translations<keyof typeof pageHeaderTexts>;
@@ -36,7 +39,7 @@ const StyledRoot = withProvider<HTMLDivElement, HTMLChakraProps<'div'> & { size?
 function PageHeaderRoot({ translations, ...rest }: PageHeaderRootProps) {
   return (
     <TranslationsContext.Provider value={translations}>
-      <StyledRoot data-testid="page-header" {...rest} />
+      <StyledRoot data-testid="page-header" data-san-page-header="" {...rest} />
     </TranslationsContext.Provider>
   );
 }
@@ -50,7 +53,7 @@ const StyledBack = withContext<HTMLAnchorElement, HTMLChakraProps<'a'>>('a', 'ba
 function PageHeaderBack({ children, href = '#', ...rest }: PageHeaderBackProps) {
   const texts = useTexts(pageHeaderTexts, useContext(TranslationsContext));
   return (
-    <StyledBack href={href} data-testid="page-back" {...rest}>
+    <StyledBack href={href} data-testid="page-back" data-san-page-back="" {...rest}>
       <icons.back aria-hidden />
       {children ?? texts.text('back')}
     </StyledBack>
@@ -64,9 +67,17 @@ export interface PageHeaderPartProps extends HTMLChakraProps<'div'> {
   ref?: Ref<HTMLDivElement>;
 }
 
-const PageHeaderTitle = withContext<HTMLHeadingElement, PageHeaderTitleProps>('h1', 'title');
+const StyledTitle = withContext<HTMLHeadingElement, PageHeaderTitleProps>('h1', 'title');
 const PageHeaderDescription = withContext<HTMLDivElement, PageHeaderPartProps>('div', 'description');
-const PageHeaderActions = withContext<HTMLDivElement, PageHeaderPartProps>('div', 'actions');
+const StyledActions = withContext<HTMLDivElement, PageHeaderPartProps>('div', 'actions');
+
+function PageHeaderTitle(props: PageHeaderTitleProps) {
+  return <StyledTitle data-san-page-title="" {...props} />;
+}
+
+function PageHeaderActions(props: PageHeaderPartProps) {
+  return <StyledActions data-san-page-actions="" {...props} />;
+}
 
 export const PageHeader = {
   Root: PageHeaderRoot,

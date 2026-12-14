@@ -1,6 +1,7 @@
-import { chakra, type HTMLChakraProps } from '@chakra-ui/react';
+import type { HTMLChakraProps } from '@chakra-ui/react';
 import type { ReactNode, Ref } from 'react';
-import { useDetail, useStyles } from '../context';
+import { useDetail } from '../context';
+import { DetailPageCard } from './Card';
 
 export interface DetailPagePanelProps extends Omit<HTMLChakraProps<'section'>, 'title'> {
   // value is the tab the panel belongs to.
@@ -8,40 +9,34 @@ export interface DetailPagePanelProps extends Omit<HTMLChakraProps<'section'>, '
   // title is the panel's heading (an h2); the tab's label when not given,
   // none with null.
   title?: ReactNode;
-  // actions sit on the right of the heading ("Add batch").
+  // count sits small and muted after the title ("1,284 kinds").
+  count?: ReactNode;
+  // actions sit on the right of the title row (a search box, "Add batch").
   actions?: ReactNode;
   ref?: Ref<HTMLElement>;
 }
 
-// Panel is one tab's content. It renders only while its tab is on show, and
-// not at all when its tab is not in the list (a role that cannot open it).
-export function DetailPagePanel({ value, title, actions, children, css, ...rest }: DetailPagePanelProps) {
-  const styles = useStyles();
+// Panel is one tab's content, in a white card next to the rail (Detail pages
+// rule 2) with its title row on top (a DetailPage.Card). It renders only
+// while its tab is on show, and not at all when its tab is not in the list (a
+// role that cannot open it). It is the white box, so a DataTable in it draws
+// no card of its own (DataTableSurface 'plain').
+export function DetailPagePanel({ value, title, count, actions, children, ...rest }: DetailPagePanelProps) {
   const { tabs, value: shown, baseId } = useDetail();
   const tab = tabs.find((t) => t.value === value);
   if (!tab || shown !== value) return null;
   const heading = title === undefined ? tab.label : title;
-  const titleId = `${baseId}-panel-title`;
   return (
-    <chakra.section
+    <DetailPageCard
       id={`${baseId}-panel`}
-      css={[styles.panel, css]}
-      aria-labelledby={heading !== null ? titleId : undefined}
-      aria-label={heading === null ? tab.label : undefined}
+      title={heading === null ? undefined : heading}
+      label={tab.label}
+      count={count}
+      actions={actions}
       data-testid={`panel-${value}`}
       {...rest}
     >
-      {(heading !== null || actions) && (
-        <chakra.div css={styles.panelHeader}>
-          {heading !== null && (
-            <chakra.h2 id={titleId} css={styles.panelTitle}>
-              {heading}
-            </chakra.h2>
-          )}
-          {actions && <chakra.div css={styles.panelActions}>{actions}</chakra.div>}
-        </chakra.div>
-      )}
       {children}
-    </chakra.section>
+    </DetailPageCard>
   );
 }

@@ -1,15 +1,18 @@
 import { addDays, compareYmd, type Ymd } from '@wargasipil/san-ui-kit';
+import { type Agreement, type BuyUnit, buyCatalog, inForce, startAgreements } from '../shared/buying/data';
 import type { PurchaseOrder } from './data';
 
 // Fake data of the Medicines & prices tab: the medicines the shop buys from a
-// supplier, with the last price paid and the day of that purchase. The
+// supplier, with the last price paid and the day of that purchase, and the
+// price agreed with the supplier (the Price agreements example's). The
 // medicines of the newest received PO were bought on its day. Made up.
 
 export interface BoughtMedicine {
   sku: string;
   name: string;
-  // price is the last buy price of one unit (strip, bottle, tube).
+  // price is the last buy price of one unit.
   price: number;
+  unit: BuyUnit;
   last: Ymd;
 }
 
@@ -20,7 +23,7 @@ const bases: [string, string, number[]][] = [
   ['Paracetamol', 'PCT', [500, 650]],
   ['Amoxicillin', 'AMX', [250, 500]],
   ['Amlodipine', 'AML', [5, 10]],
-  ['Metformin', 'MTF', [500, 850]],
+  ['Metformin', 'MET', [500, 850]],
   ['Omeprazole', 'OMP', [20, 40]],
   ['Cetirizine', 'CTZ', [5, 10]],
   ['Ibuprofen', 'IBU', [200, 400]],
@@ -29,13 +32,13 @@ const bases: [string, string, number[]][] = [
   ['Asam mefenamat', 'MEF', [250, 500]],
   ['Ambroxol', 'AMB', [15, 30]],
   ['Ciprofloxacin', 'CIP', [250, 500]],
-  ['Cefadroxil', 'CFD', [250, 500]],
-  ['Loratadine', 'LRT', [5, 10]],
+  ['Cefadroxil', 'CFX', [250, 500]],
+  ['Loratadine', 'LOR', [5, 10]],
   ['Lansoprazole', 'LNS', [15, 30]],
   ['Domperidone', 'DOM', [5, 10]],
   ['Allopurinol', 'ALP', [100, 300]],
   ['Glibenclamide', 'GLB', [2.5, 5]],
-  ['Salbutamol', 'SAL', [2, 4]],
+  ['Salbutamol', 'SLB', [2, 4]],
   ['Vitamin C', 'VTC', [50, 250]],
   ['Furosemide', 'FUR', [20, 40]],
   ['Diclofenac', 'DCF', [25, 50]],
@@ -68,7 +71,18 @@ export function medicinesOf(code: string, orders: readonly PurchaseOrder[]): Bou
   const fresh = last?.items ?? 0;
   return Array.from({ length: n }, (_, i) => {
     const base = made[(i + s * 9) % made.length];
-    const price = 1_500 + ((i * 431 + s * 97) % 60) * 500;
-    return { ...base, price, last: i < fresh ? lastDay : addDays(lastDay, -(3 + ((i * 13 + s * 5) % 80))) };
+    // A medicine of the shop's buying list has its last price there (per box,
+    // bottle or tube); the others are priced per strip.
+    const known = buyCatalog.find((m) => m.sku === base.sku);
+    const price = known ? known.price : 1_500 + ((i * 431 + s * 97) % 60) * 500;
+    const unit: BuyUnit = known ? known.units[0] : 'strip';
+    return { ...base, price, unit, last: i < fresh ? lastDay : addDays(lastDay, -(3 + ((i * 13 + s * 5) % 80))) };
   });
 }
+
+const agreements = startAgreements();
+
+// agreedOf is the price agreement in force with a supplier for a medicine
+// (matched by SKU), if there is one.
+export const agreedOf = (code: string, sku: string): Agreement | undefined =>
+  agreements.find((a) => a.supplier === code && a.sku === sku && inForce(a));

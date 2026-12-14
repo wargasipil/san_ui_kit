@@ -10,8 +10,8 @@ export interface AppShellBrandProps extends HTMLChakraProps<'a'> {
   ref?: Ref<HTMLAnchorElement>;
 }
 
-// Brand is the app's icon and name. Phones show the icon only, and on a
-// child page the back arrow takes its place there.
+// Brand is the app's icon and name, shown from md on. Phones show the page
+// title in its place (TopTitle) and, on a child page, the back arrow.
 export function AppShellBrand({ icon, href, children, css, ...rest }: AppShellBrandProps) {
   const styles = useStyles();
   const shell = useShell();

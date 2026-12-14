@@ -35,12 +35,16 @@ It shows the kit's rules for lists, fast row actions, warnings on a detail page 
   (the made-up accounts of the [Cash & bank](#/example-cash-bank) example), the date in a [DatePicker](#/date-picker)
   and a note. Saving spreads the amount over the chosen bills, oldest due first, marks them paid or part paid, and the
   tiles, the warning and the counts follow.
-- **Create PO** only shows a toast that says what an app opens: the purchase order screens are a later design, so
-  this example does not pretend to have them.
-- **Phones**: the list becomes cards (logo, name, "code · city", the open POs, what is owed), with Pay first in the
-  card's "..." since a card has no room for the fast button; Add sits in the top bar; the tiles stack; the detail
-  page has chips (Summary, Orders, Bills, Medicines) with Create PO and "..." in the top bar; the dialogs are full
-  screen.
+- **Create PO** opens the [Purchase orders](#/example-purchases) example's Create PO page for this supplier, and
+  every PO number (in the Orders and Bills tabs) opens that PO's page there. The Bills tab is the supplier's ledger:
+  its bills, then the payments made on them. The **Medicines & prices** tab shows the price agreed with the supplier
+  next to the last price paid, with a link to its [Price agreements](#/example-agreements).
+- **Phones**: the top bar shows the page's title. The list becomes cards (logo, name, "code · city", the open POs,
+  what is owed), with Pay first in the card's "..." since a card has no room for the fast button; Add supplier is the
+  round + button; the toolbar is the search and one filter button (status, debt, sort, Export CSV in a bottom
+  sheet); the tiles stack. The detail page has chips (Summary, Orders, Bills, Medicines) with **Pay bills** and
+  **Create PO** in the bottom action bar and Edit / Archive in the top bar's "..."; the dialogs are full screen, Pay
+  bills with "Paid, N bills" and the amount beside its button.
 - Everything stays in memory and the example's clock stands on 13 December 2026. The shop, the suppliers, the banks,
   the account numbers and every amount are made up; the amounts add up (the tests check that the tiles, the year's
   purchases and the bills agree).

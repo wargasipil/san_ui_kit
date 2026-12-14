@@ -9,7 +9,8 @@ const statuses: SupStatus[] = ['active', 'archived'];
 
 // FilterButton opens the small filter panel (guidelines section 6, rule 1):
 // the status choices and the debt (all, owing, past due), then Reset and
-// Apply. The button shows how many filters are on.
+// Apply. The button shows how many filters are on. From md on; phones get
+// the same filters in the filter sheet (PhoneFilters).
 export function FilterButton({ filter, onApply }: { filter: SupFilter; onApply(f: SupFilter): void }) {
   const { t } = useT<SupKey>();
   const [open, setOpen] = useState(false);
@@ -28,7 +29,7 @@ export function FilterButton({ filter, onApply }: { filter: SupFilter; onApply(f
       positioning={{ placement: 'bottom-start' }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline" data-testid="filter-button">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter-button">
           <icons.filter />
           {count > 0 ? t('sup.filterCount', { n: count }) : t('sup.filter')}
         </Button>

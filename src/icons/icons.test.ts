@@ -30,8 +30,8 @@ describe('the icon map', () => {
     const wanted: IconName[] = [
       'home', 'menu', 'search', 'add', 'edit', 'delete', 'close', 'back', 'more', 'settings', 'account',
       'signOut', 'notification', 'themeLight', 'themeDark', 'themeSystem', 'language', 'run', 'stop',
-      'refresh', 'retry', 'passed', 'failed', 'warning', 'info', 'running', 'pending', 'filter', 'sortAsc',
-      'sortDesc', 'download', 'upload', 'copy', 'link', 'openExternal', 'calendar', 'time', 'user', 'users',
+      'refresh', 'retry', 'passed', 'failed', 'warning', 'info', 'running', 'pending', 'filter', 'filters',
+      'sortAsc', 'sortDesc', 'download', 'upload', 'copy', 'link', 'openExternal', 'calendar', 'time', 'user', 'users',
       'browser', 'workflow', 'topic', 'connection', 'folder', 'file', 'chart',
     ];
     for (const name of wanted) expect(icons[name], name).toBeDefined();
@@ -90,8 +90,8 @@ describe('no other icon set', () => {
   });
 
   it('no icon in src/ changes the stroke width', () => {
-    // Charts are not icons: the sparkline's line sets its own width.
-    const charts = new Set(['components/SummaryTiles/parts/Sparkline.tsx']);
+    // Charts are not icons: the sparkline's and the bar chart's lines set their own width.
+    const charts = new Set(['components/SummaryTiles/parts/Sparkline.tsx', 'components/BarChart/parts/Plot.tsx']);
     const problems: string[] = [];
     for (const file of files(srcDir)) {
       const rel = relative(srcDir, file).replace(/\\/g, '/');

@@ -1,0 +1,43 @@
+import { AppExample } from '../AppExample';
+
+# Price agreements
+
+The prices a pharmacy agreed with its suppliers, per medicine and unit, in two screens: the **list**, grouped by
+supplier, and the **New agreement** page. It shows a list with a heading per group, a warning line inside a cell and a
+form whose lines refuse a double.
+
+- **List** (under Purchasing > Price agreements): the page header with the solid **New agreement**, then one white card:
+  the search (supplier or medicine), **Filter** (supplier, unit) and a "..." with **Export CSV**; the quick status chips
+  **In force** (where the list opens: active and ending soon), **Ending soon** (amber count), **Upcoming** and
+  **Expired**; then the table with a heading row per supplier ("Rimba Sehat Farma · 2 medicines", DataTable's
+  `groups`). Each row shows the medicine, the unit, the agreed price in bold with a small red line under it when the
+  last purchase cost more ("last bought Rp 81.000 (+3.000)"), the period ("1 Jan – 31 Dec 2026", "1 Jan 2027 –" with no
+  end date) and the status: **In force** (green), **Ends in 17 days** (amber), **Upcoming** (indigo), **Expired**
+  (grey). A row opens its form; its "..." has **Edit**, **Renew** (a copy for the next twelve months, from the day after
+  it ends) and, in red after a question, **End now** on one in force or **Delete** on the others. A link with
+  `?supplier=PEM-001` opens the list of one supplier with a removable filter chip.
+- **New agreement**: an own page like Create PO (FormPage, back to the list): **Supplier** (with its payment terms),
+  **Valid from** and an optional **until** (empty: no end date; it must come after the first day). The **Medicines · n**
+  card starts with a search box that also takes a scanner (a barcode and Enter adds the medicine); each line shows the
+  medicine with "last bought Rp X" under it when known, its **unit** (the units the medicine is bought in), the
+  **agreed price** and a remove button. A medicine and unit twice is blocked, with the reason under the line: on an
+  earlier line ("Same medicine and unit as line 1") or in an agreement of the same supplier whose dates overlap ("There
+  is already agreement K-003 until 31 Dec 2026"). The save bar has **Cancel** and the solid **Save**; the new
+  agreements join the list and a toast says so. **Edit** opens the same page filled with one agreement.
+- **Phones**: the list becomes cards under the supplier headings: the medicine with the agreed price at the end of the
+  title line, "Box · 1 Jan – 31 Dec 2026" with the status badge, the red "last bought" line under it, and the "...". New
+  agreement is the round + button; the toolbar is the search and one filter button (supplier, unit, sort, Export CSV);
+  the form is full screen with the number of medicines and **Save** at the bottom.
+- The same agreements show in the [Suppliers](#/example-suppliers) example's **Medicines & prices** tab, and as the
+  price hint on the lines of Create PO in the [Purchase orders](#/example-purchases) example.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable` (its `groups` and the phone cards' `value`), `QuickFilter` (the
+  amber `action` tone), `StatusBadge`, `FormPage`, `DatePicker`, `MoneyInput`, `SearchInput`, `confirm()`, `notify`.
+  The shop and every supplier, medicine code and price in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="agreements" />

@@ -17,7 +17,13 @@ import { topBarStyles } from './styles/topBar';
 // --san-sidebar-collapsed-width, --san-top-bar-height (3.5rem, for parts
 // that stick under the top bar) and --san-bottom-bar-height, which is 0px
 // from `md` on and while the bottom bar is hidden (other parts, such as
-// DataTable's bulk bar, keep clear of the bar with it).
+// DataTable's bulk bar, keep clear of the bar with it). While a child page's
+// action bar shows (data-action-bar), --san-action-bar-height is its height
+// and --san-bottom-bar-height takes the same value, so those parts and the
+// toasts sit above it. --san-fab-space is the room Main keeps for the FAB.
+
+// The action bar: a 44 px button between 0.75rem paddings, plus the safe area.
+const actionBarHeight = { base: 'calc(4.25rem + env(safe-area-inset-bottom, 0px))', md: '0px' };
 
 const slots = {
   root: {
@@ -25,6 +31,10 @@ const slots = {
     '--san-sidebar-collapsed-width': '4rem',
     '--san-bottom-bar-height': { base: 'calc(4rem + env(safe-area-inset-bottom, 0px))', md: '0px' },
     '&[data-bottom-bar=hidden]': { '--san-bottom-bar-height': '0px' },
+    '--san-action-bar-height': '0px',
+    '&[data-action-bar]': { '--san-action-bar-height': actionBarHeight, '--san-bottom-bar-height': actionBarHeight },
+    '--san-fab-space': '0px',
+    '&:has([data-san-fab])': { '--san-fab-space': '4.5rem' },
     // The top bar's height: parts that stick under it (DetailPage) read it.
     '--san-top-bar-height': '3.5rem',
     display: 'grid',

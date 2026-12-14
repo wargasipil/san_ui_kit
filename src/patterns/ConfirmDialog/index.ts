@@ -7,3 +7,4 @@ export {
   type ConfirmDialogTranslations,
   type ConfirmOptions,
 } from './ConfirmDialog';
+export { typedMatches } from './typedText';

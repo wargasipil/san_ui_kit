@@ -46,6 +46,7 @@ export * from './dates';
 
 // Components (use only the theme and the icons)
 export * from './components/Avatar';
+export * from './components/BarChart';
 export * from './components/BackButton';
 export * from './components/BusyButton';
 export * from './components/CodeInput';
@@ -60,6 +61,7 @@ export * from './components/FormAlert';
 export * from './components/LanguageSwitch';
 export * from './components/MoneyInput';
 export * from './components/PasswordInput';
+export * from './components/QuickFilter';
 export * from './components/ResendCode';
 export * from './components/SearchInput';
 export * from './components/Stat';
@@ -80,6 +82,7 @@ export * from './patterns/FormDialog';
 export * from './patterns/FormPage';
 export * from './patterns/GoogleNewcomer';
 export * from './patterns/GoogleSignIn';
+export * from './patterns/ImportDialog';
 export * from './patterns/JobDialog';
 export * from './patterns/Notifications';
 export * from './patterns/PageHeader';
@@ -90,3 +93,4 @@ export * from './patterns/Statement';
 export * from './layouts/AppShell';
 export * from './layouts/AuthLayout';
 export * from './layouts/DetailPage';
+export * from './layouts/SettingsPage';

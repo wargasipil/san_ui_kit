@@ -23,7 +23,9 @@ export interface ListViewProps {
 // tree guideline): the page header with "Add category", the toolbar (search,
 // "..."), then the open table as a tree: sub-categories under their group,
 // a chevron folds a group, sorting works among siblings, a search shows each
-// match under its group. A row opens the category. On phones: tree cards.
+// match under its group. A row opens the category. On phones: tree cards,
+// the title in the top bar, Add as the round + button, and the filter
+// button (Sort, Export CSV) in place of "...".
 export function ListView({ rows, actions, expanded, onExpandedChange, onAdd }: ListViewProps) {
   const { t, n } = useT<CatKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -33,6 +35,7 @@ export function ListView({ rows, actions, expanded, onExpandedChange, onAdd }: L
   const open = useMemo(() => new Set(query.trim() ? groupKeys(rows) : expanded), [query, rows, expanded]);
   const columns = useMemo(() => columnsOf({ t, n, actions, hidden, open, phone }), [t, n, actions, hidden, open, phone]);
 
+  const exportCsv = () => notify(t('cat.exported', { n: rows.length }), 'success');
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
       const next = new Set(h);
@@ -64,11 +67,15 @@ export function ListView({ rows, actions, expanded, onExpandedChange, onAdd }: L
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('cat.searchPlaceholder')} />
+          {/* Phones: one button for Sort and the export, as the "..." hides there. */}
+          <DataTable.FilterSheet
+            actions={[{ value: 'export', label: t('cat.exportCsv'), icon: <icons.download aria-hidden />, onSelect: exportCsv }]}
+          />
           <DataTable.Actions>
             <TableMenu
               hidden={hidden}
               onToggleColumn={toggleColumn}
-              onExport={() => notify(t('cat.exported', { n: rows.length }), 'success')}
+              onExport={exportCsv}
             />
           </DataTable.Actions>
         </DataTable.Toolbar>

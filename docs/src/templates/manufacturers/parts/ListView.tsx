@@ -9,6 +9,7 @@ import { FilterButton } from './FilterButton';
 import { FilterChips } from './FilterChips';
 import { NoManufacturers } from './NoManufacturers';
 import type { RowActions } from './RowMenu';
+import { SheetFilters } from './SheetFilters';
 import { TableMenu } from './TableMenu';
 
 export interface ListViewProps {
@@ -22,7 +23,9 @@ export interface ListViewProps {
 // ListView is the manufacturers list (guidelines section 6, rule 1): the
 // page header with its count and "Add manufacturer", the toolbar (search,
 // Filter, "..."), the filter chips, then the open table. A row opens the
-// manufacturer; its "..." holds the other actions. On phones: cards.
+// manufacturer; its "..." holds the other actions. On phones: cards, the
+// title in the top bar, Add as the round + button, and one filter button
+// (SheetFilters) in place of Filter, "..." and the chips.
 export function ListView({ list, actions, onAdd, onArchiveMany }: ListViewProps) {
   const { t, lang } = useT<MfKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -35,6 +38,7 @@ export function ListView({ list, actions, onAdd, onArchiveMany }: ListViewProps)
   );
   const active = list.filter((m) => m.status === 'active').length;
 
+  const exportCsv = () => notify(t('mf.exported', { n: rows.length }), 'success');
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
       const next = new Set(h);
@@ -65,6 +69,7 @@ export function ListView({ list, actions, onAdd, onArchiveMany }: ListViewProps)
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('mf.searchPlaceholder')} />
+          <SheetFilters statuses={statuses} onChange={setStatuses} onExport={exportCsv} />
           <FilterButton statuses={statuses} onApply={setStatuses} />
           <DataTable.Actions>
             <DataTable.SelectionInfo />
@@ -72,7 +77,7 @@ export function ListView({ list, actions, onAdd, onArchiveMany }: ListViewProps)
             <TableMenu
               hidden={hidden}
               onToggleColumn={toggleColumn}
-              onExport={() => notify(t('mf.exported', { n: rows.length }), 'success')}
+              onExport={exportCsv}
             />
           </DataTable.Actions>
         </DataTable.Toolbar>

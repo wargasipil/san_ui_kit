@@ -1,9 +1,12 @@
-import { addDays, type Ymd } from '@wargasipil/san-ui-kit';
+import { compareYmd, type Ymd } from '@wargasipil/san-ui-kit';
+import { startBuyOrders } from '../shared/buying/orderData';
+import { lastReceipt, paidOf, poStatus, poTotal } from '../shared/buying/orders';
 
 // Fake data of the shop's suppliers: who they are, the purchase orders (PO)
-// sent to them this year, and the medicines bought from them. An app loads
-// all of it from its server. Every company, bank, phone number, address and
-// amount here is made up.
+// sent to them this year with their payments (from the shared buying data,
+// the Purchase orders example's), and the accounts bills are paid from. An
+// app loads all of it from its server. Every company, bank, phone number,
+// address and amount here is made up.
 
 export type SupStatus = 'active' | 'archived';
 
@@ -122,91 +125,47 @@ export const startSuppliers: Supplier[] = [
   },
 ];
 
-type Recent = Omit<PurchaseOrder, 'supplier' | 'status' | 'received'> & { received?: Ymd };
+// The POs come from the shared buying data (the Purchase orders example
+// shows the same ones, so a PO number here opens there). A draft has not
+// gone to the supplier and is left out; a PO is 'sent' until all its goods
+// came in. The payments are the POs' own.
+const shared = startBuyOrders();
 
-// What each supplier was sold this year: the number of POs and their sum,
-// and the latest POs written out (the ones the pages talk about). The older
-// POs, from January to October, are made from these numbers below.
-const plans: Record<string, { count: number; total: number; recent: Recent[] }> = {
-  'PEM-001': {
-    count: 38,
-    total: 186_400_000,
-    recent: [
-      { no: 'PO-2612-021', ordered: d(12, 12), items: 9, total: 6_150_000 },
-      { no: 'PO-2612-018', ordered: d(12, 11), items: 7, total: 3_980_000 },
-      { no: 'PO-2612-014', ordered: d(12, 8), received: d(12, 10), items: 12, total: 4_870_000 },
-      { no: 'PO-2611-021', ordered: d(11, 16), received: d(11, 18), items: 10, total: 5_150_000 },
-      { no: 'PO-2611-009', ordered: d(11, 7), received: d(11, 10), items: 14, total: 8_420_000 },
-    ],
-  },
-  'PEM-002': {
-    count: 21,
-    total: 74_900_000,
-    recent: [
-      { no: 'PO-2612-016', ordered: d(12, 10), items: 5, total: 2_760_000 },
-      { no: 'PO-2611-028', ordered: d(11, 18), received: d(11, 20), items: 8, total: 4_680_000 },
-      { no: 'PO-2611-012', ordered: d(11, 7), received: d(11, 9), items: 6, total: 3_110_000 },
-    ],
-  },
-  'PEM-003': {
-    count: 12,
-    total: 28_600_000,
-    recent: [
-      { no: 'PO-2612-007', ordered: d(12, 2), received: d(12, 4), items: 4, total: 1_950_000 },
-      { no: 'PO-2611-019', ordered: d(11, 13), received: d(11, 15), items: 5, total: 2_400_000 },
-    ],
-  },
-  'PEM-004': {
-    count: 15,
-    total: 52_300_000,
-    recent: [
-      { no: 'PO-2612-020', ordered: d(12, 12), items: 6, total: 3_420_000 },
-      { no: 'PO-2611-033', ordered: d(11, 24), received: d(11, 26), items: 7, total: 4_180_000 },
-    ],
-  },
-  'PEM-005': { count: 2, total: 3_100_000, recent: [] },
-};
+export const startOrders: PurchaseOrder[] = shared
+  .filter((o) => o.sent !== null)
+  .map((o) => {
+    const status = poStatus(o);
+    const done = status === 'received' || status === 'closed';
+    return {
+      no: o.no,
+      supplier: o.supplier,
+      ordered: o.sent!,
+      received: done ? lastReceipt(o) : null,
+      items: o.lines.length,
+      total: poTotal(o),
+      status: status === 'cancelled' ? 'cancelled' : done ? 'received' : 'sent',
+    };
+  });
 
-// What is still owed at the start, by PO: everything else is paid in full.
-// Rimba Sehat Farma's PO-2611-009 is 3 days past due; Bening Medika paid
-// half of PO-2611-028, due on 20 December.
-export const startPaid: Record<string, number> = { 'PO-2611-009': 0, 'PO-2611-028': 2_340_000 };
+// What was paid on each received PO (Rimba Sehat Farma's PO-2611-009 is
+// unpaid and 3 days past due; Bening Medika paid half of PO-2611-028).
+export const startPaid: Record<string, number> = Object.fromEntries(
+  shared.filter((o) => startOrders.some((s) => s.no === o.no && s.status === 'received')).map((o) => [o.no, paidOf(o)]),
+);
 
-const first = d(1, 5);
-const span = 296; // 5 January to 28 October
-
-// olderOrders makes a supplier's POs from January to October: spread over
-// the months, received two days after ordering, adding up with the recent
-// ones to the plan's count and sum.
-function olderOrders(code: string, s: number): PurchaseOrder[] {
-  const plan = plans[code];
-  const n = plan.count - plan.recent.length;
-  if (n <= 0) return [];
-  const left = plan.total - plan.recent.reduce((sum, r) => sum + r.total, 0);
-  const base = left / n;
-  const perMonth = new Map<number, number>();
-  const out: PurchaseOrder[] = [];
-  let sum = 0;
-  for (let i = 0; i < n; i++) {
-    const ordered = addDays(first, n === 1 ? 0 : Math.round((i * span) / (n - 1)));
-    const k = perMonth.get(ordered.month) ?? 0;
-    perMonth.set(ordered.month, k + 1);
-    const factor = 0.7 + ((i * 37 + s * 11) % 61) / 100;
-    const total = i === n - 1 ? left - sum : Math.round((base * factor) / 10_000) * 10_000;
-    sum += total;
-    const no = `PO-26${String(ordered.month).padStart(2, '0')}-${String(k * 5 + s + 40).padStart(3, '0')}`;
-    out.push({ no, supplier: code, ordered, received: addDays(ordered, 2), items: 5 + ((i * 7 + s) % 11), total, status: 'received' });
-  }
-  return out;
+// A payment made to a supplier, on one PO.
+export interface SupPayment {
+  po: string;
+  supplier: string;
+  day: Ymd;
+  amount: number;
+  account: string;
 }
 
-// startOrders are every supplier's POs of this year, newest first.
-export const startOrders: PurchaseOrder[] = startSuppliers.flatMap((sup, s) => [
-  ...plans[sup.code].recent.map(
-    (r): PurchaseOrder => ({ ...r, supplier: sup.code, received: r.received ?? null, status: r.received ? 'received' : 'sent' }),
-  ),
-  ...olderOrders(sup.code, s + 1).reverse(),
-]);
+// startPayments are the payments made so far, the newest first.
+export const startPayments: SupPayment[] = shared
+  .flatMap((o) => o.payments.map((p) => ({ po: o.no, supplier: o.supplier, day: p.day, amount: p.amount, account: p.account })))
+  .sort((x, y) => compareYmd(y.day, x.day) || y.po.localeCompare(x.po));
 
 export interface PayAccount {
   id: string;

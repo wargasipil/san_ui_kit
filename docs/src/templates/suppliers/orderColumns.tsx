@@ -1,9 +1,11 @@
 import { chakra } from '@chakra-ui/react';
 import { type Column, formatMoney, type I18n, StatusBadge } from '@wargasipil/san-ui-kit';
 import type { PoStatus, PurchaseOrder } from './data';
-import type { BoughtMedicine } from './medicines';
+import type { BuyUnit } from '../shared/buying/data';
+import { agreedOf, type BoughtMedicine } from './medicines';
 import type { SupKey } from './messages';
 import { NameCell } from './parts/NameCell';
+import { PoLink } from './parts/PoLink';
 import { dateText } from './words';
 
 // The columns of the Orders (PO) and Medicines & prices tabs (Detail pages
@@ -12,12 +14,6 @@ import { dateText } from './words';
 type Words = Pick<I18n<SupKey>, 't' | 'lang'>;
 
 const poBadge: Record<PoStatus, 'pending' | 'passed' | 'skipped'> = { sent: 'pending', received: 'passed', cancelled: 'skipped' };
-
-const mono = (text: string) => (
-  <chakra.span fontFamily="mono" textStyle="sm" color="ink">
-    {text}
-  </chakra.span>
-);
 
 const money = (n: number, lang: Words['lang']) => (
   <chakra.span whiteSpace="nowrap" fontVariantNumeric="tabular-nums">
@@ -31,7 +27,7 @@ export type OrderColumn = 'no' | 'date' | 'items' | 'status' | 'total';
 // its status and its total (right).
 export function orderColumns({ t, lang }: Words): Column<PurchaseOrder, OrderColumn>[] {
   return [
-    { key: 'no', header: t('sup.ord.col.no'), value: (o) => o.no, cell: (o) => mono(o.no), card: 'title' },
+    { key: 'no', header: t('sup.ord.col.no'), value: (o) => o.no, cell: (o) => <PoLink no={o.no} />, card: 'title' },
     {
       key: 'date',
       header: t('sup.ord.col.date'),
@@ -50,11 +46,17 @@ export function orderColumns({ t, lang }: Words): Column<PurchaseOrder, OrderCol
   ];
 }
 
-export type PriceColumn = 'name' | 'price' | 'last';
+export type PriceColumn = 'name' | 'price' | 'agreed' | 'last';
 
-// priceColumns: the medicine with its SKU, the last price paid (right) and
-// the day of that purchase.
-export function priceColumns({ t, lang }: Words): Column<BoughtMedicine, PriceColumn>[] {
+// priceColumns: the medicine with its SKU, the last price paid (right, red
+// when above the agreed price), the price agreed with the supplier (right,
+// when there is an agreement in force) and the day of the last purchase.
+export function priceColumns({ t, lang, code }: Words & { code: string }): Column<BoughtMedicine, PriceColumn>[] {
+  const per = (price: number, unit: BuyUnit) => t('sup.med.per', { price: formatMoney(price, lang), unit: t(`sup.unit.${unit}`) });
+  const over = (m: BoughtMedicine) => {
+    const a = agreedOf(code, m.sku);
+    return a !== undefined && a.unit === m.unit && m.price > a.price;
+  };
   return [
     {
       key: 'name',
@@ -63,7 +65,33 @@ export function priceColumns({ t, lang }: Words): Column<BoughtMedicine, PriceCo
       cell: (m) => <NameCell name={m.name} lines={[m.sku]} />,
       card: 'title',
     },
-    { key: 'price', header: t('sup.med.col.price'), value: (m) => m.price, cell: (m) => money(m.price, lang), numeric: true },
+    {
+      key: 'price',
+      header: t('sup.med.col.price'),
+      value: (m) => m.price,
+      cell: (m) => (
+        <chakra.span whiteSpace="nowrap" fontVariantNumeric="tabular-nums" color={over(m) ? 'red.fg' : undefined}>
+          {per(m.price, m.unit)}
+        </chakra.span>
+      ),
+      numeric: true,
+    },
+    {
+      key: 'agreed',
+      header: t('sup.med.col.agreed'),
+      value: (m) => agreedOf(code, m.sku)?.price ?? 0,
+      cell: (m) => {
+        const a = agreedOf(code, m.sku);
+        return a ? (
+          <chakra.span whiteSpace="nowrap" fontVariantNumeric="tabular-nums">
+            {per(a.price, a.unit)}
+          </chakra.span>
+        ) : (
+          '—'
+        );
+      },
+      numeric: true,
+    },
     {
       key: 'last',
       header: t('sup.med.col.last'),

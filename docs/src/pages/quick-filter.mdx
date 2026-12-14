@@ -1,0 +1,62 @@
+import { Example } from '../Example';
+
+# QuickFilter
+
+The quick status chips under a list's toolbar: one chip per state the records go through, each with its count, exactly
+one selected. A list of orders shows **All 52 · Done 48 · Unpaid 2 · Draft 1 · Refunded 1**; a list of prescriptions
+starts on **Active**.
+
+<Example name="quick-filter-basic" />
+
+- One row of pill chips that scrolls sideways when it does not fit. The selected chip is filled in the brand's soft
+  colour with a brand border; the count follows the label, small and muted.
+- `tone: 'action'` shows a count in amber: the records there need work (expired prescriptions, late orders).
+- Counts are grouped in the user's language (`1.284` in Indonesian, `1,284` in English). Leave `count` out for a chip
+  such as **All** that needs none.
+- It is a radio group: Tab reaches the selected chip, the arrow keys (and Home / End) move the selection.
+- On phones the chips fold into one status button that opens a bottom sheet; see Phones below.
+- Put it between `DataTable.Toolbar` and `DataTable.Table`, so it sits in the list's white card. Put the state that
+  needs work first and open the list on it; the filters set in the **Filter** panel keep their own removable chips.
+
+```tsx
+<DataTable.Root rows={shown} columns={columns} rowKey={(r) => r.no}>
+  <DataTable.Toolbar>…</DataTable.Toolbar>
+  <QuickFilter label="Status" value={status} onValueChange={({ value }) => setStatus(value)} items={chips} />
+  <DataTable.Table />
+  <DataTable.Pagination />
+</DataTable.Root>
+```
+
+## Phones
+
+Below `md` (768 px) the chip row becomes **one full-width status button** in the brand's soft colour: a filter icon,
+the current item's label, its count (amber for `tone: 'action'`) and a chevron, such as **Needs action 5 ⌄**. Its
+accessible name starts with the group's label ("Status: Needs action, 5"). It opens a bottom sheet titled with
+`label`: one 44 px row per item with its count on the right and a check on the current one. Tapping a row selects it
+and closes the sheet; the rows are a radio group (arrow keys move, Enter or Space select), and focus goes back to the
+button. From `md` on the chips show as before. Nothing to add: the same code does both.
+
+<Example name="quick-filter-basic" frame="phone" frameHeight={420} />
+
+`phone="chips"` keeps the chip row at every width (a short list of two or three states); `phone="button"` shows the
+button at every width.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `QuickFilterItem[]` (`value`, `label`, `count?`, `tone?: 'plain' \| 'action'`) | |
+| `value` / `defaultValue` | `string` | the first item |
+| `onValueChange` | `({ value }) => void` | |
+| `label` | `string`, the group's name for screen readers; on phones also the sheet's title | |
+| `phone` | `'auto' \| 'chips' \| 'button'` | `'auto'`: the button below `md`, the chips from `md` |
+| `translations` | replaces the sheet's `close` text | |
+
+`quickCountText(count, lang)`, `quickButtonName(label, item, count)` and `quickMove(values, current, key)` are the
+pure logic, for your own tests.
+
+## Styling
+
+The looks are the `sanQuickFilter` slot recipe (slots `root`, `chip`, `count`, and on phones `button`, `buttonIcon`,
+`buttonLabel`, `buttonCount`, `chevron`, `sheet`, `handle`, `sheetHeader`, `sheetTitle`, `close`, `list`, `row`,
+`rowLabel`, `rowCount`, `rowCheck`). See [Theming](#/theming).

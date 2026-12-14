@@ -15,8 +15,10 @@ export type DetailAction = AppShellAction;
 
 // DetailActions are the header's actions (rule 1): one solid main action,
 // others as outline buttons, the rest in the "..." menu. On phones inside
-// AppShell the main action and a "..." menu (the others first) sit in the
-// top bar (rule 9). An action a role cannot use is left out (rule 8).
+// AppShell the main action (right) and the first of the others (left) sit in
+// the bottom action bar, the rest in the top bar's "..." menu; a quiet main
+// action stays an icon in the top bar (rule 9). An action a role cannot use
+// is left out (rule 8).
 export interface DetailActions {
   main?: DetailAction;
   others?: readonly DetailAction[];

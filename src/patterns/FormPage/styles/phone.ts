@@ -1,13 +1,20 @@
 import type { SystemStyleObject } from '@chakra-ui/react';
 
 // The phone form of FormPage (below `md`, guidelines section 6, "Creating
-// things", rule 4): full screen over the app, Cancel and Save in its own top
-// bar (as FormDialog's phone form), the sections as a sticky row of
-// scrolling chips under it (as DetailPage's chips), and "Save and add
-// another" as a full-width button at the end of the form.
+// things", rule 4): full screen over the app. Its top bar holds a back arrow
+// (it cancels) and the title; the sections are a sticky row of scrolling
+// chips under it (as DetailPage's chips); a bar stuck to the bottom holds an
+// optional summary line ("Total 2 items  Rp 4.080.000") and at most two
+// buttons of equal width: the outline one on the left, Save on the right.
+// The same shape as FormDialog's phone form.
+//
+// CSS variable: --san-form-bar-height, the bottom bar's height, which the
+// bar sets on the form while it is shown: the form keeps that much room at
+// its end, so the last field is never under the bar.
 
 // The top bar's height; the chips stick right under it.
 const bar = '3.5rem';
+const bottom = 'var(--san-form-bar-height, 0px)';
 
 export const phoneSlots = {
   bar: {
@@ -15,19 +22,18 @@ export const phoneSlots = {
     top: '0',
     insetInline: '0',
     zIndex: 'docked',
-    display: 'grid',
-    gridTemplateColumns: '1fr auto 1fr',
+    display: 'flex',
     alignItems: 'center',
-    gap: '2',
+    gap: '1',
     h: bar,
-    px: '2',
+    px: '1',
     bg: 'surface',
     borderBottomWidth: '1px',
     borderColor: 'border',
   },
-  barTitle: { m: '0', textStyle: 'md', fontWeight: 'semibold', color: 'ink', textAlign: 'center', truncate: true },
-  // The top bar's buttons keep the 44 px touch target (guidelines section 8).
-  barButton: { minH: '11', minW: '11', px: '3', fontWeight: 'semibold' },
+  barTitle: { flex: '1', minW: '0', m: '0', pe: '3', textStyle: 'md', fontWeight: 'semibold', color: 'ink', truncate: true },
+  // The back arrow keeps the 44 px touch target (guidelines section 8).
+  barButton: { minH: '11', minW: '11', flexShrink: 0 },
   chips: {
     position: 'sticky',
     // Sticky offsets inside a scroll container count from inside its padding,
@@ -64,7 +70,26 @@ export const phoneSlots = {
     '&[aria-current]': { bg: 'brand.subtle', borderColor: 'brand.muted', color: 'brand.fg', fontWeight: 'semibold' },
     '&[data-errors]': { bg: 'red.subtle', borderColor: 'red.muted', color: 'red.fg' },
   },
-  saveAndNew: { w: 'full', mt: '2' },
+  // The bottom bar: above the form (as the top bar), the summary line over
+  // one row of buttons of equal width.
+  actions: {
+    position: 'fixed',
+    bottom: '0',
+    insetInline: '0',
+    zIndex: 'docked',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2',
+    px: '4',
+    pt: '3',
+    pb: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
+    bg: 'surface',
+    borderTopWidth: '1px',
+    borderColor: 'border',
+  },
+  actionsRow: { display: 'flex', gap: '3', '& > *': { flex: '1 1 0', minW: '0', minH: '11' } },
+  // "Save and add another" when the bottom bar has no room left for it.
+  saveAndNew: { w: 'full', mt: '2', minH: '11' },
 } satisfies Record<string, SystemStyleObject>;
 
 // What changes in the page's own slots on phones.
@@ -78,8 +103,12 @@ export const phoneVariant = {
     bg: 'page',
     pt: bar,
     px: '4',
-    pb: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
+    pb: `calc(${bottom} + 1.5rem)`,
+    // A field scrolled into view (focus, a section chip) stops above the bottom bar.
+    scrollPaddingBottom: bottom,
   },
   layout: { display: 'block' },
   section: { scrollMarginTop: 'calc(3.5rem + 4.25rem)' },
+  // On phones the summary is its own line of the bottom bar: label left, value right.
+  summary: { w: 'full', justifyContent: 'space-between' },
 } satisfies Record<string, SystemStyleObject>;

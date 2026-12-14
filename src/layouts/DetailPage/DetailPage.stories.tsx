@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { DataTable, DetailPage, useT } from '@wargasipil/san-ui-kit';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { DetailDemo } from '../../../fixtures/DetailDemo';
+import { DocumentDemo } from '../../../fixtures/DocumentDemo';
+import { makeRuns, type Run } from '../../../fixtures/runs';
+import { type RunKey, useRunColumns } from '../../../fixtures/RunsTable';
+import type { StoryKey } from '../../../fixtures/storyMessages';
 
 const meta = {
   title: 'Layouts/DetailPage',
@@ -51,6 +56,60 @@ export const SwitchTabs: Story = {
     await expect(c.queryByTestId('panel-summary')).toBeNull();
     await expect(c.getByRole('heading', { level: 2 })).toHaveTextContent('Movements');
     await expect(args.onValueChange).toHaveBeenCalledWith({ value: 'movements' });
+  },
+};
+
+// PanelCard: the tab's content sits in a white card with a border; its title
+// row holds the title, the small count and the action; a FactList inside the
+// card drops its own box (no card in the card).
+export const PanelCard: Story = {
+  globals: desktop,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const facts = getComputedStyle(c.getByTestId('fact-list'));
+    await expect(facts.borderTopWidth).toBe('0px');
+    await userEvent.click(c.getByTestId('tab-batches'));
+    const panel = c.getByTestId('panel-batches');
+    const style = getComputedStyle(panel);
+    await expect(style.borderTopWidth).toBe('1px');
+    await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(Number.parseFloat(style.paddingTop)).toBeGreaterThanOrEqual(12);
+    const row = within(c.getByTestId('panel-title-row'));
+    await expect(row.getByRole('heading', { level: 2 })).toHaveTextContent('Batches');
+    await expect(row.getByTestId('panel-count')).toHaveTextContent('4 batches');
+    await expect(row.getByRole('button', { name: 'Add batch' })).toBeVisible();
+    await expect(panel).toHaveAccessibleName('Batches');
+  },
+};
+
+// A DataTable in a tab's card draws no card of its own (the panel is the
+// white box): no border, no padding, no fill.
+function PanelWithTable() {
+  const { t } = useT<StoryKey>();
+  const columns = useRunColumns();
+  return (
+    <DetailPage.Root tabs={[{ value: 'batches', label: t('story.detail.batches') }]}>
+      <DetailPage.Header title="Paracetamol 500 mg" />
+      <DetailPage.Tabs>
+        <DetailPage.Panel value="batches">
+          <DataTable.Root<Run, RunKey> rows={makeRuns(3)} columns={columns} rowKey={(r) => r.id} label={t('story.runs')} />
+        </DetailPage.Panel>
+      </DetailPage.Tabs>
+    </DetailPage.Root>
+  );
+}
+
+export const PanelTableHasNoCard: Story = {
+  globals: desktop,
+  render: () => <PanelWithTable />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const root = within(c.getByTestId('panel-batches')).getByTestId('data-table');
+    await expect(root).toHaveAttribute('data-surface', 'plain');
+    const style = getComputedStyle(root);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.paddingLeft).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   },
 };
 
@@ -128,8 +187,8 @@ export const InAppShell: Story = {
   },
 };
 
-// Phone inside AppShell: chips under the name, the actions in the top bar,
-// the selected chip scrolls into view.
+// Phone inside AppShell: chips under the name, the actions in the bottom
+// action bar, the selected chip scrolls into view.
 export const Phone: Story = {
   globals: phone,
   args: { shell: true },
@@ -140,7 +199,7 @@ export const Phone: Story = {
     await expect(chips).toBeVisible();
     await expect(c.getByTestId('detail-rail')).not.toBeVisible();
     await expect(c.getByTestId('detail-actions')).not.toBeVisible();
-    await expect(c.getByTestId('top-main-action')).toHaveAccessibleName('Edit');
+    await expect(c.getByTestId('bar-main-action')).toHaveTextContent('Edit');
     await expect(c.getByTestId('chip-summary')).toHaveAttribute('aria-current', 'true');
     // Desktop order, groups dropped, the amber count kept.
     const order = [...chips.querySelectorAll('button')].map((b) => b.dataset.testid);
@@ -156,6 +215,51 @@ export const Phone: Story = {
       expect(chip.left).toBeGreaterThanOrEqual(row.left - 1);
     });
     await expect(c.getByTestId('panel-label')).toBeVisible();
+  },
+};
+
+// Phone inside AppShell: the main action solid on the right of the bottom
+// action bar, the first other action outline on its left, the rest in the top
+// bar's "..."; no navigation bar. The header (name, status) stays in the page.
+export const PhoneActionBar: Story = {
+  globals: phone,
+  args: { shell: true },
+  parameters: { layout: 'fullscreen' },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const bar = c.getByTestId('action-bar');
+    await expect(bar).toBeVisible();
+    const other = within(bar).getByTestId('bar-other-action');
+    const main = within(bar).getByTestId('bar-main-action');
+    await expect(other).toHaveTextContent('Print barcode');
+    await expect(main).toHaveTextContent('Edit');
+    await expect(other.getBoundingClientRect().left).toBeLessThan(main.getBoundingClientRect().left);
+    await expect(c.getByTestId('bottom-bar')).not.toBeVisible();
+    await expect(c.queryByTestId('top-main-action')).toBeNull();
+    await expect(c.getByTestId('top-title')).toHaveTextContent('All runs');
+    await expect(c.getByTestId('detail-header').querySelector('h1')).toBeVisible();
+    await userEvent.click(c.getByTestId('top-more'));
+    const archive = await within(document.body).findByTestId('top-more-archive');
+    await waitFor(() => expect(archive).toBeVisible());
+    // The page keeps clear of the bar.
+    const content = c.getByRole('main');
+    await expect(parseFloat(getComputedStyle(content).paddingBottom)).toBeGreaterThanOrEqual(bar.offsetHeight);
+  },
+};
+
+// A cashier has no Edit: Print barcode alone takes the whole bar.
+export const PhoneActionBarOneButton: Story = {
+  globals: phone,
+  args: { shell: true, cashier: true },
+  parameters: { layout: 'fullscreen' },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const bar = c.getByTestId('action-bar');
+    const other = within(bar).getByTestId('bar-other-action');
+    await expect(within(bar).queryByTestId('bar-main-action')).toBeNull();
+    await expect(other).toHaveTextContent('Print barcode');
+    await expect(other.getBoundingClientRect().width).toBeGreaterThan(innerWidth - 40);
+    await expect(c.queryByTestId('top-more')).toBeNull();
   },
 };
 
@@ -176,6 +280,35 @@ export const PhoneWarningLink: Story = {
   },
 };
 
+// A document (a sale): one page without tabs, the lines in a white card on
+// the left, the payment and info cards on the right.
+export const Document: Story = {
+  globals: desktop,
+  render: () => <DocumentDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByTestId('detail-rail')).toBeNull();
+    const items = c.getByTestId('card-items').getBoundingClientRect();
+    const side = c.getByTestId('detail-document-side').getBoundingClientRect();
+    await expect(side.left).toBeGreaterThan(items.right);
+    await expect(Math.abs(side.top - items.top)).toBeLessThan(2);
+    await expect(c.getByRole('region', { name: 'Payment' })).toBeVisible();
+    await expect(getComputedStyle(c.getByTestId('card-items')).borderTopWidth).toBe('1px');
+  },
+};
+
+// On phones the side follows the lines.
+export const DocumentPhone: Story = {
+  globals: phone,
+  render: () => <DocumentDemo />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const items = c.getByTestId('card-items').getBoundingClientRect();
+    const side = c.getByTestId('detail-document-side').getBoundingClientRect();
+    await expect(side.top).toBeGreaterThan(items.bottom);
+  },
+};
+
 // Without AppShell, phones keep the actions under the name.
 export const PhoneAlone: Story = {
   globals: phone,
@@ -183,5 +316,6 @@ export const PhoneAlone: Story = {
     const c = within(canvasElement);
     await expect(c.getByTestId('detail-actions')).toBeVisible();
     await expect(c.getByTestId('detail-chips')).toBeVisible();
+    await expect(c.queryByTestId('action-bar')).toBeNull();
   },
 };

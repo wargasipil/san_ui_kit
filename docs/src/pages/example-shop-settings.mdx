@@ -1,0 +1,41 @@
+import { AppExample } from '../AppExample';
+
+# Shop settings
+
+The settings of a pharmacy shop, for the owner and admins, built with [SettingsPage](#/settings-page). It shows a
+grouped section menu, sections made of white cards, saving per page with an unsaved-changes bar, and a danger card whose
+action asks to type the shop's name.
+
+- **Menu** (from `md` on, left of the cards): **Shop**: General, Branches, Units; **Devices**: Printing; **System**:
+  Backups, Remote access, Updates. The open section sits in the URL (`?section=backups`), so a link opens it.
+- **Sections**: each one is a stack of white cards; a row has the setting's name in bold and a muted help line on the
+  left, the control on the right. **General** holds the app name, the type of business (Pharmacy / Shop), the low
+  stock limit, the refund time limit and the **Prescription scan required** switch. **Branches** lists the shop's
+  branches (the main one marked); **Add branch** opens a small dialog that adds one at once. **Units** are removable
+  tags plus a field that adds one. **Printing** has the printer, paper width, the text under the total, printing after
+  payment and **Test print**. **Remote access** has its switch and the address with **Copy**; **Updates** the version,
+  **Check for updates** and installing at night.
+- **Saving per page**: the first change shows the dark bar under the cards, "1 unsaved change", with **Discard** and
+  the solid **Save**. Save checks the changed values (a name, whole numbers in range, a time) and shows a problem
+  under its field; otherwise it stores every change at once and a toast says so. Opening another section, or another
+  page from the menu, with unsaved changes asks first: **Leave** throws them away, **Stay here** keeps them.
+- **Backups**: the list of backups with **Back up now** (a new manual backup joins the top), **Download** per row (a
+  small file) and a "..." with **Restore this backup**; the **Schedule** card (a switch and the time, saved with Save);
+  and last the **danger card** with a red border: **Restore from backup** asks before it replaces all the data, and its
+  red **Restore** works only after the shop's name, "Apotek Sehat", is typed.
+- **Phones**: the page starts as the list of sections under their group headings, each row showing the section's
+  current value ("Apotek Sehat", "3", "today 02:00", "on", "v2.4.1"). A row opens the section full screen under a back
+  arrow; labels sit above the controls (switches stay on the right), and the unsaved bar replaces the bottom bar:
+  "1 change", Discard, Save.
+- Kit parts: `AppShell`, `PageHeader`, `SettingsPage` (`Root`, `Card` with `tone="danger"`, `Row`, `UnsavedBar`),
+  `countChanges`, `useUnsavedGuard`, `confirm()` with `confirmText`, `FormDialog`, `DataTable`, `StatusBadge`,
+  `BusyButton`, `notify`. The shop, its branches and the address are made up; the page runs on a fixed clock (Monday
+  14 Dec 2026, 15:40).
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="shop-settings" />

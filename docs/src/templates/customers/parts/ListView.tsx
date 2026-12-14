@@ -10,6 +10,7 @@ import { FilterButton } from './FilterButton';
 import { FilterChips } from './FilterChips';
 import { NoCustomers } from './NoCustomers';
 import type { RowActions } from './RowMenu';
+import { SheetFilters } from './SheetFilters';
 import { TableMenu } from './TableMenu';
 
 export interface ListViewProps {
@@ -27,7 +28,8 @@ export interface ListViewProps {
 // header with the count and "Add customer", the toolbar (search by name,
 // phone or BPJS number, Filter, "..."), the filter chips, then the open
 // table, the latest purchase first. A row opens the customer. On phones:
-// cards.
+// cards, the title in the top bar, Add as the round + button, and one filter
+// button (SheetFilters) in place of Filter, "..." and the chips.
 export function ListView({ shop, rows, actions, onAdd, onArchiveMany }: ListViewProps) {
   const { t, n, lang } = useT<CustKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -36,6 +38,7 @@ export function ListView({ shop, rows, actions, onAdd, onArchiveMany }: ListView
   const columns = useMemo(() => columnsOf({ t, n, lang, actions, hidden, phone }), [t, n, lang, actions, hidden, phone]);
   const shown = useMemo(() => applyFilter(rows, on), [rows, on]);
 
+  const exportCsv = () => notify(t('cust.exported', { n: shown.length }), 'success');
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
       const next = new Set(h);
@@ -67,6 +70,7 @@ export function ListView({ shop, rows, actions, onAdd, onArchiveMany }: ListView
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('cust.searchPlaceholder')} />
+          <SheetFilters on={on} onChange={setOn} onExport={exportCsv} />
           <FilterButton on={on} onApply={setOn} />
           <DataTable.Actions>
             <DataTable.SelectionInfo />
@@ -74,7 +78,7 @@ export function ListView({ shop, rows, actions, onAdd, onArchiveMany }: ListView
             <TableMenu
               hidden={hidden}
               onToggleColumn={toggleColumn}
-              onExport={() => notify(t('cust.exported', { n: shown.length }), 'success')}
+              onExport={exportCsv}
             />
           </DataTable.Actions>
         </DataTable.Toolbar>

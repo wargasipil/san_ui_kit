@@ -7,6 +7,10 @@ with a search box, sort on every column, pages of 40 rows, row selection with se
 **Delete selected (N)** / **Delete all**. Both deletes ask first and call back once with every key, so the app sends
 one request.
 
+- The page header stays on the grey page; the toolbar, the table and the pagination sit in one white card, which
+  `DataTable` draws itself (every list example has it). On phones the run cards sit on the page, the sort sits in the
+  filter button next to the search, and **Run now** is an icon in the top bar (it starts a run, it adds nothing, so
+  it is not the round + button).
 - While the runs load, the table shows skeleton rows (`loading`); on phones the table becomes a list of cards.
 - A search that matches nothing shows the table's own "Nothing matches" state; with no runs at all (try **Delete
   all**), the page's `EmptyState` offers the action that fills it.

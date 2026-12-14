@@ -3,6 +3,7 @@ import {
   AccountPage,
   AppShell,
   findMenuItem,
+  icons,
   normalizeMenu,
   NotificationBell,
   type NotificationItem,
@@ -41,11 +42,19 @@ export interface ShellDemoProps {
   view?: ShellView;
   collapsed?: boolean;
   notifications?: NotificationItem[];
+  // title is the list page's AppShell.Page title (default: the menu label).
+  title?: string | false;
 }
 
 const runs = makeRuns(24);
 
-export function ShellDemo({ page = 'runs-failed', view: firstView = 'list', collapsed, notifications }: ShellDemoProps) {
+export function ShellDemo({
+  page = 'runs-failed',
+  view: firstView = 'list',
+  collapsed,
+  notifications,
+  title,
+}: ShellDemoProps) {
   const { t } = useT<StoryKey>();
   const menu = useMemo(() => demoMenu(t), [t]);
   const groups = useMemo(() => normalizeMenu(menu), [menu]);
@@ -98,7 +107,7 @@ export function ShellDemo({ page = 'runs-failed', view: firstView = 'list', coll
       </AppShell.Sidebar>
       <AppShell.Main>
         {view === 'notifications' ? (
-          <AppShell.Page width="detail" back={{ onClick: () => setView('list') }}>
+          <AppShell.Page width="detail" back={{ onClick: () => setView('list') }} title={false}>
             <NotificationsPage
               items={items}
               now={demoNow}
@@ -117,7 +126,12 @@ export function ShellDemo({ page = 'runs-failed', view: firstView = 'list', coll
             />
           </AppShell.Page>
         ) : view === 'form' ? (
-          <AppShell.Page width="form" back="#settings/connections" bottomBar={false}>
+          <AppShell.Page
+            width="form"
+            back="#settings/connections"
+            bottomBar={false}
+            title={t('story.shell.newConnection')}
+          >
             <PageHeader.Root>
               <PageHeader.Title>{t('story.shell.newConnection')}</PageHeader.Title>
               <PageHeader.Description>{t('story.shell.newConnectionHint')}</PageHeader.Description>
@@ -139,6 +153,7 @@ export function ShellDemo({ page = 'runs-failed', view: firstView = 'list', coll
                     icon: <PlayIcon />,
                     onSelect: () => notify(t('story.shell.started')),
                   }}
+                  others={[{ value: 'export', label: t('story.shell.exportCsv'), icon: <DownloadIcon /> }]}
                   more={[{ value: 'delete', label: t('story.shell.deleteRun'), icon: <Trash2Icon />, destructive: true }]}
                 />
               </PageHeader.Actions>
@@ -149,18 +164,26 @@ export function ShellDemo({ page = 'runs-failed', view: firstView = 'list', coll
             </SimpleGrid>
           </AppShell.Page>
         ) : (
-          <AppShell.Page width="full">
+          <AppShell.Page width="full" title={title}>
             <PageHeader.Root>
               <PageHeader.Title>{label}</PageHeader.Title>
               <PageHeader.Description>{t('story.shell.listHint')}</PageHeader.Description>
               <PageHeader.Actions>
                 <AppShell.PageActions
                   main={{
-                    value: 'run',
-                    label: t('story.shell.runNow'),
-                    icon: <PlayIcon />,
-                    onSelect: () => notify(t('story.shell.started')),
+                    value: 'add',
+                    label: t('story.runs.newRun'),
+                    icon: <icons.add />,
+                    onSelect: () => setView('child'),
                   }}
+                  others={[
+                    {
+                      value: 'run',
+                      label: t('story.shell.runNow'),
+                      icon: <PlayIcon />,
+                      onSelect: () => notify(t('story.shell.started')),
+                    },
+                  ]}
                   more={[{ value: 'export', label: t('story.shell.exportCsv'), icon: <DownloadIcon /> }]}
                 />
               </PageHeader.Actions>

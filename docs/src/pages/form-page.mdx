@@ -16,7 +16,7 @@ fewer) is a [FormDialog](#/form-dialog) instead.
 | `FormPage.Root` | The `<form>`: holds the sections' list and the save, and locks everything inside while it saves. |
 | `FormPage.Nav` | The list of sections. No props: each section registers itself. |
 | `FormPage.Section` | One card with its title (`id`, `title`, `optional`, `errors`). |
-| `FormPage.SaveBar` | The save bar (`onCancel`, `onSaveAndNew`). |
+| `FormPage.SaveBar` | The save bar (`onCancel`, `onSaveAndNew`, `secondaryAction`, `summary`, `saveLabel`, `cancelLabel`). |
 
 ```tsx
 <AppShell.Page width="detail" back="/products" bottomBar={false}>
@@ -77,18 +77,48 @@ was pressed). It may return a promise:
 - After **Save and add another** went through, `onSaveAndNew` runs (clear the form, for example by remounting it with
   a new `key`) and the page goes back to its first field. Without `onSaveAndNew` the button is not shown.
 
+**One more way to save.** `secondaryAction={{ value, label }}` on the save bar adds an outline button before the
+solid one: "Save draft", or a plain "Save" when the solid button saves and goes on ("Save & fill at cashier"). It
+submits the form like Save, and `onSubmit` gets its `value` as `action` (Save gives none). On phones it is the left
+button of the bottom bar. A short form may leave `FormPage.Nav` out; its sections then take the whole
+width.
+
+<Example name="form-page-secondary" frame="desktop" frameHeight={360} />
+
 `dirty` shows "Unsaved changes" ("Perubahan belum disimpan") on the left of the save bar. Enter in a field saves with
 **Save**.
+
+**A summary line.** `summary={{ label, value }}` on the save bar sums up the form before it is saved: a total, the
+count of lines. The label is muted, the value semibold with even digits. From `md` on it sits on the left of the save
+bar, before "Unsaved changes"; on phones it is its own line above the buttons, label left and value right. Leave it out
+when there is nothing to add up.
+
+```tsx
+<FormPage.SaveBar
+  onCancel={() => history.back()}
+  secondaryAction={{ value: 'draft', label: 'Save draft' }}
+  saveLabel="Save & send"
+  summary={{ label: `Total ${lines.length} medicines`, value: formatMoney(total) }}
+/>
+```
 
 ## Phones
 
 Below `md` the form is **full screen** over the app (rule 4 of "Creating things"; the layout rule that hides the
-bottom bar on form pages with their own Save and Cancel): Cancel on the left, the title in the middle and Save on the
-right of its own top bar, as in FormDialog's phone form. The section list becomes a row of chips that scrolls
-sideways and stays under the top bar: the chip of the section in view is soft brand, a section with errors is red
-with its count, as DetailPage's chips. **Save and add another** is a full-width outline button at the end of the
-form. Nothing changes in your code; `fullScreen` forces one layout (`true` or `false`), the default `'auto'` follows
-the screen.
+bottom bar on form pages with their own Save and Cancel), in the same shape as FormDialog's phone form:
+
+- **Top bar**: a back arrow on the left, which cancels (it runs `onCancel`; its name for screen readers is the Cancel
+  text), then the title. Nothing on the right.
+- **Sections**: a row of chips that scrolls sideways and stays under the top bar: the chip of the section in view is
+  soft brand, a section with errors is red with its count, as DetailPage's chips.
+- **Bottom bar**, stuck to the bottom: the `summary` line when given, then **at most two buttons** of equal width.
+  The left one is outline: the `secondaryAction`, or **Save and add another** when there is no secondary action.
+  **Save** (solid) is on the right; alone, it takes the whole width. With both a secondary action and
+  `onSaveAndNew`, **Save and add another** is a full-width outline button at the end of the form.
+
+The form keeps room for the bottom bar at its end (the bar sets `--san-form-bar-height` on the form), so the last field
+is never under it. Nothing changes in your code; `fullScreen` forces one layout (`true` or `false`), the default
+`'auto'` follows the screen.
 
 <Example name="form-page-basic" frame="phone" frameHeight={760} />
 
@@ -99,7 +129,7 @@ the screen.
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `title` | `string` | Required. The phone's top bar title ("Add medicine"). |
-| `onSubmit` | `({ data, form, andNew }) => unknown` | Return `false` to stay and go to the first section with errors. |
+| `onSubmit` | `({ data, form, andNew, action }) => unknown` | Return `false` to stay and go to the first section with errors. |
 | `onError` | `(error) => void` | Replaces the error toast. |
 | `failedTitle` | `string` | The error toast's title. Default "Could not save". |
 | `busy` | `boolean` | Locks the form from the outside. |
@@ -110,10 +140,19 @@ the screen.
 `FormPage.Section`: `id` (unique, also the element's id), `title`, `optional`, `errors` (a count). Its children are
 the fields, stacked with the kit's field spacing.
 
-`FormPage.SaveBar`: `onCancel` (required), `onSaveAndNew`, and `saveLabel`, `saveAndNewLabel`, `cancelLabel`.
+`FormPage.SaveBar`:
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `onCancel` | `() => void` | Required. Cancel on desktop, the back arrow on phones. |
+| `onSaveAndNew` | `() => void` | Shows **Save and add another**; runs after that save went through. |
+| `secondaryAction` | `{ value, label }` | One more outline way to save; `onSubmit` gets `value` as `action`. |
+| `summary` | `{ label: ReactNode; value?: ReactNode }` | One line that sums up the form (a total). |
+| `saveLabel`, `saveAndNewLabel`, `cancelLabel` | `string` | Default: the kit's texts below. |
 
 `useFormPage()` gives your own piece inside the form the page's state (`sections`, `active`, `goTo(id)`, `busy`,
-`dirty`). `firstErrorSection(sections)` and `errorTotal(sections)` are the pure helpers behind the list.
+`dirty`). `firstErrorSection(sections)` and `errorTotal(sections)` are the pure helpers behind the list;
+`formPagePhoneButtons(hasSecondary, hasSaveAndNew)` says which button the phone's bottom bar puts next to Save.
 
 ## Texts
 
@@ -133,5 +172,5 @@ the fields, stacked with the kit's field spacing.
 
 The `sanFormPage` slot recipe (variant `layout`: `page` or `phone`): `root`, `fields`, `layout`, `nav`, `navList`,
 `navItem`, `navOptional`, `navErrors`, `section`, `sectionTitle`, `sectionOptional`, `sectionBody`, `saveBar`,
-`status`, `saveActions`, and on phones `bar`, `barTitle`, `barButton`, `chips`, `chipList`, `chip`, `saveAndNew`. See
-[Theming](#/theming).
+`status`, `summary`, `summaryLabel`, `summaryValue`, `saveActions`, and on phones `bar`, `barTitle`, `barButton`,
+`chips`, `chipList`, `chip`, `actions` (the bottom bar), `actionsRow`, `saveAndNew`. See [Theming](#/theming).

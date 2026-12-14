@@ -1,5 +1,7 @@
 export { DetailPage, detailPageTexts } from './DetailPage';
 export { type DetailAction, type DetailActions } from './context';
+export { type DetailPageCardProps } from './parts/Card';
+export { type DetailPageDocumentProps } from './parts/Document';
 export { type DetailBack, type DetailPageHeaderProps } from './parts/Header';
 export { type DetailPagePanelProps } from './parts/Panel';
 export { type DetailPageRootProps } from './parts/Root';
@@ -15,6 +17,7 @@ export {
   flatTabs,
   resolveTab,
   type TabSection,
+  tabCountText,
   tabSections,
   warningsForTabs,
 } from './tabs';

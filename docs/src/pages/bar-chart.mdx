@@ -1,0 +1,72 @@
+import { Example } from '../Example';
+
+# Bar chart
+
+`BarChart` is a small bar chart for dashboards and analytics: one bar per day or hour, the current one solid in the
+brand colour and the others soft. A dashed grey line can show the same slots before (last week), and a solid brand
+line a second series (profit). It is plain SVG, needs no chart library and follows light and dark mode.
+
+<Example name="bar-chart-week" />
+
+## When to use
+
+- A short series people read at a glance: revenue of the last 7 days, sales per hour of a shift, 14 or 30 days on an
+  analytics page.
+- Use `highlight` for "now" (today, this hour), `compare` for the same slots of the period before, `line` for a
+  second number of each slot (profit next to revenue).
+- For one number with its change use [Stat](#/stat); for a tiny trend inside a tile, `SummaryTiles.Sparkline`. Formal
+  reports stay tables ([Statement](#/statement)).
+
+<Example name="bar-chart-line" />
+
+## Looks
+
+- Bars are the brand's soft colour (`brand.muted`); the highlighted bar is solid (`brand.solid`). The compare line is
+  dashed muted grey, the second line solid brand.
+- The chart draws at the width of its box. When the x labels do not fit (14 days on a phone), only every n-th label
+  shows, counted back from the last one, so they never overlap.
+- `axis` adds three gridlines with their ticks on the left: 0, half and a round top (5 jt rather than 4,81 jt).
+- `legend` names the series at the top right; only the names you give show.
+- `loading` shows skeleton bars (after 300 ms, see [Loading](#/loading)); an empty `data` keeps the height and says
+  "No data yet".
+
+<Example name="bar-chart-hourly" />
+
+```tsx
+<BarChart
+  label="Revenue, last 7 days"
+  data={[{ label: 'Tue', value: 3_900_000, compare: 3_600_000 }, /* ... */ { label: 'Mon', value: 4_812_000 }]}
+  highlight={6}
+  format={(v) => formatMoney(v, lang)}
+/>
+```
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `BarChartPoint[]` (`label`, `value`, `compare?`, `line?`) | |
+| `label` | `string`, the chart's accessible name | |
+| `highlight` | index of the solid bar | none |
+| `format` | `(value: number) => string`, for the ticks and the table | `String` |
+| `axis` | `boolean`, y gridlines with 0, half and top | `false` |
+| `legend` | `{ bar?, compare?, line? }` names | none |
+| `height` | plot height in px | `160` |
+| `loading` | `boolean`, skeleton bars | `false` |
+| `translations` | `caption`, `slot`, `value`, `compare`, `line`, `empty`, `loading`, `slow` | the kit's texts |
+
+`niceMax(max)` and `chartTicks(max)` give the round top and the three ticks, for your own charts and tests.
+
+## Accessibility
+
+- The chart is one picture (`role="img"`) named by `label`.
+- Next to it a visually hidden table lists every slot with its value, and the compare and line values when the chart
+  has them, formatted by `format`. Its column headings are the legend's names (or the kit's "Value", "Before", "Second
+  series").
+- Each bar also has a tooltip title (`Mon: Rp 4,8 jt`) for mouse users.
+
+## Styling
+
+The looks are the `sanBarChart` slot recipe (slots `root`, `legend`, `legendItem`, `swatch`, `plot`, `bar`,
+`barHighlight`, `compare`, `line`, `grid`, `tick`, `xLabel`, `empty`, `skeleton`, `skeletonBar`). The shapes paint with
+`currentColor`, so a slot's `color` sets them. See [Theming](#/theming).

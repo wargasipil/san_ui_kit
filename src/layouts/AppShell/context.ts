@@ -53,7 +53,7 @@ export interface AppShellValueChangeDetails {
 
 // PageState is what the current AppShell.Page tells the bars.
 export interface PageState {
-  // child pages get a back arrow in the phone's top bar instead of the app icon.
+  // child pages get a back arrow in the phone's top bar and no navigation bar.
   child: boolean;
   backHref?: string;
   // bottomBar=false hides the phone's bottom bar (form pages with their own
@@ -61,6 +61,9 @@ export interface PageState {
   bottomBar: boolean;
   // account marks the Account page (the bottom bar's account item is current).
   account: boolean;
+  // title is the page's title in the phone's top bar: undefined for the
+  // current menu item's label, false for none (AppShell.Page `title`).
+  title?: string | false;
 }
 
 export const defaultPage: PageState = { child: false, bottomBar: true, account: false };
@@ -81,6 +84,16 @@ export interface ShellState {
   backAction: RefObject<(() => void) | undefined>;
   pageActionsEl: HTMLElement | null;
   setPageActionsEl(el: HTMLElement | null): void;
+  // fabEl and actionBarEl are the phone's round button and bottom action
+  // bar, where the page's actions are drawn (phone.ts says which go where).
+  fabEl: HTMLElement | null;
+  setFabEl(el: HTMLElement | null): void;
+  actionBarEl: HTMLElement | null;
+  setActionBarEl(el: HTMLElement | null): void;
+  // claimActionBar shows the action bar until the returned release runs.
+  claimActionBar(): () => void;
+  // actionBarShown: the action bar shows (it hides the navigation bar).
+  actionBarShown: boolean;
   drawerOpen: boolean;
   setDrawerOpen(open: boolean): void;
   bottomBarHidden: boolean;

@@ -8,7 +8,7 @@ import { FilterChecks } from './FilterChecks';
 
 // FilterButton opens the small filter panel (guidelines section 6, rule 1):
 // role, branch and status, then Reset and Apply. The button shows how many
-// filters are on.
+// filters are on. Desktop only: phones use SheetFilters.
 export function FilterButton({ filter, onApply }: { filter: UserFilter; onApply(f: UserFilter): void }) {
   const { t } = useT<UserKey>();
   const [open, setOpen] = useState(false);
@@ -25,7 +25,7 @@ export function FilterButton({ filter, onApply }: { filter: UserFilter; onApply(
       positioning={{ placement: 'bottom-start' }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline" data-testid="filter-button">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter-button">
           <icons.filter />
           {count > 0 ? t('user.filterCount', { n: count }) : t('user.filter')}
         </Button>

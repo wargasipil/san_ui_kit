@@ -10,8 +10,9 @@ import { TextField } from './parts/TextField';
 import { changed, type Errors, type FormPart, saved, saveSettings, type Settings, validate } from './settings';
 import { useLeaveGuard } from './useLeaveGuard';
 
-// A settings form, about 720 px wide, with its own Save bar (so the phone's
-// bottom bar hides). Fields come in titled groups. Their messages show after
+// A settings form, about 720 px wide, with its own Save bar (on phones it
+// shows only while something changed, in place of the bottom bar). Fields
+// come in titled groups. Their messages show after
 // the first Save and then follow the typing. Save locks the form while the
 // request runs (SanForm + BusyButton) and ends with a toast. While there are
 // unsaved changes, leaving through the menu asks first, and so does closing
@@ -48,7 +49,9 @@ export default function SettingsPage() {
 
   return (
     <AppFrame page="settings" onNavigate={leave}>
-      <AppShell.Page width="form" bottomBar={false}>
+      {/* Phones keep the bottom navigation bar while nothing changed; the Save bar takes its place once a
+          field changes (as SettingsPage's unsaved bar). */}
+      <AppShell.Page width="form" bottomBar={!dirty}>
         <PageHeader.Root>
           <PageHeader.Title>{t('settings.title')}</PageHeader.Title>
           <PageHeader.Description>{t('settings.description')}</PageHeader.Description>
@@ -81,6 +84,7 @@ export default function SettingsPage() {
           </Stack>
 
           <HStack
+            display={{ base: dirty ? 'flex' : 'none', md: 'flex' }}
             position="sticky"
             bottom="0"
             bg="page"

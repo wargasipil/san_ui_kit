@@ -9,6 +9,7 @@ import { FilterButton } from './FilterButton';
 import { FilterChips } from './FilterChips';
 import { NoUsers } from './NoUsers';
 import type { RowActions } from './RowMenu';
+import { SheetFilters } from './SheetFilters';
 import { TableMenu } from './TableMenu';
 
 export interface ListViewProps {
@@ -21,7 +22,9 @@ export interface ListViewProps {
 // ListView is the users list (guidelines section 6, rule 1): the page header
 // with the count and "Add user", the toolbar (search by name or email,
 // Filter, "..."), the filter chips, then the open table, the latest sign-in
-// first. A row opens the user. On phones: cards.
+// first. A row opens the user. On phones: cards, the title in the top bar,
+// Add as the round + button, and one filter button (SheetFilters) in place
+// of Filter, "..." and the chips.
 export function ListView({ list, actions, onAdd }: ListViewProps) {
   const { t } = useT<UserKey>();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -30,6 +33,7 @@ export function ListView({ list, actions, onAdd }: ListViewProps) {
   const columns = useMemo(() => columnsOf({ t, actions, hidden, phone }), [t, actions, hidden, phone]);
   const shown = useMemo(() => applyFilter(list, filter), [list, filter]);
 
+  const exportCsv = () => notify(t('user.exported', { n: shown.length }), 'success');
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
       const next = new Set(h);
@@ -59,12 +63,13 @@ export function ListView({ list, actions, onAdd }: ListViewProps) {
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('user.searchPlaceholder')} />
+          <SheetFilters filter={filter} onChange={setFilter} onExport={exportCsv} />
           <FilterButton filter={filter} onApply={setFilter} />
           <DataTable.Actions>
             <TableMenu
               hidden={hidden}
               onToggleColumn={toggleColumn}
-              onExport={() => notify(t('user.exported', { n: shown.length }), 'success')}
+              onExport={exportCsv}
             />
           </DataTable.Actions>
         </DataTable.Toolbar>

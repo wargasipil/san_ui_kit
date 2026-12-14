@@ -1,0 +1,33 @@
+import { AppExample } from '../AppExample';
+
+# Analytics
+
+How the shop sold in a period, for looking at the numbers (the formal reports stay under Reports). Three views as tabs,
+**Daily**, **Products** and **Users**, share one toolbar; a link may open a view directly (`?view=products`).
+
+- **Toolbar**: the period button ("14 hari terakhir · 1–14 Des"; the quick choices **Today** to **Last 90 days**, and
+  **Custom range**, which opens the kit's `DateRangePicker`), **Day / Week / Month** on the Daily view, **Chart / Table**
+  at the end, and "..." with **Columns** (a tick per column) and **Export CSV** (a real file of the table on show: its
+  columns and its rows in their order, plain numbers).
+- **Daily**: four tiles compare the period with the one of the same length before it (sold, cost of goods, profit,
+  average per day: "▲ 9% vs 14 hari sebelumnya"; a rising cost reads red). Below them the kit's `BarChart` draws sold as
+  bars and profit as a line per day, week or month, with its axis in short money; **Table** shows the same numbers as
+  rows.
+- **Products**: one white card with the toolbar, the search and the sortable table: the medicine, units sold, value,
+  profit, margin, the stock today with its badge (amber "Menipis", red "Kedaluwarsa") and the last order. A row opens
+  the medicine's page (the Product detail example). **Users**: the cashiers with their transactions, sales, items,
+  average transaction, profit and last sale; a row opens the person's page in the Users example.
+- **Phones**: the views as chips, then two buttons, the period and the sort, each opening a bottom sheet; the tiles two
+  a row in short money ("Rp 59,4 jt"), the chart on Daily, and the rows as cards (the medicine with its units sold, the
+  value with the profit and margin). Export CSV sits in the top bar's "...".
+- Kit parts: `AppShell`, `PageHeader`, `SummaryTiles`, `Stat`, `BarChart`, `DataTable`, `DateRangePicker`,
+  `StatusBadge`, `EmptyState`, `notify`. The clock is fixed at Monday 14 December 2026 so the numbers stay put; the shop,
+  its cashiers and every number are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="analytics" />

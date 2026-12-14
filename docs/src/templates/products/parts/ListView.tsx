@@ -1,4 +1,4 @@
-import { Button, useBreakpointValue } from '@chakra-ui/react';
+import { useBreakpointValue } from '@chakra-ui/react';
 import { AppShell, DataTable, icons, notify, PageHeader, textMatch, useT } from '@wargasipil/san-ui-kit';
 import { useMemo, useState } from 'react';
 import { columnsOf, type OptionalColumn, type ProdColumn } from '../columns';
@@ -9,6 +9,7 @@ import { FilterButton } from './FilterButton';
 import { FilterChips } from './FilterChips';
 import { NoProducts } from './NoProducts';
 import type { RowActions } from './RowMenu';
+import { SheetFilters } from './SheetFilters';
 import { TableMenu } from './TableMenu';
 
 export interface ListViewProps {
@@ -31,7 +32,9 @@ export interface ListViewProps {
 // header with its count, Import (outline) and "Add medicine" (solid), the
 // toolbar (search by name, SKU or barcode, Filter, "..."), the filter
 // chips, then the open table with row selection. A row opens the medicine's
-// page. On phones: cards, Add in the top bar and Import in its "...".
+// page. On phones: cards, the title in the top bar, Add as the round +
+// button, Import in the top bar's "...", and one filter button
+// (SheetFilters) in place of Filter, "..." and the chips.
 export function ListView(props: ListViewProps) {
   const { shop, rows, actions, query, onQueryChange, filter, onFilterChange, onAdd, onImport } = props;
   const { t, n, lang } = useT<ProdKey>();
@@ -42,6 +45,7 @@ export function ListView(props: ListViewProps) {
   const add = { value: 'add', label: t('prod.add'), icon: <icons.add />, onSelect: onAdd };
   const importAction = { value: 'import', label: t('prod.import'), icon: <icons.upload />, onSelect: onImport };
 
+  const exportCsv = () => notify(t('prod.exported', { n: shown.length }), 'success');
   const toggleColumn = (c: OptionalColumn) =>
     setHidden((h) => {
       const next = new Set(h);
@@ -56,17 +60,7 @@ export function ListView(props: ListViewProps) {
         <PageHeader.Title>{t('prod.title')}</PageHeader.Title>
         <PageHeader.Description>{n('prod.description', rows.length, { shop })}</PageHeader.Description>
         <PageHeader.Actions>
-          {phone ? (
-            <AppShell.PageActions main={add} more={[importAction]} phoneOnly />
-          ) : (
-            <>
-              <Button size="sm" variant="outline" onClick={onImport} data-testid="import">
-                <icons.upload />
-                {t('prod.import')}
-              </Button>
-              <AppShell.PageActions main={add} />
-            </>
-          )}
+          <AppShell.PageActions main={add} others={[importAction]} />
         </PageHeader.Actions>
       </PageHeader.Root>
 
@@ -83,13 +77,14 @@ export function ListView(props: ListViewProps) {
       >
         <DataTable.Toolbar>
           <DataTable.Search placeholder={t('prod.searchPlaceholder')} />
+          <SheetFilters filter={filter} onChange={onFilterChange} onExport={exportCsv} />
           <FilterButton filter={filter} onApply={onFilterChange} />
           <DataTable.Actions>
             <DataTable.SelectionInfo />
             <TableMenu
               hidden={hidden}
               onToggleColumn={toggleColumn}
-              onExport={() => notify(t('prod.exported', { n: shown.length }), 'success')}
+              onExport={exportCsv}
             />
           </DataTable.Actions>
         </DataTable.Toolbar>

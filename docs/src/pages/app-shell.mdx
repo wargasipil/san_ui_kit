@@ -8,9 +8,10 @@ The standard frame of an app, on desktop and on phones, driven by one menu tree:
   thin top bar with the app's icon and name, a search field, the notification bell, the theme and language switches
   and the account menu.
 - **Phones** (below `md`): a bottom bar with exactly three items. The left one is the current page; the middle one
-  (soft indigo) opens the menu drawer with every page and a search box; the right one, the person icon and
-  "Account", opens the Account page. The top bar holds the app icon (a back arrow on child pages) and the bell on the
-  left, and the search and the page's own actions on the right.
+  (a solid indigo button) opens the menu drawer with every page and a search box; the right one, the person icon and
+  "Account", opens the Account page. The top bar holds the bell and the **page title** on the left (a back arrow and
+  the title on child pages), and the search and the page's top-bar actions on the right. A list page's add action is
+  a round **+ button** above the bottom bar; a child page swaps the bottom bar for its **action bar**.
 
 AppShell is a layout: it arranges the page and puts nothing in it by itself. Click around in both frames below: they
 run the same file at 1280 px and at 390 px.
@@ -34,7 +35,7 @@ run the same file at 1280 px and at 390 px.
       <PageHeader.Root>
         <PageHeader.Title>Runs</PageHeader.Title>
         <PageHeader.Actions>
-          <AppShell.PageActions main={{ value: 'run', label: 'Run now', icon: <PlayIcon /> }} more={[...]} />
+          <AppShell.PageActions main={{ value: 'add', label: 'New run', icon: <icons.add /> }} more={[...]} />
         </PageHeader.Actions>
       </PageHeader.Root>
       …
@@ -47,14 +48,17 @@ run the same file at 1280 px and at 390 px.
 | Part | What it is |
 | --- | --- |
 | `AppShell.Root` | Holds the menu, the current page, the account and the sidebar's collapsed state. |
-| `AppShell.TopBar` | The top bar. Slots `brand`, `search`, `notifications` (a [NotificationBell](#/notifications)) and `actions` (default: the theme and language switches, shown from `md`; `null` for none). The account menu ([AccountMenu](#/account)) and, on phones, the back arrow and the page's actions are added by the shell. Its icons are brand indigo. |
-| `AppShell.Brand` | The app's `icon` (the kit ships none) and name; `href` makes it a link. Phones show the icon only. |
+| `AppShell.TopBar` | The top bar. Slots `brand`, `search`, `notifications` (a [NotificationBell](#/notifications)) and `actions` (default: the theme and language switches, shown from `md`; `null` for none). The account menu ([AccountMenu](#/account)) and, on phones, the back arrow, the page title and the page's top-bar actions are added by the shell. Its icons are brand indigo. |
+| `AppShell.Brand` | The app's `icon` (the kit ships none) and name; `href` makes it a link. Shown from `md`; phones show the page title in its place. |
 | `AppShell.Search` | A search field ([SearchInput](#/search-input)) from `md`; on phones an icon that opens the field over the top bar. `value` / `defaultValue` / `onValueChange`, `onSubmit({ value })`, `placeholder`. |
 | `AppShell.Sidebar` | The desktop menu (from `md`). Its children sit at its foot (a version, links); a button collapses it to icons. |
 | `AppShell.Main` | The content area (`<main>`); a bit tighter spacing on phones. |
-| `AppShell.Page` | One page: `width`, `back` (a child page), `bottomBar`, `account` (the Account page). |
-| `AppShell.PageActions` | The page's `main` action and its `more` actions ("..." menu): in place from `md`, in the top bar on phones. `phoneOnly` shows them only in the phone's top bar (the page's own header has them from `md`); an action with `quiet` is an outline button and a plain brand icon in the top bar instead of the solid button. |
+| `AppShell.Page` | One page: `width`, `back` (a child page), `bottomBar`, `account` (the Account page), `title` (the phone's top-bar title; default the current menu item's label, `false` for none). |
+| `AppShell.PageActions` | The page's `main` action, its fast actions `others` (outline buttons before the main one from `md`) and its `more` actions ("..." menu): in place from `md`; on phones where `phone` says (see [Phone actions](#phone-actions)). `phoneOnly` shows them only on phones (the page's own header has them from `md`); an action with `quiet` is an outline button and a plain brand icon in the top bar instead of the solid button. |
 | `AppShell.BottomBar` | The phone's bottom bar with its menu drawer (below `md`). |
+
+The shell adds two phone parts by itself: the round button (FAB) and the action bar, which the page's actions are
+drawn into.
 
 Each part is its own file under `src/layouts/AppShell/parts/`; the state lives in `useShellState.ts` and the menu
 logic in `menu.ts`.
@@ -111,20 +115,68 @@ pages, `form` (720 px) for settings and forms, or any CSS length. Detail and for
 
 ## Phones
 
-- **Bottom bar.** Left: the current page's icon and label (Home on the home page); a tap scrolls to the top, or on a
-  child page goes back to its list. Middle: the menu, a soft indigo button (the page's main action is the screen's one
-  solid button). Right: the person icon and "Account", opening the Account page. Touch targets are at least 44 px, and
-  the bar keeps clear of the iPhone's home indicator (`env(safe-area-inset-bottom)`; add `viewport-fit=cover` to your
-  viewport meta tag).
-- **The bar hides** on pages with `bottomBar={false}` (forms that show their own Save/Cancel bar) and while the
-  on-screen keyboard is open. `--san-bottom-bar-height` on the root is the bar's height (0 when hidden or from `md`),
-  for anything you fix to the bottom yourself.
-- **Top bar.** On the left the app icon, then the bell with its red number badge; on the right the search, the page's
-  main action and its "..." menu, all in brand indigo. A child page (`back`) shows a back arrow in place of the icon;
-  its title is the first heading of the page, as there is no page title in the top bar (the bottom bar names the
-  page). `back` takes an href, `{ href }`, `{ onClick }` or `true` (the browser's history). Hide a `PageHeader.Back`
-  link on phones with `hideBelow="md"`.
+- **Bottom bar.** Left: the current page's icon and label (Home on the home page); a tap scrolls to the top. Middle:
+  the menu, a solid indigo button with a white icon and no label (hover and pressed only darken it; it is the one
+  exception to "one solid button per screen"). Right: the person icon and "Account", opening the Account page. The
+  two side items share one fixed width (about 6rem), so the bar is symmetric; a long label ends with an ellipsis and
+  the full label is the item's tooltip. Touch targets are at least 44 px, and the bar keeps clear of the iPhone's home
+  indicator (`env(safe-area-inset-bottom)`; add `viewport-fit=cover` to your viewport meta tag).
+- **The bar hides** on child pages (`back`), on pages with `bottomBar={false}` (forms that show their own Save/Cancel
+  bar) and while the on-screen keyboard is open. `--san-bottom-bar-height` on the root is the height of whatever bar
+  sits at the bottom (the bottom bar, or a child page's action bar; 0 when none or from `md`), for anything you fix to
+  the bottom yourself.
+- **Top bar.** On the left the bell with its red number badge, then the **page title**; on the right the search, the
+  page's top-bar actions and its "..." menu, all in brand indigo. A child page (`back`) shows a back arrow, then the
+  title, and no bell. The app's brand is not shown on phones. `back` takes an href, `{ href }`, `{ onClick }` or
+  `true` (the browser's history).
+- **The page title** is `AppShell.Page`'s `title`, by default the current menu item's label (on child pages too; none
+  on the Account page). It is the page's `h1` on phones, ends with an ellipsis when long, and is gone from `md` on.
+  While it shows, the page's `PageHeader.Title` hides on phones (and on a child page its `PageHeader.Back`); a
+  header left with nothing to show collapses. `title={false}` shows no title in the top bar and keeps the page's own
+  heading. A `DetailPage.Header` stays in the page (it is the thing's card: name, status, subtitle).
 - **The bell** opens the Notifications page on phones and a panel on desktop ([Notifications](#/notifications)).
+
+```tsx
+<AppShell.Page width="detail" back="#/purchases" title={t('purchaseOrder')}>  {/* a title of its own */}
+<AppShell.Page width="detail" back={{ onClick: close }} title={false}>        {/* keeps its own heading */}
+```
+
+## Phone actions
+
+`AppShell.PageActions` (and `DetailPage.Header`'s `actions`) place the page's actions on phones. `phone` picks the
+place; the default `'auto'` gives:
+
+| Page | `main` | On phones |
+| --- | --- | --- |
+| top-level | solid (an add action) | `'fab'`: a round solid + button (56 px) at the bottom right, above the bottom bar. |
+| top-level | `quiet` | `'top'`: an icon button in the top bar. |
+| child (`back`) | any but `quiet` | `'bar'`: the bottom action bar. |
+| any | none | The "..." menu only. |
+
+- **FAB** (`phone="fab"`): the action's `icon` only, its `label` is the button's name. It hides while a DataTable's
+  bulk bar is open, and Main keeps room below the last card for it. `others` and `more` go into the top bar's "...".
+- **Top bar** (`phone="top"`): the main action an icon button (solid, or a plain brand icon when `quiet`), `others`
+  and `more` in the "...". Use it for a top-level page whose main action is not an add.
+- **Action bar** (`phone="bar"`): fixed at the bottom of a child page, at most two buttons of equal width in one row:
+  the first of `others` outline on the left, `main` solid on the right (one alone takes the whole row). The other
+  fast actions, then `more`, go into the top bar's "...". The bar replaces the bottom bar, hides while the keyboard is
+  open and keeps clear of the home indicator. `--san-action-bar-height` on the root is its height (0 without it), and
+  `--san-bottom-bar-height` takes the same value, so a DataTable's bulk bar and the toasts sit above it.
+
+```tsx
+// a list page: the add action becomes the FAB on phones
+<AppShell.PageActions main={{ value: 'add', label: t('add'), icon: <icons.add />, onSelect: add }} more={[importCsv]} />
+
+// a top-level page whose main action is not an add: keep it in the top bar
+<AppShell.PageActions phone="top" main={{ value: 'run', label: t('runNow'), icon: <PlayIcon /> }} />
+
+// a child page: Print on the left, Receive on the right of the action bar, Cancel order in "..."
+<AppShell.PageActions main={receive} others={[print]} more={[cancelOrder]} />
+```
+
+The rules are pure functions, exported for your own tests: `phoneActionPlace({ child, quiet, hasMain, phone })` and
+`phoneActionSplit({ main, others, more, place })`; `pageTitleText({ title, account, label })` gives the top bar's
+title.
 
 ## Account
 
@@ -154,7 +206,7 @@ there is no account menu and the bottom bar's right item stays empty.
 | `noResults` | `nav.noResults` | No page matches the search (`{q}`). |
 | `collapse`, `expand` | `nav.collapse`, `nav.expand` | The sidebar's collapse button. |
 | `more` | `nav.more` | The page's "..." button. |
-| `top` | `nav.top` | The bottom bar's current page (scrolls to the top). |
+| `top` | `nav.top` | The bottom bar's current page (its description: a tap scrolls to the top). |
 | `back` | `page.back` | The back arrow. |
 | `search`, `searchPlaceholder`, `searchClose` | `search.*` | The top bar's search. |
 | `account` | `account.label` | The bottom bar's account item. |
@@ -164,6 +216,7 @@ Override them with `translations` on `AppShell.Root`. The account menu, the bell
 
 ## Styling
 
-The looks are the `sanAppShell` slot recipe (slots such as `topBar`, `brand`, `sidebar`, `navItem`, `subList`,
-`main`, `page`, `bottomBar`, `bottomItem`, `menuButton`, `drawerContent`), written by area in
+The looks are the `sanAppShell` slot recipe (slots such as `topBar`, `brand`, `topTitle`, `sidebar`, `navItem`,
+`subList`, `main`, `page`, `bottomBar`, `bottomItem`, `menuButton`, `fab`, `actionBar`, `barButton`,
+`drawerContent`), written by area in
 `src/layouts/AppShell/styles/`. See [Theming](#/theming) to change them for a whole app.

@@ -33,6 +33,9 @@ export interface ExampleProps {
   frame?: ExampleFrameKind;
   // frameHeight is the iframe's height in CSS pixels before scaling.
   frameHeight?: number;
+  // onPage shows the preview on the grey page colour, for examples that draw
+  // their own white card (a DataTable), so they show as on a list page.
+  onPage?: boolean;
 }
 
 const frameSize: Record<ExampleFrameKind, { w: number; h: number }> = {
@@ -86,7 +89,8 @@ export function Framed({ name, frame, frameHeight }: { name: string; frame: Exam
   );
 }
 
-export function Example({ name, height, padded = true, center, frame, frameHeight }: ExampleProps) {
+export function Example(props: ExampleProps) {
+  const { name, height, padded = true, center, frame, frameHeight, onPage } = props;
   const { t } = useT<SiteKey>();
   const mod = modules[`./examples/${name}.tsx`];
   const source = sources[`./examples/${name}.tsx`];
@@ -105,7 +109,7 @@ export function Example({ name, height, padded = true, center, frame, frameHeigh
         borderColor="border"
         roundedTop="lg"
         borderBottomWidth="0"
-        bg="surface"
+        bg={onPage ? 'page' : 'surface'}
         position="relative"
         overflow={frame ? 'hidden' : undefined}
         aria-label={`${t('example.preview')}: ${name}`}

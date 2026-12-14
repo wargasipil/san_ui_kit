@@ -5,10 +5,14 @@ import { defineSlotRecipe } from '@chakra-ui/react';
 // the message colour and the confirm button's palette.
 export const confirmDialogRecipe = defineSlotRecipe({
   className: 'san-confirm-dialog',
-  slots: ['description', 'confirm'],
+  slots: ['description', 'confirm', 'typeField', 'typeLabel', 'typeInput'],
   base: {
     description: { color: 'ink.muted' },
     confirm: { colorPalette: 'brand' },
+    // Type-to-confirm (confirmText): the line naming the text, then the field.
+    typeField: { display: 'flex', flexDirection: 'column', gap: '1.5', mt: '4' },
+    typeLabel: { textStyle: 'sm', color: 'ink', '& strong': { fontWeight: 'semibold' } },
+    typeInput: {},
   },
   variants: {
     // destructive paints the confirm button red.

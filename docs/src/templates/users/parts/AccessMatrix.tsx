@@ -23,7 +23,7 @@ export function AccessMatrix({ role }: { role: Role }) {
   const { t } = useT<UserKey>();
   const mine = (r: Role) => r === role;
   return (
-    <Table.ScrollArea borderWidth="1px" borderColor="border" rounded="lg" bg="surface" data-testid="access-matrix">
+    <Table.ScrollArea data-testid="access-matrix">
       <Table.Root size="sm" minW="lg" aria-label={t('user.access.label')} css={{ '& :is(td, th)': { borderColor: 'border' } }}>
         <Table.Header>
           <Table.Row bg="transparent">

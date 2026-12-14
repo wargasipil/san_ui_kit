@@ -23,6 +23,10 @@ export interface MenuItem {
   // label is the item's name in the current language (the app passes its own
   // translated text, so the menu search works in that language).
   label: string;
+  // shortLabel is the name under the icon in the phone's bottom bar, where
+  // there is room for about 12 characters (e.g. "Pembelian" for
+  // "Pesanan pembelian"); without it the bar shows `label`, cut with "...".
+  shortLabel?: string;
   icon?: ReactNode;
   // href makes a page a link; without it, it is a button (route in onValueChange).
   href?: string;
@@ -75,6 +79,11 @@ export function normalizeMenu(tree: MenuTree): NormalGroup[] {
     }
   }
   return out;
+}
+
+// bottomLabel is the text the phone's bottom bar shows for a page.
+export function bottomLabel(item: Pick<MenuItem, 'label' | 'shortLabel'>): string {
+  return item.shortLabel?.trim() || item.label;
 }
 
 export function isParent(item: MenuItem): boolean {

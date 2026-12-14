@@ -88,7 +88,7 @@ await shot(await open(390), 'prod-list-390-light-id');
   await page.getByPlaceholder('Cari nama / SKU / barcode').fill('8991234500158');
   await page.locator('[data-testid=data-row]', { hasText: 'Amoxicillin 500 mg' }).waitFor();
   if ((await page.locator('[data-testid=data-row]').count()) !== 1) errors.push('products: barcode search shows more than one row');
-  await page.getByTestId('import').click();
+  await page.getByTestId('page-action-import').click();
   await page.getByText('Impor obat dari file akan hadir di sini').waitFor();
   await page.close();
 }

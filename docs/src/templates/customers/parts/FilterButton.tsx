@@ -12,7 +12,7 @@ export interface FilterButtonProps {
 
 // FilterButton opens the small filter panel (guidelines section 6, rule 1):
 // has BPJS, has NPWP, needs attention, then Reset and Apply. The button
-// shows how many filters are on.
+// shows how many filters are on. Desktop only: phones use SheetFilters.
 export function FilterButton({ on, onApply }: FilterButtonProps) {
   const { t } = useT<CustKey>();
   const [open, setOpen] = useState(false);
@@ -29,7 +29,7 @@ export function FilterButton({ on, onApply }: FilterButtonProps) {
       positioning={{ placement: 'bottom-start' }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline" data-testid="filter-button">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter-button">
           <icons.filter />
           {on.length > 0 ? t('cust.filterCount', { n: on.length }) : t('cust.filter')}
         </Button>

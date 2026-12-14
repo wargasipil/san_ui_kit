@@ -66,7 +66,8 @@ export function pickActive(
 
 // FormPageLayout: 'page' is the long page with the section list on the left
 // and the save bar at the bottom (from `md` on); 'phone' is the full-screen
-// form with Cancel and Save in its top bar and the sections as chips.
+// form with a back arrow (Cancel) and the title in its top bar, the sections
+// as chips, and the save buttons in a bar stuck to the bottom.
 export type FormPageLayout = 'page' | 'phone';
 export type FormPageFullScreen = 'auto' | boolean;
 
@@ -75,12 +76,37 @@ export function formPageLayout(fullScreen: FormPageFullScreen, isPhone: boolean)
   return fullScreen ? 'phone' : 'page';
 }
 
-// FormPageIntent says which button saved: Save, or "Save and add another".
-export type FormPageIntent = 'save' | 'saveAndNew';
+// FormPagePhoneButtons says where the extra save buttons go on phones. The
+// bottom bar holds at most two buttons: `left` is the outline one next to
+// Save (the secondary action, else "Save and add another"), or null when
+// Save is alone (full width); `end` is the button left over, a full-width
+// outline button at the end of the form ("Save and add another" when both
+// are given).
+export interface FormPagePhoneButtons {
+  left: 'secondary' | 'saveAndNew' | null;
+  end: 'saveAndNew' | null;
+}
+
+export function formPagePhoneButtons(secondary: boolean, saveAndNew: boolean): FormPagePhoneButtons {
+  if (secondary) return { left: 'secondary', end: saveAndNew ? 'saveAndNew' : null };
+  return { left: saveAndNew ? 'saveAndNew' : null, end: null };
+}
+
+// FormPageIntent says which button saved: Save, "Save and add another", or
+// the save bar's secondary action ("Save draft").
+export type FormPageIntent = 'save' | 'saveAndNew' | 'secondary';
 
 // intentOf reads it from the button that submitted the form (its data-intent).
 export function intentOf(submitter: Element | null | undefined): FormPageIntent {
-  return submitter?.getAttribute('data-intent') === 'saveAndNew' ? 'saveAndNew' : 'save';
+  const intent = submitter?.getAttribute('data-intent');
+  return intent === 'saveAndNew' || intent === 'secondary' ? intent : 'save';
+}
+
+// actionOf is the onSubmit `action` of that button: the secondary action's
+// value (its data-action), else 'save' or 'saveAndNew'.
+export function actionOf(submitter: Element | null | undefined): string {
+  const intent = intentOf(submitter);
+  return intent === 'secondary' ? (submitter?.getAttribute('data-action') ?? 'secondary') : intent;
 }
 
 // afterSubmit says what the page does once onSubmit has run: 'invalid'
