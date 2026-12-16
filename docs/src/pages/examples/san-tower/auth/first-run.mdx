@@ -1,0 +1,17 @@
+import { AppExample } from '../../../../AppExample';
+
+# Empty first run
+
+A page that is empty until the user does one thing: here, the browser remotes before the first browser is
+connected. The `EmptyState` says what is missing and why it matters, lists the steps and offers the one action that
+fills the page; the page header has no action of its own, so that button is the only solid one.
+
+- Kit parts: `AppShell`, `PageHeader`, `EmptyState`, the `icons` map, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="san-tower/auth/first-run" />

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { checkRx, lineErrors, makeRx, newForm, patientErrors, withIssued } from './templates/prescriptions/form';
-import { rxCounts } from './templates/prescriptions/filter';
-import { countsOf, inPeriod, shownSales } from './templates/orders/filter';
-import { itemsText } from './templates/orders/columns';
-import { buyerOf, creditDays, itemsPayText, whenText } from './templates/orders/cardText';
+import { checkRx, lineErrors, makeRx, newForm, patientErrors, withIssued } from './examples/apotek-sehat/selling/prescriptions/form';
+import { rxCounts } from './examples/apotek-sehat/selling/prescriptions/filter';
+import { countsOf, inPeriod, shownSales } from './examples/apotek-sehat/selling/orders/filter';
+import { itemsText } from './examples/apotek-sehat/selling/orders/columns';
+import { buyerOf, creditDays, itemsPayText, whenText } from './examples/apotek-sehat/selling/orders/cardText';
 import {
   addLine,
   allergyHits,
@@ -14,10 +14,10 @@ import {
   quickAmounts,
   setQty,
   subtotal,
-} from './templates/shared/selling/cart';
-import { catalog, customerOf, medicineOf, today } from './templates/shared/selling/data';
-import { fill, givenOf, remaining, rxStatus, startPrescriptions } from './templates/shared/selling/prescriptions';
-import { changeOf, owed, saleTotal, startSales, takings } from './templates/shared/selling/sales';
+} from './examples/apotek-sehat/shared/selling/cart';
+import { catalog, customerOf, medicineOf, today } from './examples/apotek-sehat/shared/selling/data';
+import { fill, givenOf, remaining, rxStatus, startPrescriptions } from './examples/apotek-sehat/shared/selling/prescriptions';
+import { changeOf, owed, saleTotal, startSales, takings } from './examples/apotek-sehat/shared/selling/sales';
 
 // The logic of the selling examples (Cashier, Orders, Prescriptions): the
 // cart, the made-up sales and prescriptions behind the lists, and the new

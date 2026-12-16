@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { startOrders, startPaid, startSuppliers, today } from './templates/suppliers/data';
-import { applyFilter, filterCount, startFilter, type SupplierRow } from './templates/suppliers/filter';
-import { checkForm, formOf, nextCode, readForm, type SupForm, supplierOf } from './templates/suppliers/form';
-import { billsOf, billStatus, dayDiff, debtOf, dueState, leftOf, listTotals, openOrders, yearBought } from './templates/suppliers/ledger';
-import { lastReceived, medicinesOf } from './templates/suppliers/medicines';
-import { allocate, applyPayments, checkPay, leftOfChosen, type PayForm, startPay, unpaidOf } from './templates/suppliers/pay';
-import { initialsOf } from './templates/suppliers/words';
+import { startOrders, startPaid, startSuppliers, today } from './examples/apotek-sehat/inventory/suppliers/data';
+import { applyFilter, filterCount, startFilter, type SupplierRow } from './examples/apotek-sehat/inventory/suppliers/filter';
+import { checkForm, formOf, nextCode, readForm, type SupForm, supplierOf } from './examples/apotek-sehat/inventory/suppliers/form';
+import { billsOf, billStatus, dayDiff, debtOf, dueState, leftOf, listTotals, openOrders, yearBought } from './examples/apotek-sehat/inventory/suppliers/ledger';
+import { lastReceived, medicinesOf } from './examples/apotek-sehat/inventory/suppliers/medicines';
+import { allocate, applyPayments, checkPay, leftOfChosen, type PayForm, startPay, unpaidOf } from './examples/apotek-sehat/inventory/suppliers/pay';
+import { initialsOf } from './examples/apotek-sehat/inventory/suppliers/words';
 
-// The logic of the Suppliers example (docs/src/templates/suppliers): the
+// The logic of the Suppliers example (docs/src/examples/apotek-sehat/inventory/suppliers): the
 // fake data adds up to what the pages show, the due states, the pay maths and
 // the add / edit form's checks.
 

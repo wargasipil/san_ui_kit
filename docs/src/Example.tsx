@@ -6,7 +6,7 @@ import { Code } from './Code';
 import type { SiteKey } from './messages';
 import { frameHref } from './routes';
 
-// Example renders one file of docs/src/examples twice: live, as a component,
+// Example renders one file of docs/src/snippets twice: live, as a component,
 // and as its source. Both come from the same .tsx file, so what you read is
 // exactly what runs. Name it by file name without .tsx: <Example name="stat-grid" />.
 //
@@ -14,10 +14,10 @@ import { frameHref } from './routes';
 // 1280 or 390 px, scaled to fit, so the layout's real breakpoints apply (a
 // narrow box alone does not change them).
 
-const modules = import.meta.glob<{ default: ComponentType }>('./examples/*.tsx', { eager: true });
-const sources = import.meta.glob<string>('./examples/*.tsx', { eager: true, query: '?raw', import: 'default' });
+const modules = import.meta.glob<{ default: ComponentType }>('./snippets/*.tsx', { eager: true });
+const sources = import.meta.glob<string>('./snippets/*.tsx', { eager: true, query: '?raw', import: 'default' });
 
-export const exampleNames = Object.keys(modules).map((p) => p.replace(/^\.\/examples\/|\.tsx$/g, ''));
+export const exampleNames = Object.keys(modules).map((p) => p.replace(/^\.\/snippets\/|\.tsx$/g, ''));
 
 export type ExampleFrameKind = 'desktop' | 'phone';
 
@@ -44,9 +44,10 @@ const frameSize: Record<ExampleFrameKind, { w: number; h: number }> = {
 };
 
 // ExampleFrame is the page an example's iframe loads: the example alone (a
-// small example of docs/src/examples or an app page of docs/src/templates).
+// small example of docs/src/snippets or an app page of docs/src/examples,
+// named <app>/<context>/<page>).
 export function ExampleFrame({ name }: { name: string }) {
-  const Live = modules[`./examples/${name}.tsx`]?.default ?? templatePages[name];
+  const Live = modules[`./snippets/${name}.tsx`]?.default ?? templatePages[name];
   if (!Live) return <Text p="4">Missing example: {name}</Text>;
   return <Live />;
 }
@@ -92,8 +93,8 @@ export function Framed({ name, frame, frameHeight }: { name: string; frame: Exam
 export function Example(props: ExampleProps) {
   const { name, height, padded = true, center, frame, frameHeight, onPage } = props;
   const { t } = useT<SiteKey>();
-  const mod = modules[`./examples/${name}.tsx`];
-  const source = sources[`./examples/${name}.tsx`];
+  const mod = modules[`./snippets/${name}.tsx`];
+  const source = sources[`./snippets/${name}.tsx`];
   if (!mod || source === undefined) {
     return (
       <Box p="4" rounded="md" bg="red.subtle" color="red.fg" my="6">
@@ -134,7 +135,7 @@ export function Example(props: ExampleProps) {
         )}
       </Box>
       <Box css={{ '& > [data-testid=code-block]': { roundedTop: '0' } }}>
-        <Code code={source} lang="tsx" title={<Text as="span">{`examples/${name}.tsx`}</Text>} maxH="28rem" />
+        <Code code={source} lang="tsx" title={<Text as="span">{`snippets/${name}.tsx`}</Text>} maxH="28rem" />
       </Box>
     </Box>
   );

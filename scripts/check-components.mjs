@@ -74,7 +74,7 @@ export function checkComponents() {
   const registry = read('src/recipes.ts');
   const rootIndex = read('src/index.ts');
   const exported = exportNames(read('etc/exports.txt')).get('@wargasipil/san-ui-kit') ?? new Set();
-  const examples = join(root, 'docs', 'src', 'examples');
+  const examples = join(root, 'docs', 'src', 'snippets');
   const folders = [];
 
   for (const layer of layers) {

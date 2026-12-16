@@ -275,7 +275,10 @@ Besides one page per part, the docs site has:
 - a **Guidelines** page, right after the introduction, rendered from `docs/guidelines.md` itself (one source for the
   repository and the site), with links to its sections (`#/guidelines#5-layout`);
 - an **Examples** menu of whole app pages (list, detail, settings form, dashboard, empty first run, sign-in), each a
-  folder of real files under `docs/src/templates/` built only from the kit's public API and Chakra UI. A page runs
+  folder of real files at `docs/src/examples/<app>/<context>/<page>/` built only from the kit's public API and Chakra
+  UI. The menu groups them by example app (a heading) and context (a parent with its pages), because the kit's menu
+  has two levels; the address follows the folder (`#/examples/<app>/<context>/<page>`) and the old addresses
+  (`#/example-<name>`, `#/frame/<name>`) redirect. Small examples of one part are single files in `docs/src/snippets/`. A page runs
   in an iframe at 1280 or 390 px (a narrow box alone would not change the breakpoints), follows the site's colour
   mode and language, and shows every file it uses, so it can be copied as the start of an app page. Where a page
   needs a piece the kit lacks, the piece goes into the kit, not into the example.

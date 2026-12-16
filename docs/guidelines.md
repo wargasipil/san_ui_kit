@@ -630,6 +630,33 @@ These apply to the kit and to every app built on it.
 - Before writing a new component, look for an existing part that does the
   job, and extend it instead of copying it.
 
+### App page examples
+
+The docs site's Examples are whole pages of example apps, kept so an app can
+copy one as the start of its own page.
+
+**Rules**
+
+1. Each page lives in `docs/src/examples/<app>/<context>/<page>/`: `<app>` is
+   the example app (`apotek-sehat`, `san-tower`), `<context>` the part of the
+   app the page belongs to (usually the parent in that app's menu: `selling`,
+   `inventory`, `runs`) and `<page>` the page itself. All three are
+   kebab-case. A page name drops a word the app or the context already says
+   (`reports/dashboard`, not `reports/shop-dashboard`; `runs/list`, not
+   `runs/runs-list`) as long as it stays clear.
+2. A page folder holds one page component, `<Name>Page.tsx` (its default
+   export), its texts in `messages.ts` (English and Indonesian), its logic in
+   `.ts` modules and its parts in `parts/`, following the rules above.
+3. Code used by several pages of one app (its app frame, menu, links between
+   its pages, shared data) lives in `examples/<app>/shared/`; code used by
+   several apps lives in `examples/shared/`. A page never imports another
+   page's folder.
+4. The docs show a page at `#/examples/<app>/<context>/<page>`. The menu
+   shows each app as a heading, its contexts as parents and the pages inside
+   them, on desktop and in the phone's menu sheet alike.
+5. A small example of one part is a single file in `docs/src/snippets/`, not
+   a folder under `examples/`.
+
 ## 10. How these rules are kept
 
 - The kit's own components follow every rule; its checklist (enforced in

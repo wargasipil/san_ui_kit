@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buyCatalog, today } from './templates/shared/buying/data';
-import { startBuyOrders } from './templates/shared/buying/orderData';
-import { type BuyOrder, dueOf, linesFor, owedOf, poStatus, poTotal, receivedValue } from './templates/shared/buying/orders';
-import { countsOf, inView, searchPo, shownOrders } from './templates/purchases/filter';
+import { buyCatalog, today } from './examples/apotek-sehat/shared/buying/data';
+import { startBuyOrders } from './examples/apotek-sehat/shared/buying/orderData';
+import { type BuyOrder, dueOf, linesFor, owedOf, poStatus, poTotal, receivedValue } from './examples/apotek-sehat/shared/buying/orders';
+import { countsOf, inView, searchPo, shownOrders } from './examples/apotek-sehat/purchasing/purchases/filter';
 import {
   addFromText,
   addLine,
@@ -16,13 +16,13 @@ import {
   overAgreed,
   setLine,
   setSupplier,
-} from './templates/purchases/form';
-import { applyPayment, cancelOrder, checkPay, nextNo, sendOrder, startPayForm } from './templates/purchases/pay';
-import { applyReceipt, checkReceive, hasErrors, parseExpiry, receiveCount, startReceive } from './templates/purchases/receive';
-import { canCancel, lateDays, nextAction, stepsOf } from './templates/purchases/status';
-import { startOrders } from './templates/suppliers/data';
+} from './examples/apotek-sehat/purchasing/purchases/form';
+import { applyPayment, cancelOrder, checkPay, nextNo, sendOrder, startPayForm } from './examples/apotek-sehat/purchasing/purchases/pay';
+import { applyReceipt, checkReceive, hasErrors, parseExpiry, receiveCount, startReceive } from './examples/apotek-sehat/purchasing/purchases/receive';
+import { canCancel, lateDays, nextAction, stepsOf } from './examples/apotek-sehat/purchasing/purchases/status';
+import { startOrders } from './examples/apotek-sehat/inventory/suppliers/data';
 
-// The logic of the Purchase orders example (docs/src/templates/purchases)
+// The logic of the Purchase orders example (docs/src/examples/apotek-sehat/purchasing/purchases)
 // and the shared POs it reads with the Suppliers example: the made-up data,
 // the chips and the period, the Create PO form, Receive goods and Pay.
 

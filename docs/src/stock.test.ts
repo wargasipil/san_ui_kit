@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchRows, disposeBatch, inQuick, quickCounts } from './templates/stock/batches';
+import { batchRows, disposeBatch, inQuick, quickCounts } from './examples/apotek-sehat/inventory/stock/batches';
 import {
   applyCount,
   diffOf,
@@ -12,12 +12,12 @@ import {
   runningCount,
   setCounted,
   stateOf,
-} from './templates/stock/count';
-import { expiryOf, monthsLeft, type Movement, startCounts, startMovements, startStocks } from './templates/stock/data';
-import { routeText } from './templates/stock/format';
-import { groupOf, inPeriod, noMovementFilter, shownMovements } from './templates/stock/movementFilter';
+} from './examples/apotek-sehat/inventory/stock/count';
+import { expiryOf, monthsLeft, type Movement, startCounts, startMovements, startStocks } from './examples/apotek-sehat/inventory/stock/data';
+import { routeText } from './examples/apotek-sehat/inventory/stock/format';
+import { groupOf, inPeriod, noMovementFilter, shownMovements } from './examples/apotek-sehat/inventory/stock/movementFilter';
 
-// The logic of the stock example (docs/src/templates/stock): the batches
+// The logic of the stock example (docs/src/examples/apotek-sehat/inventory/stock): the batches
 // and what needs action, the movements that end at today's stock, and a
 // stock count from its lines to the adjusted stock.
 

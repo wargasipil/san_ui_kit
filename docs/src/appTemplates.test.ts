@@ -8,11 +8,12 @@ import { kitMessages, mergeMessages, SanProvider } from '../../src';
 import { docsMessages } from './allMessages';
 import { templateFiles, templateNames, templatePages } from './appTemplates';
 import { englishTexts } from './englishTexts';
-import { pages } from './routes';
+import { exampleIds, pages } from './routes';
 
-// Checks on the Examples menu (the app pages of docs/src/templates): each one
-// is listed, shown on its page with its source, renders in both languages,
-// imports only what an app has, and shows no English in Indonesian.
+// Checks on the Examples menu (the app pages of docs/src/examples, one folder
+// per page at <app>/<context>/<page>): each one is listed, shown on its page
+// with its source, renders in both languages, imports only what an app has,
+// and shows no English in Indonesian.
 
 const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -27,56 +28,85 @@ const media = (query: string) => ({
   removeEventListener() {},
 });
 Object.assign(globalThis, { window: globalThis.window ?? { matchMedia: media } });
-const folders = readdirSync(dir('./templates')).filter((f) => f !== 'shared');
+
+const subdirs = (p: string) =>
+  readdirSync(dir(p), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+
+// Every page folder on disk: examples/<app>/<context>/<page>, without the
+// shared folders (examples/shared and examples/<app>/shared).
+const folders = subdirs('./examples')
+  .filter((app) => app !== 'shared')
+  .flatMap((app) =>
+    subdirs(`./examples/${app}`)
+      .filter((context) => context !== 'shared')
+      .flatMap((context) => subdirs(`./examples/${app}/${context}`).map((page) => `${app}/${context}/${page}`)),
+  );
 const examplePages = pages.filter((p) => p.group === 'examples');
 const mdxOf = (slug: string) => readFileSync(dir(`./pages/${slug}.mdx`), 'utf8');
-const shown = examplePages.map((p) => /<AppExample name="([\w-]+)"/.exec(mdxOf(p.slug))?.[1]);
+const shown = examplePages.map((p) => /<AppExample name="([\w/-]+)"/.exec(mdxOf(p.slug))?.[1]);
+
+// resolve gives the path below docs/src/examples that a relative import of
+// the file at `from` (also below docs/src/examples) points at.
+function resolve(from: string, spec: string): string {
+  const parts = from.split('/').slice(0, -1);
+  for (const seg of spec.split('/')) {
+    if (seg === '..') parts.pop();
+    else if (seg !== '.') parts.push(seg);
+  }
+  return parts.join('/');
+}
 
 describe('app page examples', () => {
-  it('there are the twenty-seven pages of the Examples menu', () => {
+  it('there are the twenty-seven pages of the Examples menu, by app and context', () => {
     expect(examplePages.map((p) => p.slug)).toEqual([
-      'example-list',
-      'example-detail',
-      'example-products',
-      'example-product-detail',
-      'example-manufacturers',
-      'example-suppliers',
-      'example-customers',
-      'example-categories',
-      'example-pos',
-      'example-orders',
-      'example-prescriptions',
-      'example-warehouses',
-      'example-stock',
-      'example-purchases',
-      'example-agreements',
-      'example-users',
-      'example-cash-bank',
-      'example-financial-statements',
-      'example-shop-dashboard',
-      'example-analytics',
-      'example-shop-settings',
-      'example-profile',
-      'example-import',
-      'example-settings',
-      'example-dashboard',
-      'example-first-run',
-      'example-sign-in',
+      'examples/apotek-sehat/selling/pos',
+      'examples/apotek-sehat/selling/orders',
+      'examples/apotek-sehat/selling/prescriptions',
+      'examples/apotek-sehat/selling/customers',
+      'examples/apotek-sehat/inventory/products',
+      'examples/apotek-sehat/inventory/product-detail',
+      'examples/apotek-sehat/inventory/categories',
+      'examples/apotek-sehat/inventory/manufacturers',
+      'examples/apotek-sehat/inventory/suppliers',
+      'examples/apotek-sehat/inventory/warehouses',
+      'examples/apotek-sehat/inventory/stock',
+      'examples/apotek-sehat/inventory/import',
+      'examples/apotek-sehat/purchasing/purchases',
+      'examples/apotek-sehat/purchasing/agreements',
+      'examples/apotek-sehat/finance/cash-bank',
+      'examples/apotek-sehat/finance/financial-statements',
+      'examples/apotek-sehat/reports/dashboard',
+      'examples/apotek-sehat/reports/analytics',
+      'examples/apotek-sehat/admin/users',
+      'examples/apotek-sehat/admin/settings',
+      'examples/apotek-sehat/admin/profile',
+      'examples/san-tower/home/dashboard',
+      'examples/san-tower/runs/list',
+      'examples/san-tower/runs/detail',
+      'examples/san-tower/settings/form',
+      'examples/san-tower/auth/sign-in',
+      'examples/san-tower/auth/first-run',
     ]);
   });
-  it('every Examples page shows one template folder, and every folder is shown', () => {
-    expect(shown.every((n) => n !== undefined)).toBe(true);
+  it('every Examples page shows its own folder, and every folder is shown', () => {
+    expect(examplePages.map((p, i) => [p.slug, shown[i]])).toEqual(examplePages.map((p) => [p.slug, p.slug.slice(9)]));
     expect([...shown].sort()).toEqual([...folders].sort());
     expect([...templateNames].sort()).toEqual([...folders].sort());
+    expect([...exampleIds].sort()).toEqual([...folders].sort());
   });
-  it('no template folder shares its name with a small example (the frames look both up)', () => {
-    const small = readdirSync(dir('./examples')).map((f) => f.replace(/\.tsx$/, ''));
-    expect(folders.filter((f) => small.includes(f))).toEqual([]);
+  it('page folders are named <app>/<context>/<page> in kebab case', () => {
+    for (const f of folders) expect(f).toMatch(/^[a-z][a-z-]*\/[a-z][a-z-]*\/[a-z][a-z-]*$/);
+  });
+  it('the small examples (snippets) are single files, so their names never look like an app page', () => {
+    expect(subdirs('./snippets')).toEqual([]);
   });
 
   describe.each(folders)('%s', (name) => {
     const files = templateFiles(name);
     const own = files.filter((f) => f.path.startsWith(`${name}/`));
+    const app = name.split('/')[0];
 
     it('its source is there: the page first, its texts, then the rest', () => {
       expect(files[0].path).toMatch(new RegExp(`^${name}/\\w+Page\\.tsx$`));
@@ -84,17 +114,24 @@ describe('app page examples', () => {
       expect(files[1].path).toBe(`${name}/messages.ts`);
       expect(files[1].source).toContain('defineMessages(');
       // every file of the folder is listed (nothing the page needs is hidden)
-      const onDisk = readdirSync(dir(`./templates/${name}`), { recursive: true, withFileTypes: true })
+      const onDisk = readdirSync(dir(`./examples/${name}`), { recursive: true, withFileTypes: true })
         .filter((e) => e.isFile())
-        .map((e) => `${name}/${[...e.parentPath.replace(/\\/g, '/').split(`/templates/${name}`)[1].split('/').filter(Boolean), e.name].join('/')}`);
+        .map((e) => `${name}/${[...e.parentPath.replace(/\\/g, '/').split(`/examples/${name}`)[1].split('/').filter(Boolean), e.name].join('/')}`);
       expect(own.map((f) => f.path).sort()).toEqual(onDisk.sort());
+      // one page component per folder
+      expect(onDisk.filter((p) => /^[^/]+\/[^/]+\/[^/]+\/\w+Page\.tsx$/.test(p))).toHaveLength(1);
     });
 
-    it('it imports only the kit, Chakra, React, Lucide and its own files', () => {
+    it('it imports only the kit, Chakra, React, Lucide, its own files and the shared ones', () => {
       for (const f of files) {
         for (const [, spec] of f.source.matchAll(/from '([^']+)'/g)) {
           expect(spec, f.path).toMatch(/^(@wargasipil\/san-ui-kit(\/theme)?|@chakra-ui\/react|react|lucide-react|\.{1,2}\/.+)$/);
-          if (spec.startsWith('../')) expect(spec, f.path).toMatch(/^(\.\.\/shared\/|\.\.\/[\w]+$)/);
+          if (!spec.startsWith('.')) continue;
+          // a page's files reach its own folder, its app's shared folder and
+          // examples/shared, never another page's folder or another app
+          const target = resolve(f.path, spec);
+          const allowed = [`${name}/`, `${app}/shared/`, 'shared/'];
+          expect(allowed.some((a) => target.startsWith(a)), `${f.path}: ${spec}`).toBe(true);
         }
       }
     });
@@ -124,7 +161,11 @@ describe('app page examples', () => {
 
   it('a page in Indonesian shows its Indonesian title', () => {
     const html = renderToString(
-      createElement(SanProvider, { messages: docsMessages, lang: 'id', toaster: false, confirmHost: false }, createElement(templatePages['runs-list'])),
+      createElement(
+        SanProvider,
+        { messages: docsMessages, lang: 'id', toaster: false, confirmHost: false },
+        createElement(templatePages['san-tower/runs/list']),
+      ),
     );
     expect(html).toContain('Setiap proses dari alur kerja Anda');
     expect(html).not.toContain('Every run of your workflows');

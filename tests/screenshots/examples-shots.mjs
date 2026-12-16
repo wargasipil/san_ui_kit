@@ -87,15 +87,15 @@ await shot(await frame('runs-list', 390, { mode: 'dark', lang: 'id' }), 'runs-li
 
 // The docs pages: an Examples page (preview toggle and files) and the Guidelines.
 {
-  const page = await open('#/example-list', { width: 1280, height: 1500 });
-  await page.getByTestId('frame-runs-list-desktop').waitFor();
+  const page = await open('#/examples/san-tower/runs/list', { width: 1280, height: 1500 });
+  await page.getByTestId('frame-san-tower/runs/list-desktop').waitFor();
   await page.waitForTimeout(1200);
   await shot(page, 'docs-page-desktop-1280-light');
 }
 {
-  const page = await open('#/example-list', { width: 1280, height: 1700 });
+  const page = await open('#/examples/san-tower/runs/list', { width: 1280, height: 1700 });
   await page.getByTestId('view-phone').click();
-  await page.getByTestId('frame-runs-list-phone').waitFor();
+  await page.getByTestId('frame-san-tower/runs/list-phone').waitFor();
   await page.waitForTimeout(1500);
   await shot(page, 'docs-page-phone-1280-light');
 }

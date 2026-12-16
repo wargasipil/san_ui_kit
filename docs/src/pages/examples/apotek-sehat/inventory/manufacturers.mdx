@@ -1,0 +1,37 @@
+import { AppExample } from '../../../../AppExample';
+
+# Manufacturers
+
+The manufacturers of a pharmacy in three screens: the **list**, the **add / edit dialog** and the **detail page**. It
+shows how the kit's rules for lists, actions, creating things and detail pages fit together on one everyday thing.
+
+- **List** (under Inventory > Manufacturers): the page header with the count and **Add manufacturer** (solid), a
+  toolbar with search (code or name), **Filter** (status: Active, Archived) and a "..." menu (columns, export CSV). The
+  filter starts on "Status: Active", shown as a chip under the toolbar with "Clear all". The table is open: the logo
+  and name with the code under it, city, contact (phone and email), the number of medicines, status. Clicking a row
+  opens the manufacturer; the row's "..." holds Open details, Edit and Archive (red, it asks first). There is no fast
+  button on the row: nothing about a manufacturer is done many times a day. Select rows to archive several at once.
+- **Add manufacturer**: six fields, so a [FormDialog](#/form-dialog) in the middle of the page. The code is optional
+  (its placeholder shows the one it will get), the name is required; the checks answer next to each field in the
+  user's language. Save shows a spinner and locks the form; after saving, the new manufacturer's page opens. **Edit**
+  opens the same dialog filled in.
+- **Detail**: the header (back to the list, the logo, the name with its status, code and city; **Edit** solid, Archive
+  in "..."), the rail with **Summary** and the **Products** group with **Medicines** and its count. Summary has three
+  tiles (medicines from this manufacturer, medicines in stock, last restock) and the plain facts. Medicines is a
+  `DataTable` with its search, the stock with **Low** (amber) and **Out** (red) badges.
+- **Phones**: the list becomes cards (logo, name, code and city, the medicine count, "..."); Add is the round + button
+  above the bottom bar; one filter button next to the search opens a sheet with the status, Sort and Export CSV. The
+  dialog is full screen with a back arrow (Cancel) and Save at the bottom; the detail page has chips (Summary,
+  Medicines 84) and two tiles, with Edit in a bottom action bar and "..." in the top bar.
+- Everything stays in memory: add one, archive one, filter by Archived to see it again and restore it.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable` (with `useDataTable` for the bulk archive), `FormDialog`,
+  `confirm()`, `DetailPage`, `SummaryTiles`, `FactList`, `StatusBadge`, `SearchInput`, `EmptyState`, `notify`. The
+  shop and every manufacturer, medicine code and address in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="apotek-sehat/inventory/manufacturers" />

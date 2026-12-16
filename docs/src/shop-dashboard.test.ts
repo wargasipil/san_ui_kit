@@ -15,7 +15,7 @@ import {
   readRole,
   sortTodos,
   weekPoints,
-} from './templates/shop-dashboard/dashboard';
+} from './examples/apotek-sehat/reports/dashboard/dashboard';
 import {
   cashierMonth,
   cashierNumbers,
@@ -26,9 +26,9 @@ import {
   ownerTodos,
   periods,
   week,
-} from './templates/shop-dashboard/data';
+} from './examples/apotek-sehat/reports/dashboard/data';
 
-// The logic of the Shop dashboard example (docs/src/templates/shop-dashboard):
+// The logic of the Shop dashboard example (docs/src/examples/apotek-sehat/reports/dashboard):
 // the changes and averages on the tiles, the greeting, the order of the
 // to-dos, the chart's points, where the links go, and that the made-up
 // numbers add up.
@@ -94,17 +94,17 @@ describe('the to-dos', () => {
   });
   it('links each one to the example page where it is handled', () => {
     const href = (id: string) => hrefOf([...ownerTodos, ...cashierTodos].find((t) => t.id === id)!.link);
-    expect(href('expired')).toBe('#/frame/stock?page=batches');
-    expect(href('overdue')).toBe('#/frame/suppliers?code=PEM-001&tab=bills');
-    expect(href('lowStock')).toBe('#/frame/products?');
-    expect(href('waiting')).toBe('#/frame/purchases?');
-    expect(href('draft')).toBe('#/frame/orders?no=J-2612-0192');
-    expect(href('closeCash')).toBe('#/frame/cash-bank?');
+    expect(href('expired')).toBe('#/frame/apotek-sehat/inventory/stock?page=batches');
+    expect(href('overdue')).toBe('#/frame/apotek-sehat/inventory/suppliers?code=PEM-001&tab=bills');
+    expect(href('lowStock')).toBe('#/frame/apotek-sehat/inventory/products?');
+    expect(href('waiting')).toBe('#/frame/apotek-sehat/purchasing/purchases?');
+    expect(href('draft')).toBe('#/frame/apotek-sehat/selling/orders?no=J-2612-0192');
+    expect(href('closeCash')).toBe('#/frame/apotek-sehat/finance/cash-bank?');
   });
   it('opens other examples from the menu, and none for a page without one', () => {
-    expect(menuHref('pos')).toBe('#/frame/pos?');
-    expect(menuHref('analytics')).toBe('#/frame/analytics?view=daily');
-    expect(menuHref('settings')).toBe('#/frame/shop-settings?');
+    expect(menuHref('pos')).toBe('#/frame/apotek-sehat/selling/pos?');
+    expect(menuHref('analytics')).toBe('#/frame/apotek-sehat/reports/analytics?view=daily');
+    expect(menuHref('settings')).toBe('#/frame/apotek-sehat/admin/settings?');
     expect(menuHref('nothing')).toBeNull();
     expect(cashierPages).toEqual(['home', 'pos', 'orders', 'prescriptions', 'products', 'customers']);
   });

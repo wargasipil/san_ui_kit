@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type Category, LOW_STOCK, plannedCounts, startCategories, startMedicines } from './templates/categories/data';
-import { type CatForm, categoryOf, checkForm, formOf, nextId, parentChoices, readForm } from './templates/categories/form';
-import { messages } from './templates/categories/messages';
-import { archiveCheck, groupsOf, isGroup, medicinesOf, noteOf, rowsOf, statsOf, subsOf } from './templates/categories/tree';
+import { type Category, LOW_STOCK, plannedCounts, startCategories, startMedicines } from './examples/apotek-sehat/inventory/categories/data';
+import { type CatForm, categoryOf, checkForm, formOf, nextId, parentChoices, readForm } from './examples/apotek-sehat/inventory/categories/form';
+import { messages } from './examples/apotek-sehat/inventory/categories/messages';
+import { archiveCheck, groupsOf, isGroup, medicinesOf, noteOf, rowsOf, statsOf, subsOf } from './examples/apotek-sehat/inventory/categories/tree';
 
-// The logic of the Categories example (docs/src/templates/categories): the
+// The logic of the Categories example (docs/src/examples/apotek-sehat/inventory/categories): the
 // tree's counts add up, it keeps two levels, the dialog's checks, and archive
 // is refused while a category still holds medicines or sub-categories.
 

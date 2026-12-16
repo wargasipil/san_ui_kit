@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { agreementStatus, overAgreed, startAgreements, today } from './templates/shared/buying/data';
-import { agrCounts, filtered, inQuick, noFilter, searchAgr } from './templates/agreements/filter';
+import { agreementStatus, overAgreed, startAgreements, today } from './examples/apotek-sehat/shared/buying/data';
+import { agrCounts, filtered, inQuick, noFilter, searchAgr } from './examples/apotek-sehat/purchasing/agreements/filter';
 import {
   addLine,
   applyForm,
@@ -13,9 +13,9 @@ import {
   overlaps,
   renewForm,
   setLine,
-} from './templates/agreements/form';
+} from './examples/apotek-sehat/purchasing/agreements/form';
 
-// The logic of the Price agreements example (docs/src/templates/agreements):
+// The logic of the Price agreements example (docs/src/examples/apotek-sehat/purchasing/agreements):
 // the chips' counts, the filter and search, the form's lines and checks (no
 // medicine and unit twice, in the form or against an overlapping agreement)
 // and what saving does to the list.

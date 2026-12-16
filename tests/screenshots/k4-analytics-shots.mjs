@@ -1,4 +1,4 @@
-// Screenshots of the Analytics example (docs/src/templates/analytics), with Playwright.
+// Screenshots of the Analytics example (docs/src/examples/apotek-sehat/reports/analytics), with Playwright.
 //
 //   node tests/screenshots/k4-analytics-shots.mjs <out dir> [base url]
 //

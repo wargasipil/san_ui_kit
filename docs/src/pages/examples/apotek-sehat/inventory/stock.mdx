@@ -1,0 +1,51 @@
+import { AppExample } from '../../../../AppExample';
+
+# Batches, counts & movements
+
+The daily work on a pharmacy's stock in three pages under Inventory, switched through the shell's menu: **Batches**,
+**Stock counts** and **Stock movements**. It shows a list whose chips say what needs action, a fast button that asks
+first, a sheet made for counting shelves with a scanner, and a ledger whose rows link to their documents.
+
+- **Batches**: the title on the grey page, then one white card: the search (batch or medicine), **Filter** (warehouse)
+  and "...", the chips **Needs action** (selected, amber: expired or within three months), **Expired**, **< 1 month**,
+  **< 3 months** and **All** with their counts, and the open table: the batch number, the medicine, the warehouse, what
+  is left and the expiry with its badge (red "Expired" and "< 1 mo", amber "2 mo"). An expired batch ends with the fast
+  button **Dispose of**: a red confirm says the quantity and the batch, then the batch leaves the stock and a "Disposed
+  of" movement is written. Each row's "..." has **See movements** (the movements of that batch) and **Move stock** (the
+  warehouse's page); a click on the row opens its movements too.
+- **Stock counts**: one row per warehouse with its open count (in progress or paused, how far it is), its last finished
+  one and the fast button **Continue** or **Start stock count**. A count's sheet has the back link, the title with
+  **In progress**, who started it and when, a progress bar ("806 / 1,284 counted", the differences in red) and a big
+  scan box: a batch number or a medicine's code and Enter bring its line to the top of the list and focus its number.
+  The chips **Not counted**, **Differences** and **Matching** filter the lines; each line has the system's stock, a
+  number field and the difference as it is typed (green "Match", red "-2" / "+3"). The numbers save as they are typed:
+  **Pause** leaves the count to go on later; **Finish stock count** opens the summary (every difference, the value of
+  all of them at the buying price, a warning with the lines not counted) and **Adjust stock** sets the stock to the
+  count and writes a "Stock count" movement per difference.
+- **Stock movements**: the search (medicine, batch or document), the period (**Today** first), **Filter** (type,
+  warehouse) and "...". Each row has the time, the medicine and batch, the warehouse (a move's way: "Gudang belakang →
+  depan"), the type with its document as a link (a sale opens the Orders example, a purchase order the Purchase orders
+  example, a move or a count the warehouse's page), the change (green in, red out, with the unit) and what is left of
+  the batch.
+- **Phones**: the top bar shows the page's title (Batches, Stock counts, Stock movements). The toolbar is the search
+  and one filter button (a badge counts the filters on) whose bottom sheet holds the period, the warehouse, the type,
+  a batch or medicine a link opened the page on, the sort and Export; the chips become one status button. The
+  batches are cards (the medicine, the badge top right, the batch and warehouse, what is left, and the full-width
+  **Dispose of** on expired ones); the movements are cards under a heading per day. The count sheet is made for
+  walking the shelves: the top bar says "Stock count Gudang depan" with a back arrow, the scan box on top, the scanned
+  item open big (System beside a large Counted field and the difference), the next scan keeps the number and opens
+  the next item, the ones just counted are listed below, and **Pause** / **Finish** sit in the bottom action bar. The
+  finish summary is full screen, its total value beside **Adjust stock**.
+- The data is shared with the [Warehouses](#/examples/apotek-sehat/inventory/warehouses) example: its Batches, Movements and Stock counts tabs
+  link here, and its **Start stock count** opens the warehouse's count.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable` (with `groups` and the phone card roles `value` and `action`),
+  `QuickFilter`, `StatusBadge`, `BusyButton`, `FormDialog`, `confirm()`, `notify`, `EmptyState`. The shop and every
+  warehouse, medicine, batch and document in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="apotek-sehat/inventory/stock" />

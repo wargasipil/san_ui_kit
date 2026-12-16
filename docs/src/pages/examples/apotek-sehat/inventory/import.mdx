@@ -1,0 +1,36 @@
+import { AppExample } from '../../../../AppExample';
+
+# Import
+
+The shop's imports in one page: **medicines**, **opening stock**, **customers** and **suppliers**, each opening the
+same [ImportDialog](#/import-dialog) with its own columns, template, sample file and checks. In an app each import sits
+on its own list page ("Import" next to "Add"); here the four cards sit together and the records of the chosen one show
+below them.
+
+- **Choose file**: the drop zone takes CSV and shows Excel (.xlsx) as accepted too. Reading Excel files is the app's
+  job (a reader library on the server or in the browser): this example reads CSV with a tiny reader of its own and
+  answers an .xlsx file with a message. **Use the sample file** picks a built-in file, so the steps can be tried
+  without one. **Download template** gives the columns in the page's language with two example rows; the reader
+  accepts either language's column names.
+- **Check**: nothing is saved yet. A row whose key the shop already has (the SKU, the SKU and warehouse for stock,
+  the phone for customers, the code for suppliers) is **Update** ("Price change" when the price differs), so importing
+  the same file twice adds nothing twice. Wrong rows say why: an empty SKU, a price that is not a number, an unknown
+  unit or warehouse, a SKU the shop does not have, the same key twice in the file ("same as row 25"). **Download wrong
+  rows** gives them back as a file to fix. The medicines sample has 52 rows: 40 new, 8 updates and 4 wrong, so the
+  button says **Import 48 medicines**.
+- **Result**: Created / Updated / Skipped, **Download report** (every row with its status and reason) and **View
+  medicines**. The list below then shows the new records first, marked **New**, and the changed ones **Updated**.
+- **Phones**: the top bar names the page (**Import**), not the menu item it sits under. The dialog is full screen
+  with "Step 2 of 3", the **Errors** chip first, the rows as cards (the wrong ones red with the reason) and **Import
+  48 medicines** at the bottom.
+- A link with `?kind=stock` (`importHref('stock')`) opens that import at once.
+- Kit parts: `AppShell`, `PageHeader`, `ImportDialog`, `DataTable`, `StatusBadge`, `notify`. The shop and every name,
+  phone and price in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="apotek-sehat/inventory/import" />

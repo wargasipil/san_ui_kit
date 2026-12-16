@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { cityOf, countsOf, initialsOf, medicinesOf, startManufacturers } from './templates/manufacturers/data';
-import { checkForm, formOf, type MfForm, nextCode, readForm } from './templates/manufacturers/form';
-import { makers, product } from './templates/product-detail/data';
+import { cityOf, countsOf, initialsOf, medicinesOf, startManufacturers } from './examples/apotek-sehat/inventory/manufacturers/data';
+import { checkForm, formOf, type MfForm, nextCode, readForm } from './examples/apotek-sehat/inventory/manufacturers/form';
+import { makers, product } from './examples/apotek-sehat/inventory/product-detail/data';
 
-// The logic of the Manufacturers example (docs/src/templates/manufacturers):
+// The logic of the Manufacturers example (docs/src/examples/apotek-sehat/inventory/manufacturers):
 // the add / edit form's checks, the code made when it is left empty, and the
 // fake data behind the detail page's tiles.
 

@@ -1,0 +1,48 @@
+import { AppExample } from '../../../../AppExample';
+
+# Warehouses
+
+The warehouses of a pharmacy in four screens: the **list**, the **detail page**, the **Move stock** dialog and the
+**Add warehouse** dialog. It shows how a detail page's tabs sit in their white cards and how a small form with lines
+moves things between two places.
+
+- **List** (under Inventory > Warehouses): the page header with the count, **Move stock** (outline) and **Add
+  warehouse** (solid). A shop has a few warehouses, so the open table has no search or filter: the type's icon and the
+  name (with **Main** on the warehouse sales take stock from first), the type and address under it, the number of
+  medicines, the stock value, and what needs attention ("6 low", amber, for the medicines under their minimum, empty
+  ones included). Each row ends with the fast button **Move stock** and a "..." (open, start a stock count, edit,
+  archive in red). Clicking a row opens the warehouse.
+- **Detail**: the header (back to the list, the icon, the name with **Main**, "type · address · medicines"; **Start
+  stock count** outline, **Move stock** solid, "..." with Edit, Make main warehouse and Archive). The rail has
+  **Summary**, the **Stock** group (**Stock per medicine** with its count, **Batches** with an amber count of the
+  batches expiring within three months, **Movements**, **Stock counts**) and the **Moves** group (**Stock moves**, amber
+  while a request waits). Each tab's content sits in a white card with its title, a small count and, for lists, a
+  search box on the right; the tables inside stay open. Summary has four tiles (medicines, stock value, low / out,
+  expiring soon) and the plain facts. Stock per medicine marks **Low** (amber) and **Out** (red); Batches lists the
+  nearest expiry first with "Under 3 months" (amber) and "Under a month" (red). The Batches, Movements and Stock counts
+  tabs link to the pages of the [stock example](#/examples/apotek-sehat/inventory/stock), and **Start stock count** opens the warehouse's count
+  sheet there.
+- **Move stock**: From -> To (two different warehouses, a swap button between them), then a search box that also takes
+  a scanner (a code and Enter adds the medicine). Each line shows the source's stock under the name, and its quantity
+  must be a whole number up to that stock. A note says the batches are picked automatically: the first to expire leaves
+  first (FEFO). The dialog ends with **Cancel**, **Save as request** (outline: the move waits in both warehouses' Stock
+  moves tab until it is confirmed, and nothing moves yet) and the solid **Move N medicines**, which moves the stock at
+  once: both warehouses' counts, their movements and the Stock moves tab change in memory.
+- **Add warehouse**: name (required, new), type (shop or reserve stock), address (optional). After saving, the new
+  warehouse's empty page opens.
+- **Phones**: the top bar shows the page's title. The list becomes cards (name, type and address, medicines and
+  value, the attention badge, "..." with Move stock); Add warehouse is the round + button and Move stock sits in the
+  top bar's "...". The detail page has chips and three tiles; **Start stock count** and **Move stock** sit in the
+  bottom action bar, Edit, Make main warehouse and Archive in the top bar's "...". Both dialogs are full screen;
+  Move stock ends with "Total: N medicines" and **Save as request** / **Move N medicines** side by side at the bottom.
+- Kit parts: `AppShell`, `PageHeader`, `DataTable`, `DetailPage` (its panels' `count` and `actions`), `SummaryTiles`,
+  `FactList`, `StatusBadge`, `SearchInput`, `FormDialog` (with `secondaryAction`), `BusyButton`, `confirm()`,
+  `notify`. The shop and every warehouse, medicine code, batch and address in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="apotek-sehat/inventory/warehouses" />

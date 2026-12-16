@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountTypes, balances, startAccounts, startTxns, today } from './templates/cash-bank/data';
+import { accountTypes, balances, startAccounts, startTxns, today } from './examples/apotek-sehat/finance/cash-bank/data';
 import {
   balancesAfter,
   categories,
@@ -9,11 +9,11 @@ import {
   type RecordForm,
   type TransferForm,
   transferTxns,
-} from './templates/cash-bank/forms';
-import { balanceOf, isOverdue, lastActivity, maskNumber, monthFlow, totalsOf, withRunning } from './templates/cash-bank/ledger';
-import { countTotal, difference, effectOf, likelyCauses, readCount, remaining } from './templates/cash-bank/reconcile';
+} from './examples/apotek-sehat/finance/cash-bank/forms';
+import { balanceOf, isOverdue, lastActivity, maskNumber, monthFlow, totalsOf, withRunning } from './examples/apotek-sehat/finance/cash-bank/ledger';
+import { countTotal, difference, effectOf, likelyCauses, readCount, remaining } from './examples/apotek-sehat/finance/cash-bank/reconcile';
 
-// The logic of the Cash & bank example (docs/src/templates/cash-bank): the
+// The logic of the Cash & bank example (docs/src/examples/apotek-sehat/finance/cash-bank): the
 // fake data adds up, the reconciliation and cash count maths, and the checks
 // of the two money forms.
 

@@ -8,7 +8,8 @@ import { type ExampleFrameKind, Framed } from './Example';
 import type { SiteKey } from './messages';
 import { frameHref } from './routes';
 
-// AppExample shows one app page of docs/src/templates: live in an iframe at a
+// AppExample shows one app page of docs/src/examples (named
+// <app>/<context>/<page>): live in an iframe at a
 // desktop (1280 px) or phone (390 px) width, so the layout's real breakpoints
 // apply, and below it every file of the page, each copyable, as the template
 // an app starts from. The frame follows the site's colour mode and language.
@@ -71,7 +72,7 @@ export function AppExample({ name, height }: { name: string; height?: number }) 
           {files.map((f) => (
             <Tabs.Trigger key={f.path} value={f.path} whiteSpace="nowrap" fontFamily="mono" fontSize="xs">
               {f.path.split('/').pop()}
-              {f.path.startsWith('shared/') && (
+              {!f.path.startsWith(`${name}/`) && (
                 <Text as="span" color="ink.muted" fontFamily="body">
                   {t('example.sharedFile')}
                 </Text>
@@ -84,7 +85,7 @@ export function AppExample({ name, height }: { name: string; height?: number }) 
             <Code
               code={f.source}
               lang={f.path.endsWith('.tsx') ? 'tsx' : 'ts'}
-              title={`templates/${f.path}`}
+              title={f.path}
               maxH="36rem"
             />
           </Tabs.Content>

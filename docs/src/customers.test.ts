@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { startCustomers, startPaid, startPrescriptions, startReceipts, today } from './templates/customers/data';
-import { applyFilter } from './templates/customers/filter';
-import { bpjsText, checkForm, type CustForm, customerOf, digitsOf, formOf, nextId, npwpText, readForm } from './templates/customers/form';
-import { isLate, leftOf, receivablesOf, rowsOf, sortByLast, statsOf, yearReceipts } from './templates/customers/ledger';
-import { allocate, applyPayments, checkReceive, type ReceiveForm, startReceive } from './templates/customers/receive';
-import { allergyOf, allergyWarning, monthYear } from './templates/customers/words';
+import { startCustomers, startPaid, startPrescriptions, startReceipts, today } from './examples/apotek-sehat/selling/customers/data';
+import { applyFilter } from './examples/apotek-sehat/selling/customers/filter';
+import { bpjsText, checkForm, type CustForm, customerOf, digitsOf, formOf, nextId, npwpText, readForm } from './examples/apotek-sehat/selling/customers/form';
+import { isLate, leftOf, receivablesOf, rowsOf, sortByLast, statsOf, yearReceipts } from './examples/apotek-sehat/selling/customers/ledger';
+import { allocate, applyPayments, checkReceive, type ReceiveForm, startReceive } from './examples/apotek-sehat/selling/customers/receive';
+import { allergyOf, allergyWarning, monthYear } from './examples/apotek-sehat/selling/customers/words';
 
-// The logic of the Customers example (docs/src/templates/customers): the
+// The logic of the Customers example (docs/src/examples/apotek-sehat/selling/customers): the
 // fake data adds up to what the pages show, the list's order and filter, the
 // BPJS / NPWP checks, the allergy warning and the receive-payment maths.
 

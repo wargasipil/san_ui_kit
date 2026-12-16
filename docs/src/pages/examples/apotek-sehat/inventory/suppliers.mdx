@@ -1,0 +1,61 @@
+import { AppExample } from '../../../../AppExample';
+
+# Suppliers
+
+The suppliers a pharmacy buys its medicines from, in three screens and two dialogs: the **list**, the **detail page**
+with the purchase orders (PO), the bills and the medicines bought, and the dialogs **Add supplier** and **Pay bills**.
+It shows the kit's rules for lists, fast row actions, warnings on a detail page and small forms on money that is owed.
+
+- **List** (under Inventory > Suppliers): the page header with the count and **Add supplier** (solid); three
+  [SummaryTiles](#/summary-tiles) on top: the total owed to suppliers and to how many, what is past due (the tile turns
+  red) and in how many bills, and the open POs not fully received yet. A toolbar with search (code or name),
+  **Filter** (status: Active, Archived; debt: all, owing, past due; active filters as chips) and a "..." menu
+  (columns, export CSV). The open table: the logo and name with the code under it, the city and phone, the open POs,
+  and what is owed, right aligned: amber when a bill is due within 7 days, red when one is past due, with "3 days
+  past due" or "due 20 Dec" under it. Rows that owe money have the fast button **Pay** (Actions rule 3: shown only
+  when it applies); the row's "..." holds Open details, Edit and Archive (red, it asks first). Clicking a row opens
+  the supplier; select rows to archive several at once.
+- **Detail**: the header (back to the list, the logo, the name with its status, "code · city"; **Pay bills** outline
+  while something is owed, **Create PO** solid, Edit and Archive in "..."). A red warning per bill past due ("Bill
+  PO-2611-009 Rp 8.420.000 is 3 days past due") and an amber one per bill due soon, on every tab, linking to the
+  bills. The rail: **Summary**, then the **Purchasing** group: **Orders (PO)**, **Bills & payments** (its count of
+  open bills turns amber while one is due) and **Medicines & prices**. Summary has three tiles (owed, with how late;
+  bought this year in short millions with the number of POs; the last restock with its PO and number of medicines)
+  and the facts, with the payment term and the bank account. Orders is a `DataTable` of POs with their status; Bills
+  lists a bill per received PO (what is still owed first): the due day in red and bold with how late, what is left,
+  **Unpaid** (red), **Part paid** (amber) or **Paid** (green), and **Pay** on the open ones; Medicines & prices shows
+  the last buy price of each medicine and when it was bought, with a search box.
+- **Add supplier** / **Edit**: a [FormDialog](#/form-dialog) with ten short fields (code, optional and made when left
+  empty; name, required; phone, email, address, city, payment term in days; and under a small "Bank account" heading
+  the bank, account number and holder). That is at the edge of Creating things rule 1 ("about 8 fields"): it stays a
+  dialog because every field is one short line, and the bank account reads as its own small group. After adding, the
+  new supplier's page opens.
+- **Pay bills**: the supplier's unpaid bills to tick (the oldest chosen at the start; ticking fills in what is left),
+  the amount in a [MoneyInput](#/money-input) (no more than is left on the chosen bills), the account it is paid from
+  (the made-up accounts of the [Cash & bank](#/examples/apotek-sehat/finance/cash-bank) example), the date in a [DatePicker](#/date-picker)
+  and a note. Saving spreads the amount over the chosen bills, oldest due first, marks them paid or part paid, and the
+  tiles, the warning and the counts follow.
+- **Create PO** opens the [Purchase orders](#/examples/apotek-sehat/purchasing/purchases) example's Create PO page for this supplier, and
+  every PO number (in the Orders and Bills tabs) opens that PO's page there. The Bills tab is the supplier's ledger:
+  its bills, then the payments made on them. The **Medicines & prices** tab shows the price agreed with the supplier
+  next to the last price paid, with a link to its [Price agreements](#/examples/apotek-sehat/purchasing/agreements).
+- **Phones**: the top bar shows the page's title. The list becomes cards (logo, name, "code · city", the open POs,
+  what is owed), with Pay first in the card's "..." since a card has no room for the fast button; Add supplier is the
+  round + button; the toolbar is the search and one filter button (status, debt, sort, Export CSV in a bottom
+  sheet); the tiles stack. The detail page has chips (Summary, Orders, Bills, Medicines) with **Pay bills** and
+  **Create PO** in the bottom action bar and Edit / Archive in the top bar's "..."; the dialogs are full screen, Pay
+  bills with "Paid, N bills" and the amount beside its button.
+- Everything stays in memory and the example's clock stands on 13 December 2026. The shop, the suppliers, the banks,
+  the account numbers and every amount are made up; the amounts add up (the tests check that the tiles, the year's
+  purchases and the bills agree).
+- Kit parts: `AppShell`, `PageHeader`, `SummaryTiles`, `DataTable` (with `useDataTable` for the bulk archive),
+  `DetailPage`, `WarningBar`, `FactList`, `StatusBadge`, `FormDialog`, `MoneyInput` and `formatMoney`, `DatePicker`,
+  `SearchInput`, `EmptyState`, `confirm()`, `notify`.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts` (with `detailTexts.ts` and `formTexts.ts`), in English and
+Indonesian; the app passes them to its `SanProvider`.
+
+<AppExample name="apotek-sehat/inventory/suppliers" />

@@ -1,0 +1,35 @@
+import { AppExample } from '../../../../AppExample';
+
+# Financial statements
+
+The financial statements of a pharmacy, built with [Statement](#/statement) inside the app shell. **Reports** is a
+parent in the sidebar with one page per statement: **Balance sheet**, **Profit and loss**, **Cash flow** and **Changes
+in equity**. Each page uses the full width (no vertical tabs: these are separate pages of the same kind, not one
+thing's information).
+
+- **Header**: the page title, the period kind (**Daily / Weekly / Monthly / Yearly**) and a day of the period, the
+  compare switch ("vs 2025": the previous period of the same kind), **Download PDF** (outline) and "..." with
+  **Download Excel** and **Close period**, or **Reopen period** once it is closed.
+- **Period**: switch the kind and pick a day; the period line follows ("For the month of December 2026"), the columns
+  show this period and the previous one, and the balance sheet is as of the period's last day. Each period has its
+  own made-up numbers, and the balance sheet always balances (the green line under it).
+- **Final**: in this example the books are closed up to 31 December 2026, so 2026 and everything in it shows the
+  **Final** badge with a lock; January 2027 is open (Draft) and offers Close period.
+- **Roles**: switch to **Admin** above the page: Reopen period is gone from "...", not disabled.
+- **Print preview** shows the paper copy that Download PDF prints: letterhead with the address and tax number, the
+  statement, the signatures and Draft / Final in the footer.
+- Download, Excel, Close period and Reopen only show a note here; an app calls its server (and `printStatement`, and
+  `statementSheet` for its Excel writer).
+- On phones the statement is one column (the account left, the amount right, the previous period and the change in
+  a small line under it); the header has one period button that opens a sheet, and Download PDF and "..." sit in
+  the top bar.
+- Kit parts: `AppShell`, `StatementHeader`, `Statement`, `DatePicker`, `NotificationBell`, `notify`. The shop and
+  every name and number in it are made up.
+
+Each example is a whole page built only from the kit's public API and Chakra UI, the way an app is built: switch the
+preview between **Desktop** (1280 px) and **Mobile** (390 px) to see the real breakpoints, and use the site's theme
+and language switches: the page follows both. Below the preview are all its files, ready to copy as the start of a
+page in your app. Its texts live in its `messages.ts`, in English and Indonesian; the app passes them to its
+`SanProvider`.
+
+<AppExample name="apotek-sehat/finance/financial-statements" />

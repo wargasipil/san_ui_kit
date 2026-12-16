@@ -3,9 +3,10 @@ import { AppShell, EmptyState, icons, LanguageSwitch, type MenuTree, ThemeSwitch
 import { AppWindowIcon, BookOpenIcon, LayersIcon, LayoutTemplateIcon, PaletteIcon, PuzzleIcon } from 'lucide-react';
 import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import pkg from '../../package.json' with { type: 'json' };
+import { exampleMenuOf } from './exampleMenu';
 import type { SiteKey } from './messages';
 import { mdxComponents } from './mdx';
-import { anchorFromHash, type Group, groups, hrefOf, pageLoader, pages, slugFromHash } from './routes';
+import { anchorFromHash, type Group, groups, hrefOf, pageLoader, pages, redirectOf, slugFromHash } from './routes';
 
 // The docs site: the kit's own AppShell with a page list on the left and
 // the theme and language switches in the header. Routes are hash based
@@ -39,11 +40,22 @@ function pageComponent(slug: string): PageComponent | undefined {
   return c;
 }
 
+// slugOfLocation reads the page from the address. An old or partial address
+// (#/example-products, #/examples/apotek-sehat) is replaced by the page it
+// now lives at, so the back button does not return to it.
+function slugOfLocation(): string {
+  const slug = slugFromHash(location.hash);
+  const to = redirectOf(slug);
+  if (!to) return slug;
+  history.replaceState(history.state, '', `${location.pathname}${location.search}${hrefOf(to)}`);
+  return to;
+}
+
 function useHashSlug(): string {
-  const [slug, setSlug] = useState(() => slugFromHash(location.hash));
+  const [slug, setSlug] = useState(slugOfLocation);
   useEffect(() => {
     const onHash = () => {
-      setSlug(slugFromHash(location.hash));
+      setSlug(slugOfLocation());
       // A link to a section (#/guidelines#5-layout) scrolls to its heading.
       const anchor = anchorFromHash(location.hash);
       if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
@@ -109,20 +121,25 @@ export function App() {
   }, [index, t]);
 
   // The docs' menu: one parent per group, its pages inside (one group open
-  // at a time; the current page's group opens by itself).
+  // at a time; the current page's group opens by itself). The examples
+  // follow as one group per app, a parent per context (exampleMenu.tsx).
   const menu = useMemo<MenuTree>(
-    () =>
-      groups.map((group) => {
-        const GroupIcon = groupIcon[group];
-        return {
-          value: `group-${group}`,
-          label: t(`group.${group}`),
-          icon: <GroupIcon />,
-          children: pages
-            .filter((p) => p.group === group)
-            .map((p) => ({ value: p.slug, label: t(p.title), href: hrefOf(p.slug) })),
-        };
-      }),
+    () => [
+      ...groups
+        .filter((group) => group !== 'examples')
+        .map((group) => {
+          const GroupIcon = groupIcon[group];
+          return {
+            value: `group-${group}`,
+            label: t(`group.${group}`),
+            icon: <GroupIcon />,
+            children: pages
+              .filter((p) => p.group === group)
+              .map((p) => ({ value: p.slug, label: t(p.title), href: hrefOf(p.slug) })),
+          };
+        }),
+      ...exampleMenuOf(t),
+    ],
     [t],
   );
 

@@ -1,6 +1,6 @@
 import { countChanges } from '@wargasipil/san-ui-kit';
 import { describe, expect, it } from 'vitest';
-import { startBackups, startBranches } from './templates/shop-settings/data';
+import { startBackups, startBranches } from './examples/apotek-sehat/admin/settings/data';
 import {
   addBranch,
   backupDate,
@@ -11,7 +11,7 @@ import {
   makeBackup,
   newestBackup,
   timeOf,
-} from './templates/shop-settings/records';
+} from './examples/apotek-sehat/admin/settings/records';
 import {
   addUnit,
   checkSettings,
@@ -21,9 +21,9 @@ import {
   sectionGroups,
   sectionIds,
   startSettings,
-} from './templates/shop-settings/settings';
+} from './examples/apotek-sehat/admin/settings/settings';
 
-// The logic of the Shop settings example (docs/src/templates/shop-settings):
+// The logic of the Shop settings example (docs/src/examples/apotek-sehat/admin/settings):
 // the sections, Save's checks, the unit list, the backups and the branches.
 
 const now = '2026-12-14T15:40';

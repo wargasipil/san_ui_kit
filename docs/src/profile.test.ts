@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { people } from './templates/profile/data';
+import { people } from './examples/apotek-sehat/admin/profile/data';
 import {
   agoOf,
   checkPassword,
@@ -8,9 +8,9 @@ import {
   personOf,
   readWarehouse,
   writeWarehouse,
-} from './templates/profile/profile';
+} from './examples/apotek-sehat/admin/profile/profile';
 
-// The logic of the My profile example (docs/src/templates/profile): whose
+// The logic of the My profile example (docs/src/examples/apotek-sehat/admin/profile): whose
 // profile shows, the initials, the password's age and checks, and the
 // device-only default warehouse.
 

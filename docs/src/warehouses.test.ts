@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type Batch, catalog, startStocks, startWarehouses } from './templates/warehouses/data';
-import { checkAdd, readAdd } from './templates/warehouses/form';
-import { movesOf, nextMoveNo, startMoves } from './templates/warehouses/history';
-import { addLine, changeFrom, findMedicines, readQty, removeLine, setQty } from './templates/warehouses/lines';
-import { batchRowsOf, countsOf, expiryOf, stateOf, stockOf } from './templates/warehouses/stock';
-import { applyTransfer, available, checkTransfer, pickFefo, type TransferForm } from './templates/warehouses/transfer';
-import { idOf } from './templates/warehouses/useWarehouses';
+import { type Batch, catalog, startStocks, startWarehouses } from './examples/apotek-sehat/inventory/warehouses/data';
+import { checkAdd, readAdd } from './examples/apotek-sehat/inventory/warehouses/form';
+import { movesOf, nextMoveNo, startMoves } from './examples/apotek-sehat/inventory/warehouses/history';
+import { addLine, changeFrom, findMedicines, readQty, removeLine, setQty } from './examples/apotek-sehat/inventory/warehouses/lines';
+import { batchRowsOf, countsOf, expiryOf, stateOf, stockOf } from './examples/apotek-sehat/inventory/warehouses/stock';
+import { applyTransfer, available, checkTransfer, pickFefo, type TransferForm } from './examples/apotek-sehat/inventory/warehouses/transfer';
+import { idOf } from './examples/apotek-sehat/inventory/warehouses/useWarehouses';
 
-// The logic of the Warehouses example (docs/src/templates/warehouses): the
+// The logic of the Warehouses example (docs/src/examples/apotek-sehat/inventory/warehouses): the
 // made-up stock behind the list and the detail page, the Move stock checks,
 // the batches a move takes (first expiry, first out) and the stock after it.
 

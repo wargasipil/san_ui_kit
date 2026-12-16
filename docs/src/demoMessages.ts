@@ -3,7 +3,7 @@ import { defineMessages } from '@wargasipil/san-ui-kit';
 // The texts of the small examples in docs/src/examples, in both languages, so
 // an example shows no English next to the kit's Indonesian. An app keeps such
 // texts in its own defineMessages and passes them to its SanProvider; the docs
-// site passes these (with its own and the templates' texts) in main.tsx.
+// site passes these (with its own and the app page examples' texts) in main.tsx.
 // Keys start with the example's subject: 'demo.table.name', 'demo.toast.saving', ...
 // Texts the kit already has (confirm.delete, auth.password, status.failed)
 // are used from the kit instead of repeated here.

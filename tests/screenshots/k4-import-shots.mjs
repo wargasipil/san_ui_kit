@@ -1,4 +1,4 @@
-// Screenshots of the Import example (docs/src/templates/import) and its
+// Screenshots of the Import example (docs/src/examples/apotek-sehat/inventory/import) and its
 // ImportDialog, with Playwright, against the docs dev server.
 //
 //   node tests/screenshots/k4-import-shots.mjs <out dir> [base url]

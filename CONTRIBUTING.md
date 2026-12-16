@@ -87,7 +87,7 @@ Loading page). The files directly in `src/`
 3. Re-export the folder from `src/index.ts` and run `npm run exports:update`.
 4. Add its texts to `src/i18n/en.ts` and `src/i18n/id.ts`.
 5. Write the docs page `docs/src/pages/<name-in-kebab-case>.mdx`, list it in `docs/src/routes.ts` with its nav title in
-   both languages in `docs/src/messages.ts`, and show it with live examples: each is a file in `docs/src/examples/`
+   both languages in `docs/src/messages.ts`, and show it with live examples: each is a file in `docs/src/snippets/`
    (`<slug>-<what>.tsx`, default export a component, importing the kit as `@wargasipil/san-ui-kit`) placed on the
    page with `<Example name="<slug>-<what>" />`. End the page with its parts or props, texts and recipe slots.
 6. Add a changeset: `npm run changeset`.
@@ -138,12 +138,40 @@ Publishing is a manual step; no workflow publishes.
 
 ## App page examples (the Examples menu)
 
-Each page under `docs/src/templates/<name>/` is a whole app page, built only from the kit's public API, Chakra UI,
-React and Lucide, as an app would build it: its page (the one `*Page.tsx`, default export), its texts
-(`messages.ts`, English and Indonesian, picked up by the docs site's provider), its own data and parts. Pages inside
-the app shell share `templates/shared/` (the `AppFrame`). Each is shown on its page of the Examples group with
-`<AppExample name="<name>" />`: live in a frame at 1280 or 390 px, then every file it uses. If a page needs a piece
-the kit does not export, add it to the kit first instead of building it inside the example.
-`docs/src/appTemplates.test.ts` checks that every page is listed, renders in both languages, imports only what an
-app has and writes no English text in its code; `tests/screenshots/examples-shots.mjs` takes their screenshots.
+Each example is a whole page of an example app, built only from the kit's public API, Chakra UI, React and Lucide, as
+an app would build it. It lives in `docs/src/examples/<app>/<context>/<page>/` (guidelines section 9, "App page
+examples"):
+
+```
+docs/src/examples/
+  apotek-sehat/                 an app
+    shared/                     its app frame, menu, links and data used by several of its pages
+    selling/                    a context (the parent in the app's menu)
+      orders/                   a page
+        OrdersPage.tsx          the one page component (default export)
+        messages.ts             its texts, English and Indonesian
+        useOrders.ts, ...       its logic and data
+        parts/                  its parts, one component per file
+  san-tower/
+  shared/                       code used by several apps (only when there is some)
+```
+
+- The folder names are kebab-case. A page name drops a word the app or the context already says (`reports/dashboard`,
+  not `reports/shop-dashboard`). A page imports its own folder, its app's `shared/` and `examples/shared/`, never
+  another page's folder.
+- Its texts (`messages.ts`, and each app's `shared/messages.ts`) are picked up by the docs site's provider by file name.
+- To add a page: create its folder, add the page to `exampleApps` in `docs/src/routes.ts` (a new context or app goes
+  there too, with its menu text in both languages in `docs/src/messages.ts`: `examples.app.<app>`,
+  `examples.context.<context>`, `page.examples/<app>/<context>/<page>`, and a context's icon in
+  `docs/src/exampleMenu.tsx`), and write `docs/src/pages/examples/<app>/<context>/<page>.mdx` ending with
+  `<AppExample name="<app>/<context>/<page>" />`.
+- The page shows at `#/examples/<app>/<context>/<page>`: live in a frame at 1280 or 390 px (`#/frame/<app>/<context>/<page>`),
+  then every file it uses, with paths below `docs/src/examples`. Links between pages of one app go through that app's
+  `shared/links.ts`. When a page moves, keep its old address working with a redirect in `docs/src/routes.ts`.
+- If a page needs a piece the kit does not export, add it to the kit first instead of building it inside the example.
+
+`docs/src/appTemplates.test.ts` checks that every page is listed and in its folder, renders in both languages, imports
+only what an app has and writes no English text in its code; `docs/src/site.test.ts` checks the links between docs
+pages and that every old address still leads to its page; `tests/screenshots/examples-shots.mjs` takes their
+screenshots.
 - Servers and tests listen on 127.0.0.1 only.

@@ -63,7 +63,8 @@ Online: **[docs](https://wargasipil.github.io/san_ui_kit/)** and **[Storybook](h
   Guidelines page of the docs site, rendered from the same file).
 - **Examples**: whole app pages built only from the kit's public API (a list, a detail page, a product detail, financial
   statements, a settings form, a dashboard, an empty first run, a sign-in page), live at desktop and phone width with all their files, as templates
-  to start an app page from. They are the Examples menu of the docs site; the files are in `docs/src/templates/`.
+  to start an app page from. They are the Examples menu of the docs site, grouped by app and context; the files are in
+  `docs/src/examples/<app>/<context>/<page>/`.
 - **Storybook** (stories next to each component): every state of every component, with controls, a light/dark and
   en/id toolbar and an accessibility check. Run it with `npm run storybook` and open http://127.0.0.1:6006.
 - **Design decisions**: [docs/design.md](docs/design.md).
@@ -179,7 +180,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the layers, the API rules and adding 
 | `tests/screenshots/` | Screenshot scripts (sign-in pages, pickers, the app page examples) and a stand-in for Google's script. |
 | `.storybook/` | Storybook config: the SanProvider decorator and the theme and language toolbar. |
 | `.changeset/` | Pending changesets and their config. |
-| `docs/` | The docs site (`src/pages/*.mdx`, `src/examples/*.tsx`, the app page examples in `src/templates/`), [guidelines.md](docs/guidelines.md) and [design.md](docs/design.md). |
+| `docs/` | The docs site (`src/pages/**/*.mdx`, the small examples in `src/snippets/*.tsx`, the app page examples in `src/examples/<app>/<context>/<page>/`), [guidelines.md](docs/guidelines.md) and [design.md](docs/design.md). |
 
 ## License
 

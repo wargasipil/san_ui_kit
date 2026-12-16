@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, csvName, csvText } from './templates/analytics/csv';
-import { cashiers, DAYS, products, split, today } from './templates/analytics/data';
-import { bucketName, buckets, change, compare, covered, totalsOf } from './templates/analytics/figures';
-import { customPeriod, dayCount, previousOf, quickPeriod, quickRange, shortRange } from './templates/analytics/period';
-import { productRows, productValue, searchProduct, sortedRows, userRows, userValue } from './templates/analytics/rows';
+import { csvCell, csvName, csvText } from './examples/apotek-sehat/reports/analytics/csv';
+import { cashiers, DAYS, products, split, today } from './examples/apotek-sehat/reports/analytics/data';
+import { bucketName, buckets, change, compare, covered, totalsOf } from './examples/apotek-sehat/reports/analytics/figures';
+import { customPeriod, dayCount, previousOf, quickPeriod, quickRange, shortRange } from './examples/apotek-sehat/reports/analytics/period';
+import { productRows, productValue, searchProduct, sortedRows, userRows, userValue } from './examples/apotek-sehat/reports/analytics/rows';
 
-// The logic of the Analytics example (docs/src/templates/analytics): the made-up
+// The logic of the Analytics example (docs/src/examples/apotek-sehat/reports/analytics): the made-up
 // days of sales, the periods and the period before, the totals and their
 // change (the tiles), days / weeks / months (the chart), the Products and Users
 // rows with their sort, and the CSV export.

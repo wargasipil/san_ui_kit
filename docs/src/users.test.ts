@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { can, canActivate, canDeactivate, newRoles, rights, rightsOf } from './templates/users/access';
-import { activityOf, kindRight, monthSales, startActivity } from './templates/users/activity';
-import { now, roles, startSessions, startUsers, today, type User } from './templates/users/data';
-import { applyFilter, filterCount, noFilter } from './templates/users/filter';
-import { checkForm, emailTaken, isEmail, nextId, readForm, type UserForm, userOf } from './templates/users/form';
-import { messages } from './templates/users/messages';
-import { firstName, initialsOf, seenText } from './templates/users/words';
+import { can, canActivate, canDeactivate, newRoles, rights, rightsOf } from './examples/apotek-sehat/admin/users/access';
+import { activityOf, kindRight, monthSales, startActivity } from './examples/apotek-sehat/admin/users/activity';
+import { now, roles, startSessions, startUsers, today, type User } from './examples/apotek-sehat/admin/users/data';
+import { applyFilter, filterCount, noFilter } from './examples/apotek-sehat/admin/users/filter';
+import { checkForm, emailTaken, isEmail, nextId, readForm, type UserForm, userOf } from './examples/apotek-sehat/admin/users/form';
+import { messages } from './examples/apotek-sehat/admin/users/messages';
+import { firstName, initialsOf, seenText } from './examples/apotek-sehat/admin/users/words';
 
-// The logic of the Users example (docs/src/templates/users): the access
+// The logic of the Users example (docs/src/examples/apotek-sehat/admin/users): the access
 // matrix, the activity that only uses rights the role has, the dialog's
 // email checks, and the owner who cannot be deactivated.
 

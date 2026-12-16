@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cheapestPrice, checkForm, checkUnits, errorsIn, makeSku, sectionOf } from './templates/products/checks';
-import { categories, categoryPath, inCategory, needsRx, subCategories } from './templates/products/choices';
-import { LOW_STOCK, type Product, startProducts, today } from './templates/products/data';
+import { cheapestPrice, checkForm, checkUnits, errorsIn, makeSku, sectionOf } from './examples/apotek-sehat/inventory/products/checks';
+import { categories, categoryPath, inCategory, needsRx, subCategories } from './examples/apotek-sehat/inventory/products/choices';
+import { LOW_STOCK, type Product, startProducts, today } from './examples/apotek-sehat/inventory/products/data';
 import {
   applyFilter,
   daysUntil,
@@ -11,7 +11,7 @@ import {
   noFilter,
   searchFields,
   stockState,
-} from './templates/products/filter';
+} from './examples/apotek-sehat/inventory/products/filter';
 import {
   addUnit,
   changeUnit,
@@ -22,11 +22,11 @@ import {
   sameForm,
   wholeNumber,
   withCategory,
-} from './templates/products/form';
-import { messages } from './templates/products/messages';
-import { productOf } from './templates/products/useProducts';
+} from './examples/apotek-sehat/inventory/products/form';
+import { messages } from './examples/apotek-sehat/inventory/products/messages';
+import { productOf } from './examples/apotek-sehat/inventory/products/useProducts';
 
-// The logic of the Products example (docs/src/templates/products): the
+// The logic of the Products example (docs/src/examples/apotek-sehat/inventory/products): the
 // demo data adds up, the list's filter, search and badges (against the
 // example's clock, 13 December 2026), and the add / edit form's checks:
 // required fields, the price of a bigger unit, the opening stock and the

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { checkRows, keyOf, numberOf, readRows } from './templates/import/check';
-import { parseCsv, toCsv } from './templates/import/csv';
-import { startRecords } from './templates/import/data';
-import { type FieldId, importKinds, kindSpecs } from './templates/import/kinds';
-import { messages } from './templates/import/messages';
-import { sampleCsv, templateCsv } from './templates/import/samples';
-import { applyImport } from './templates/import/store';
-import { aliases, cellText } from './templates/import/texts';
+import { checkRows, keyOf, numberOf, readRows } from './examples/apotek-sehat/inventory/import/check';
+import { parseCsv, toCsv } from './examples/apotek-sehat/inventory/import/csv';
+import { startRecords } from './examples/apotek-sehat/inventory/import/data';
+import { type FieldId, importKinds, kindSpecs } from './examples/apotek-sehat/inventory/import/kinds';
+import { messages } from './examples/apotek-sehat/inventory/import/messages';
+import { sampleCsv, templateCsv } from './examples/apotek-sehat/inventory/import/samples';
+import { applyImport } from './examples/apotek-sehat/inventory/import/store';
+import { aliases, cellText } from './examples/apotek-sehat/inventory/import/texts';
 
-// The logic of the Import example (docs/src/templates/import): the tiny CSV
+// The logic of the Import example (docs/src/examples/apotek-sehat/inventory/import): the tiny CSV
 // reader, the checks that make a row new, an update or wrong, the samples
 // behind "Use the sample file" and saving an import in memory.
 
